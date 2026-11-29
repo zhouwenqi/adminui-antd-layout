@@ -266,9 +266,9 @@ export { blueSkyDark }
 ```
 </div>
 </TabCode>
-> 可以使用 `defineThemeSkin` 方法配置更方便
->
+> 1. 可以使用 `defineThemeSkin` 方法配置更方便
 > `const blueSkyDark  = defineThemeSkin({...})`
+> 2. `ThemeSkin` 中的 `logo` 参数会覆盖 [`LayoutConfig`](../layout-config/#layoutconfig)  中 [`BrandInfo`](../layout-config/#brandinfo) 下的 `logo` 参数；
 ### 使用皮肤
 <TabCode title='src/layouts/index.tsx'>
 <div>
@@ -661,8 +661,7 @@ import { useConfigAction, useConfigState } from '@adminui-dev/antd-layout';
 export default function(){    
     const { layoutConfig} = useConfigState() // 只读
     const { setLayoutConfig } = useConfigAction() // 写入
-    ...
-    setLayoutConfig({...})
+
     return(
         <div>
             <p>primaryColor: {layoutConfig.primaryColor}</p>
@@ -677,12 +676,39 @@ export default function(){
 </div>
 </TabCode>
 ## useConfigAction
-获取修改布局配置相关方法的钩子：
-- setLayoutConfig `void`- 设置布局配置参数
-- setLocale `void` - 设置国际化语言
+获取修改布局配置相关方法的钩子，示例：
+```tsx
+import { useConfigAction } from '@adminui-dev/antd-layout';
+export default function() { 
+    const { setLayoutConfig, setLocale } = useConfigAction();
+    return(
+        <div>
+            <button onClick={()=>{setLayoutConfig({...layoutConfig,primaryColor:'#ff6600'})}}>Config</button>
+            <button onClick={()=>{setLocale('en-US')}}>Locale</button>
+        </div>
+    )
+}
+```
+** 返回参数 **
+- setLayoutConfig [`(config:LayoutConfig)=>void`](../layout-config#layoutconfig) - 设置布局配置参数
+- setLocale `(locale:string)=>void` - 设置国际化语言
 
 ## useConfigState
-获取布局配置、皮肤和语言等数据的钩子：
+获取布局配置、皮肤和语言等数据的钩子，示例：
+```tsx
+import { useConfigState } from '@adminui-dev/antd-layout';
+export default function() { 
+    const { layoutConfig,locale } = useConfigState();
+    return(
+        <div>
+            <div>layoutType:{ layoutConfig.layoutType }</div>
+            <div>theme:{ layoutConfig.theme }</div>
+            <div>locale:{ locale }</div>
+        </div>
+    )
+}
+```
+** 返回参数 **
 - layoutConfig [`LayoutConfig`](../layout-config#layoutconfig) - 布局配置参数
 - locale `string` - 当前国际化语言
 - originalConfig [`LayoutConfig`](../layout-config#layoutconfig) - 原始布局配置参数
@@ -692,22 +718,70 @@ export default function(){
 - menuDataMap `Record<string,MenuData[]>` - 所有皮肤信息
 
 ## useContainerOutlet
-容器内容相关的钩子：
+容器内容相关的钩子，示例：
+```tsx
+import { useContainerOutlet } from '@adminui-dev/antd-layout';
+export default function() { 
+    const { ltitle, footer } = useContainerOutlet();
+    return(
+        <div>
+            <h2>{ title }</h2>
+            { footer }
+        </div>
+    )
+}
+```
+** 返回参数 **
 - title `string`- 标题
 - breadcrumbData `any[]` - 面包屑数据
 - footer `ReactNode`- 容器页面内容
 - toolbar `ReactNode` - 容器工具栏内容
 
 ## useMainCollapsed
-获取侧滑菜单折叠状态，返回一个 `bool` 值。
+获取侧滑菜单折叠状态的钩子，返回一个 `bool` 值，示例：
+```tsx
+import { useMainCollapsed } from '@adminui-dev/antd-layout';
+export default function() { 
+    const collapsed = useMainCollapsed();    
+    return(
+        <div>
+            { collapsed ? <label>submit</label> : <button>Submit</button> }
+        </div>
+    )
+}
+```
 
 ## useBrandPopover
-品牌popover钩子
-- close `void`- 关闭品牌popover
+品牌popover钩子，示例：
+```tsx
+import { useBrandPopover } from '@adminui-dev/antd-layout';
+export default function() { 
+    const { close } = useBrandPopover();    
+    return(
+        <div>
+            <button onClick={()=>{ close() }}>Close</button>
+        </div>
+    )
+}
+```
+** 返回参数 **
+- close `()=>void`- 关闭品牌popover
 
 ## useAvatarPopover
-用户popover钩子
-- close `void`- 关闭用户popover
+用户popover钩子，示例：
+```tsx
+import { useAvatarPopover } from '@adminui-dev/antd-layout';
+export default function() { 
+    const { close } = useAvatarPopover();    
+    return(
+        <div>
+            <button onClick={()=>{ close() }}>Close</button>
+        </div>
+    )
+}
+```
+** 返回参数 **
+- close `()=>void`- 关闭用户popover
 
 > 除了 `useConfigAction` 和 `useConfigState` 之外，其它钩子都需要在使用 `<Container />` [容器组件](../container)下才有效。
 
@@ -752,10 +826,22 @@ export default function(){
 <TabCode title='src/layouts/index.tsx'>
 <div>
 ```tsx 
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import { menuData } from "./menuData"
+
 export default function(){    
-    const [config,setConfig] = useState<LayoutConfig>({...})
+    const [config,setConfig] = useState<LayoutConfig>(
+    {
+        layoutType:"leftMenu",  
+        asideMenuInline:true
+    })
+
+    useEffect(()=>{
+        setConfig({...config, layoutType:'headMenu' })
+    },[])
+    
     return(
-        <AntdLayout layoutConfig={config} menuData={...}>        
+        <AntdLayout layoutConfig={config} menuData={menuData}>        
     )
 }
 ```
@@ -767,32 +853,25 @@ export default function(){
 <TabCode title='src/layouts/index.tsx'>
 <div>
 ```tsx 
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import { menuData } from "./menuData"
+
 export default function(){    
     const config:LayoutConfig = {
         layoutType:"leftMenu",  
-        asideMenuInline:true,
-        ...
+        asideMenuInline:true
     }
     return(
-        <AntdLayout layoutConfig={config} menuData={...}>        
+        <AntdLayout layoutConfig={config} menuData={menuData}>        
     )
 }
 ```
 </div>
 </TabCode>
 
-在页面中使用钩子 `useConfigAction` 和专用的方法 `setLayoutConfig`
-<TabCode title='src/pages/transaction/order.tsx'>
-<div>
-```tsx 
-const { layoutConfig } = useConfigState()
-const { setLayoutConfig } = useConfigAction()
-...
-setLayoutConfig( {...layoutConfig, layoutType:'headMenu' })
-...
-```
-</div>
-</TabCode>
+然后在页面中使用钩子 [`useConfigAction`](../layout-hook/#useconfigaction) 和专用的方法 `setLayoutConfig` 进行修改
+
+> 每次执行 `setLayoutConfig` 钩子函数，布局配置参数默认都会额外保存在 `localStorage` 中， `disabledStorageConfig` = `true`就会阻断这个机制不进行保存
 
 ## 配置阻断
 有些项目业务只需要初始布局配置就够了，但有些需要动态修改指定参数，有些还要在此基础上保存参数，刷新或下次打开继续上次的效果等等，为此就在业务功能上就需要产生阻断。例如：
@@ -801,7 +880,7 @@ setLayoutConfig( {...layoutConfig, layoutType:'headMenu' })
 - 自定义皮肤的预装载；
 - 强制国际化：提供了多种语言，但只允许使用一种；
 
-> 布局组件关闭 `disabledStorageConfig = true` 浏览器存储后，刷新将失去修改配置信息。
+> 布局组件关闭 `disabledStorageConfig` = `true` 浏览器存储后，刷新将失去修改配置信息。
 
 ## 属性与类型
 ### LayoutConfig
