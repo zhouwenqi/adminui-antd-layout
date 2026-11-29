@@ -1,5 +1,5 @@
 ---
-name: antd-layout
+name: antd-layout-config
 description: Build, configure, and troubleshoot applications using @adminui-dev/antd-layout. Use when an agent needs to create or modify the AntdLayout shell, routes and menus, layout configuration, Container pages, localization, or theme skins.
 ---
 
