@@ -56,9 +56,3 @@ Use this skill when working with the `@adminui-dev/antd-layout` package.
 - `ThemeSkin` can be imported as a type from `@adminui-dev/antd-layout`.
 - The supplied custom-skin snippet declares `BackgroundElement` as a JSX element and then uses `<BackgroundElement />`; that is invalid. Either pass the element directly as `backgroundContent: BackgroundElement` (if the installed type supports it), or define a React component function and render that component.
 - `setSkinConfig` is a public export in the current source. Do not rely on `defineThemeSkin` until its public export is verified.
-
-## Quality checks
-- Keep Chinese and English docs semantically aligned.
-- Do not invent missing props or type fields.
-- Prefer complete, type-checkable examples over ellipses when the example is meant to be copied.
-- Run TypeScript against the user's installed package version after making changes.

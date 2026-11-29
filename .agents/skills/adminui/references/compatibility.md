@@ -8,7 +8,7 @@
 
 ## Repository metadata checked during this audit
 
-Current GitHub `main/package.json` reports package version `1.8.8` and peer dependency minimums:
+Current GitHub `main/package.json` reports package version `1.9.5` and peer dependency minimums:
 
 * `@ant-design/colors >=7.2.1`
 * `antd >=6.1.1`
