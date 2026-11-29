@@ -40,13 +40,13 @@ export default function(){
     const layoutConfig:LayoutConfig = {
         disabledLocale:true,
         largeBrand:true,    
-        brandInfo:{
+        brandInfo: {
             logo:"/vite.svg",
-            name:"Vite.dev",
-            title:"Build tool for the web"
+            name:"adminui.dev",
+            title:"@adminui-dev/antd-layout"
         },
-        userInfo:{
-            uid:"warden.vip",
+        userInfo: {
+            uid:"AdminUI",
             title:"zhouwenqi@me.com",
             avatar:"https://api.dicebear.com/9.x/miniavs/svg?seed=8"
         }

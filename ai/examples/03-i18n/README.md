@@ -1,7 +1,7 @@
 # Localized menus and pages
 
 # Dependencies
-"@adminui-dev/antd-layout": "^1.8.8",
+"@adminui-dev/antd-layout": "^1.9.5",
 "@ant-design/colors": "^7.2.1",
 "antd": "^6.1.1",
 "dayjs": "^1.11.19",

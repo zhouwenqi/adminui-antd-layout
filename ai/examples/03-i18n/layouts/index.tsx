@@ -48,17 +48,7 @@ export default function(){
     // layout config
     const layoutConfig:LayoutConfig = {
         disabledLocale:true,
-        largeBrand:true,    
-        brandInfo:{
-            logo:"/vite.svg",
-            name:"Vite.dev",
-            title:"Build tool for the web"
-        },
-        userInfo:{
-            uid:"warden.vip",
-            title:"zhouwenqi@me.com",
-            avatar:"https://api.dicebear.com/9.x/miniavs/svg?seed=8"
-        }
+        largeBrand:true
     }
     return(
         <>

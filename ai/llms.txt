@@ -1,26 +1,30 @@
-# AdminUI / antd-layout
+# @adminui-dev/antd-layout
 
-> AI reference entry point for the `@adminui-dev/antd-layout` React layout component.
-> Source documentation snapshot: `doc-fix2.zip` (18 bilingual documentation pages and 2 category files).
+- antd-layout @adminui-dev/antd-layout is a frontend layout component built on top of ant-design and react-router. It is fully open-source and provides flexible, diverse layout styles, along with support for custom theme skins. It is particularly well-suited for admin panels and web dashboard projects that require a high degree of customization.
 
-## Product identity
-- Main user-facing package: `@adminui-dev/antd-layout`
-- Repository: https://github.com/zhouwenqi/adminui-antd-layout
-- Documentation: https://adminui.dev/en/docs and https://adminui.dev/zh/docs
-- Demo: https://demo.adminui.dev
-- This is a React + Ant Design + React Router layout component for SPA projects.
+## Navigation
+ - [Full Documentation (EN)](./llms-full.txt) 
+ - [Full Documentation (CN)](./llms-full-cn.txt)
 
-## Read these references
-- `llms-full.txt`: complete text of the supplied bilingual documentation snapshot.
-- `ai/skills/adminui/SKILL.md`: workflow and usage rules for coding agents.
-- `ai/skills/adminui/references/api-verified.md`: API facts checked against the repository's current `main` source.
-- `ai/skills/adminui/references/known-issues.md`: documentation defects and unresolved API claims.
-- `ai/skills/adminui/references/compatibility.md`: version and dependency notes.
+## Docs (EN)
+- [container](https://adminui.dev/components/en/guide/container.md)
+- [layout-component](https://adminui.dev/components/en/guide/layout-component.md)
+- [layout-config](https://adminui.dev/components/en/guide/layout-config.md)
+- [layout-hook](https://adminui.dev/components/en/guide/layout-hook.md)
+- [locales](https://adminui.dev/components/en/guide/locales.md)
+- [router-menu](https://adminui.dev/components/en/guide/router-menu.md)
+- [theme-skin](https://adminui.dev/components/en/guide/theme-skin.md)
+- [getting-started](https://adminui.dev/components/en/introduction/getting-started.md)
+- [what-is-antd-layout](https://adminui.dev/components/en/introduction/what-is-antd-layout.md)
 
-## Important agent cautions
-- Use `@adminui-dev/antd-layout` as the application-facing import path.
-- Do not assume every helper mentioned in the docs is exported by the public package entry point.
-- `setSkinConfig` is exported through the core package barrel via the `StringUtil` star export. `defineThemeSkin` was not found in the current public barrel; do not generate imports for it until a newer installed package declaration confirms the export.
-- `ThemeSkin` is re-exported as a type through the core package entry point.
-- The supplied docs contain known contradictions and code defects. Consult `known-issues.md` before generating code from the affected sections.
-- Repository `main` reports version 1.8.6, while the npm page inspected during this audit reported published version 1.8.4. Do not claim that repository `main` is already published to npm.
+
+## Docs (CN)
+- [container](https://adminui.dev/components/zh/guide/container.md)
+- [layout-component](https://adminui.dev/components/zh/guide/layout-component.md)
+- [layout-config](https://adminui.dev/components/zh/guide/layout-config.md)
+- [layout-hook](https://adminui.dev/components/zh/guide/layout-hook.md)
+- [locales](https://adminui.dev/components/zh/guide/locales.md)
+- [router-menu](https://adminui.dev/components/zh/guide/router-menu.md)
+- [theme-skin](https://adminui.dev/components/zh/guide/theme-skin.md)
+- [getting-started](https://adminui.dev/components/zh/introduction/getting-started.md)
+- [what-is-antd-layout](https://adminui.dev/components/zh/introduction/what-is-antd-layout.md)

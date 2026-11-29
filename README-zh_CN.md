@@ -2,7 +2,7 @@
   
 <img src="./docs/images/logo-dark.png" alt="warden.vip">
 
-<h1>adminui-antd-layout</h1>
+# $adminui-antd-layout
 
 这是一个基于Ant-design的布局组件
 
@@ -25,6 +25,8 @@
 
 ## 📦 安装
 
+### 安装在已有项目里
+
 ```bash
 npm install @adminui-dev/antd-layout --save
 ```
@@ -40,7 +42,7 @@ pnpm add @adminui-dev/antd-layout
 ```bash
 bun add @adminui-dev/antd-layout
 ```
-## 📦 安装依赖
+📦 安装依赖
 ```json
 "@ant-design/colors": "^7.2.1",
 "antd": "^6.1.1",
@@ -53,10 +55,24 @@ bun add @adminui-dev/antd-layout
 "react-router-dom": "^7.11.0"
 ```
 
-## 🚀 或者使用 npx create-antd-layout 快速模版构建（推荐）
+### 🚁 使用 `create-antd-layout` 模版快速构建（推荐）
+
 ```bash
 npx create-antd-layout@latest your-app
 ```
+> 集成有3套模版 : ["adminui-simple","adminui-max","adminui-pro"]
+
+### 🚀 使用 ｀adminui-cli｀ 预配置快速创建（更适合AI智能体）
+```bash
+npx adminui-cli --new --file ./config.json --no-install --yes
+```
+
+也可以直接模版
+```bash
+npx adminui-cli --template adminui-max --project your-app --no-install --yes
+```
+> 对于完整的选项列表、配置模式和非交互式使用，请参阅CLI存储库：[`adminui-cli`](https://github.com/zhouwenqi/adminui-cli)
+
 ## 🔨 示例
 ### 1. 配置路由
 ```jsx
@@ -168,7 +184,16 @@ export default MainLayout;
 ```
 可参考🍸[https://github.com/zhouwenqi/adminui-demo-antd-layout-simple](https://github.com/zhouwenqi/adminui-demo-antd-layout-simple)
 
-## ✅ 更多配置请参考官方文档
-官网🔗[https://adminui.dev](https://adminui.dev/zh)
+## 生态包
+- [`adminui-cli`](https://github.com/zhouwenqi/adminui-cli) — 针对AI智能体创建项目
+- [`create-antd-layout`](https://github.com/zhouwenqi/create-antd-layout) — 快速使用模版创建项目
+- [`create-antd-skin`](https://github.com/zhouwenqi/create-antd-skin) — 在现有的 `antd-layout` 项目中添加系统皮肤
 
-文档🔗[https://adminui.dev/zh/docs](https://adminui.dev/zh/docs)
+
+scaffolder for projects using this layout, designed for scripts and AI agents.
+
+
+## ✅ 更多配置请参考官方文档
+官网 🔗[https://adminui.dev](https://adminui.dev/zh)
+
+文档 🔗[https://adminui.dev/zh/docs](https://adminui.dev/zh/docs)
