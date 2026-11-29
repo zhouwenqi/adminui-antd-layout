@@ -115,7 +115,7 @@ function Container(props:ContainerProps){
                 ...contentStyles,  
                 backgroundColor: "transparent"
             }
-        }else{
+        }else if(mode=="panel"){
             contentStyles = {
                 ...contentStyles,
                 ...blurStyles,

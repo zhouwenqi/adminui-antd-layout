@@ -3,7 +3,7 @@
 
 # Dependencies
 ## Depends on local public components `./components`
-"@adminui-dev/antd-layout": "^1.9.5",
+"@adminui-dev/antd-layout": "^1.9.6",
 "@ant-design/icons": "^6.1.0",
 "@ant-design/colors": "^7.2.1",
 "antd": "^6.1.1",

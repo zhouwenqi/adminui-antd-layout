@@ -6,7 +6,7 @@
 - `src/pages/container.tsx`: Example of dynamic setting of all functions of container components
 
 # Dependencies
-"@adminui-dev/antd-layout": "^1.9.5",
+"@adminui-dev/antd-layout": "^1.9.6",
 "@ant-design/colors": "^7.2.1",
 "antd": "^6.1.1",
 "dayjs": "^1.11.19",

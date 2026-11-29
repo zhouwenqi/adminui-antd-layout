@@ -1,6 +1,6 @@
 {
   "name": "@adminui-dev/antd-layout",
-  "version": "1.9.5",
+  "version": "1.9.6",
   "description": "This is a layout component based on the ant design framework, which only supports SPA mode and supports multiple layout modes, themes, and custom skin effects",
   "keywords": [
     "layout",
@@ -42,7 +42,7 @@
   ],
   "files": [
     "dist",
-    "ai"
+    ".agents"
   ],
   "repository": {
     "type": "git",
