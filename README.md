@@ -53,10 +53,24 @@ bun add @adminui-dev/antd-layout
 "react-router-dom": "^7.11.0"
 ```
 
-## 🚀 Alternatively, use the npx create-antd-layout quick template to build the project (recommended).
+### 🚁 Build quickly using the `create-antd-layout` template (Recommended)
+
 ```bash
 npx create-antd-layout@latest your-app
 ```
+> Includes 3 built-in templates: ["adminui-simple", "adminui-max", "adminui-pro"]
+
+### 🚀 Create quickly using `adminui-cli` with pre-configured settings (Ideal for AI agents)
+```bash
+npx adminui-cli --new --file ./config.json --yes
+```
+
+Alternatively, you can use a template directly:
+```bash
+npx adminui-cli --template adminui-max --project your-app --yes
+```
+> For a complete list of options, configuration schemas, and non-interactive usage, please refer to the CLI repository: [`adminui-cli`](https://github.com/zhouwenqi/adminui-cli)
+
 ## 🔨 Example
 ### 1. Configure routing
 ```tsx
@@ -168,7 +182,11 @@ export default MainLayout;
 ```
 For reference 🍸[https://github.com/zhouwenqi/adminui-demo-antd-layout-simple](https://github.com/zhouwenqi/adminui-demo-antd-layout-simple)
 
-## ✅ For more configuration options, please refer to the official documentation.
-Website 🔗[https://adminui.dev](https://adminui.dev)
+## 🔮 Related packages
+- [`adminui-cli`](https://github.com/zhouwenqi/adminui-cli) — For creating projects centered on AI agents
+- [`create-antd-layout`](https://github.com/zhouwenqi/create-antd-layout) — For rapidly scaffolding projects using templates
+- [`create-antd-skin`](https://github.com/zhouwenqi/create-antd-skin) — For adding system themes (skins) to existing `antd-layout` projects
 
-Docs 🔗[https://adminui.dev/en/docs](https://adminui.dev/en/docs)
+## ✅ For more configuration options, please refer to the official documentation.
+Website [https://adminui.dev](https://adminui.dev)
+Docs [https://adminui.dev/en/docs](https://adminui.dev/en/docs)
