@@ -40,14 +40,14 @@ function MainLayout(props:MainLayoutProps){
     const rootMenuData = layoutConfig.disabledLocale ? props.menuData : localeMenuData(props.menuData,intl)
     const menuData = rootMenuData && rootMenuData?.length > 0 ? rootMenuData[0].children :[]
 
-    const rootFlattenMenudata = flattenMenuData(rootMenuData || [])
-    
-    // locale menu data
-    const antdMenuData = transformToAntdMenuData(menuData)       
+    const rootFlattenMenudata = flattenMenuData(rootMenuData || [])         
 
     const matches = useMatches()  
     const menuKeys = matches.map(item=>item.pathname)
-    const lastRoute = matches[matches.length-1]    
+    const lastRoute = matches[matches.length-1]   
+    
+    // locale menu data
+    const antdMenuData = transformToAntdMenuData(menuData, menuKeys)  
 
     let headerSelectKeys:string[]=[]
     let asideSelectKeys:string[]=[]

@@ -4,7 +4,7 @@
 
 # adminui-antd-layout
 
-这是一个基于Ant-design的布局组件
+这是一个基于 `Ant-design` 的布局组件
 
 [English](./README.md) · 中文
 ### ❤️ 支持多种布局样式和自定义主题皮肤，支持多种路由且脱离UMI控制，细节控。

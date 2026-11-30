@@ -42,15 +42,15 @@ function separateMenuData(antdMenuData:AntdMenuData[],selectKeys?:string[]){
  * @param menuData menu data
  * @returns 
  */
-const transformToAntdMenuData=(menuData?:MenuData[])=>{    
+const transformToAntdMenuData=(menuData?:MenuData[],selectKeys?:string[])=>{    
     let antdMenuData:AntdMenuData[]=[]
     if(menuData == undefined || menuData.length <= 0) {
         return undefined
     }
     menuData.forEach((item)=>{
         if(item.layout != false){        
-            let menuItem = getAntdMenuItem(item)
-            menuItem.children = transformToAntdMenuData(item.children)
+            let menuItem = getAntdMenuItem(item,selectKeys)
+            menuItem.children = transformToAntdMenuData(item.children,selectKeys)
             antdMenuData.push(menuItem)
         }
     })
@@ -97,11 +97,14 @@ const getMenuLabel=(menuData:MenuData,intl?:IntlShape)=>{
  * @param menuDataItem menu data item
  * @returns 
  */
-const getAntdMenuItem=(menuDataItem:MenuData) =>  {
+const getAntdMenuItem=(menuDataItem:MenuData,selectKeys?:string[]) =>  {
+    const keys = selectKeys ?? []
+    const key = menuDataItem.path || menuDataItem.name;  
+    const icon = menuDataItem.selectedIcon && keys.includes(key) ? menuDataItem.selectedIcon : menuDataItem.icon
     const antdMenu:AntdMenuData = {
-        key:menuDataItem.path || menuDataItem.name,
+        key:key,
         label:menuDataItem.label || menuDataItem.name,
-        icon:menuDataItem.icon,    
+        icon:icon,
         extra:menuDataItem.extra, 
         title:menuDataItem.label   
     }

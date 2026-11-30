@@ -4,7 +4,7 @@
 
 # adminui-antd-layout
 
-This is a layout component based on Antd.
+This is a layout component based on `Ant-design` .
 
 English · [中文](./README-zh_CN.md)
 ### ❤️ Supports multiple layout styles and custom themes/skins, supports various routing options and operates independently of UMI control, perfect for those who pay attention to detail.

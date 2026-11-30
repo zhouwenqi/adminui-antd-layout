@@ -66,7 +66,8 @@ function transformMenuItem(parentPath:string,routeItem:MenuData) {
       layout:routeItem.layout,
       originalPath:spath,
       extra:convertToNode(routeItem.extra),
-      icon:convertToNode(routeItem.icon)
+      icon:convertToNode(routeItem.icon),
+      selectedIcon:convertToNode(routeItem.selectedIcon)
     }
   return menuData
 }
