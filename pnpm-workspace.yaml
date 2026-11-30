@@ -1,0 +1,2 @@
+minimumReleaseAgeExclude:
+  - '@adminui-dev/layout@1.3.6'

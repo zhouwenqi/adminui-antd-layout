@@ -40,3 +40,8 @@
     border: solid 1px var(--adminui-color-border);
     background-color: var(--adminui-color-bg-container);
 }
+.adminui-menu .adminui-menu-item img.adminui-menu-item-icon,
+.adminui-menu .adminui-menu-item svg.adminui-menu-item-icon
+{
+    width: var(--adminui-menu-icon-size);
+}
