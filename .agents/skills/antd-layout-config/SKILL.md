@@ -51,8 +51,3 @@ Use this skill when working with the `@adminui-dev/antd-layout` package.
 - `LocaleMessage.antdLocale` must be an Ant Design `Locale` object according to current core source, not a string.
 - Use the actual locale object imported from `antd/locale/...`.
 - The menu i18n disable instruction in the supplied docs is contradictory; do not follow its `disabledLocale: true` instruction as written. See `known-issues.md`.
-
-## Theme skins
-- `ThemeSkin` can be imported as a type from `@adminui-dev/antd-layout`.
-- The supplied custom-skin snippet declares `BackgroundElement` as a JSX element and then uses `<BackgroundElement />`; that is invalid. Either pass the element directly as `backgroundContent: BackgroundElement` (if the installed type supports it), or define a React component function and render that component.
-- `setSkinConfig` is a public export in the current source. Do not rely on `defineThemeSkin` until its public export is verified.
