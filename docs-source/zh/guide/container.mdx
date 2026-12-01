@@ -40,7 +40,7 @@ export default function(){
 |hideFooter|`bool`|false|隐藏页角|
 |title|`string`|-|重新设置title|
 |transparent|`bool`|false|容器背景透明|
-> 布局配置中也有一份 `hideFooter`、`hideBreadcrumb`、`hideFooter`，它是针对全局的，这里只影响当前容器。
+> 布局配置中也有一份 `hideFooter`、`hideBreadcrumb`、`hideTitle`，它是针对全局的，这里只影响当前容器。
 ### ContainerMode
 - inline `string`- 容器没有边距
 - box `string`- 容器会有一个antd的padding
@@ -85,7 +85,7 @@ export default function(){
                 <h4>Set container stretch for height</h4>
                     <div>
                         <Space>
-                            <Segmented disabled={mode!="panel"} key="stretch_segmented" defaultValue={stretch} options={["inline ","auto","fill"]} onChange={(e)=>{setStretch(e as ContainerStretch)}} />
+                            <Segmented disabled={mode!="panel"} key="stretch_segmented" defaultValue={stretch} options={["inline","auto","fill"]} onChange={(e)=>{setStretch(e as ContainerStretch)}} />
                         </Space>
                     </div> 
                     <h4>Set the display of breadcrumbs, title, and footer for the current page separately</h4>

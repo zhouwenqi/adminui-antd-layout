@@ -7,6 +7,7 @@
  - [Full Documentation (CN)](./llms-full-cn.txt)
 
 ## Docs (EN)
+- [buildin-component](https://adminui.dev/components/en/guide/buildin-component.md)
 - [container](https://adminui.dev/components/en/guide/container.md)
 - [layout-component](https://adminui.dev/components/en/guide/layout-component.md)
 - [layout-config](https://adminui.dev/components/en/guide/layout-config.md)
@@ -19,6 +20,7 @@
 
 
 ## Docs (CN)
+- [buildin-component](https://adminui.dev/components/zh/guide/buildin-component.md)
 - [container](https://adminui.dev/components/zh/guide/container.md)
 - [layout-component](https://adminui.dev/components/zh/guide/layout-component.md)
 - [layout-config](https://adminui.dev/components/zh/guide/layout-config.md)

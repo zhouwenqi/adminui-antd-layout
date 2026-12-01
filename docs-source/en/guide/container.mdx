@@ -45,7 +45,7 @@ These props control the detailed appearance of the container.
 |hideFooter|`bool`|false|Hides footer|
 |title|`string`|-|Override the title|
 |transparent|`bool`|false|Makes container background transparent|
-> The layout configuration also includes `hideFooter`,`hideBreadcrumb`,`hideFooter`, etc., which apply globally. The props here only affect the current container.
+> The layout configuration also includes `hideFooter`,`hideBreadcrumb`,`hideTitle`, etc., which apply globally. The props here only affect the current container.
 ### ContainerMode
 - inline `string`- No outer margin
 - box `string`- Adds Ant Design padding
@@ -90,7 +90,7 @@ export default function(){
                 <h4>Set container stretch for height</h4>
                     <div>
                         <Space>
-                            <Segmented disabled={mode!="panel"} key="stretch_segmented" defaultValue={stretch} options={["inline ","auto","fill"]} onChange={(e)=>{setStretch(e as ContainerStretch)}} />
+                            <Segmented disabled={mode!="panel"} key="stretch_segmented" defaultValue={stretch} options={["inline","auto","fill"]} onChange={(e)=>{setStretch(e as ContainerStretch)}} />
                         </Space>
                     </div> 
                     <h4>Set the display of breadcrumbs, title, and footer for the current page separately</h4>

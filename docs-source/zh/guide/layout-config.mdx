@@ -45,10 +45,22 @@ export default function(){
 <TabCode title='src/layouts/index.tsx'>
 <div>
 ```tsx 
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import { menuData } from "./menuData"
+
 export default function(){    
-    const [config,setConfig] = useState<LayoutConfig>({...})
+    const [config,setConfig] = useState<LayoutConfig>(
+    {
+        layoutType:"leftMenu",  
+        asideMenuInline:true
+    })
+
+    useEffect(()=>{
+        setConfig({...config, layoutType:'headMenu' })
+    },[])
+    
     return(
-        <AntdLayout layoutConfig={config} menuData={...}>        
+        <AntdLayout layoutConfig={config} menuData={menuData}>        
     )
 }
 ```
@@ -60,32 +72,25 @@ export default function(){
 <TabCode title='src/layouts/index.tsx'>
 <div>
 ```tsx 
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import { menuData } from "./menuData"
+
 export default function(){    
     const config:LayoutConfig = {
         layoutType:"leftMenu",  
-        asideMenuInline:true,
-        ...
+        asideMenuInline:true
     }
     return(
-        <AntdLayout layoutConfig={config} menuData={...}>        
+        <AntdLayout layoutConfig={config} menuData={menuData}>        
     )
 }
 ```
 </div>
 </TabCode>
 
-在页面中使用钩子 `useConfigAction` 和专用的方法 `setLayoutConfig`
-<TabCode title='src/pages/transaction/order.tsx'>
-<div>
-```tsx 
-const { layoutConfig } = useConfigState()
-const { setLayoutConfig } = useConfigAction()
-...
-setLayoutConfig( {...layoutConfig, layoutType:'headMenu' })
-...
-```
-</div>
-</TabCode>
+然后在页面中使用钩子 [`useConfigAction`](../layout-hook/#useconfigaction) 和专用的方法 `setLayoutConfig` 进行修改
+
+> 每次执行 `setLayoutConfig` 钩子函数，布局配置参数默认都会额外保存在 `localStorage` 中， `disabledStorageConfig` = `true`就会阻断这个机制不进行保存
 
 ## 配置阻断
 有些项目业务只需要初始布局配置就够了，但有些需要动态修改指定参数，有些还要在此基础上保存参数，刷新或下次打开继续上次的效果等等，为此就在业务功能上就需要产生阻断。例如：
@@ -94,7 +99,7 @@ setLayoutConfig( {...layoutConfig, layoutType:'headMenu' })
 - 自定义皮肤的预装载；
 - 强制国际化：提供了多种语言，但只允许使用一种；
 
-> 布局组件关闭 `disabledStorageConfig = true` 浏览器存储后，刷新将失去修改配置信息。
+> 布局组件关闭 `disabledStorageConfig` = `true` 浏览器存储后，刷新将失去修改配置信息。
 
 ## 属性与类型
 ### LayoutConfig

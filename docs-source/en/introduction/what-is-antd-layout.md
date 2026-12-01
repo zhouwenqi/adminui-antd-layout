@@ -25,13 +25,18 @@ In frontend frameworks, layout pages (components) are typically located in the `
 - Fine-grained control over user avatar positioning  
 - Detailed control over icons down to basic UI components  
 
+### Powered by `CLI` Tools
+- [`adminui-cli`](https://github.com/zhouwenqi/adminui-cli) – A non-interactive CLI designed for rapidly scaffolding web frontends, specifically tailored for AI large language model (LLM) integrations.
+- [`create-antd-layout`](https://github.com/zhouwenqi/create-antd-layout) – A tool for quickly scaffolding and initializing web frontends using templates of various scales.
+- [`create-antd-skin`](https://github.com/zhouwenqi/create-antd-skin) – Provides a diverse range of system themes (skins) for web projects built with `adminui-dev/antd-layout`.
+
 ## Tech Stack
 
 - node.js (22+)  
-- react (18+)  
+- react (19.2+)  
 - react-intl (8.0)  
 - react-router (7.11)  
-- ant-design (6.10)  
+- ant-design (6.1.1)  
 - vite (7.0+)  
 
 ## Use Cases

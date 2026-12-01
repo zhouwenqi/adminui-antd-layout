@@ -65,6 +65,12 @@
                 "name":"theme-skin",
                 "label":"主题皮肤",
                 "route":"guide/theme-skin"                
+            },
+            {
+                "id":"guide/buildin-component",
+                "name":"buildin-component",
+                "label":"其它内置组件",
+                "route":"guide/buildin-component"                
             }
             
         ]

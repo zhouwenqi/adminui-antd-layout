@@ -48,10 +48,22 @@ There are two approaches:
 <TabCode title='src/layouts/index.tsx'>
 <div>
 ```tsx 
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import { menuData } from "./menuData"
+
 export default function(){    
-    const [config,setConfig] = useState<LayoutConfig>({...})
+    const [config,setConfig] = useState<LayoutConfig>(
+    {
+        layoutType:"leftMenu",  
+        asideMenuInline:true
+    })
+
+    useEffect(()=>{
+        setConfig({...config, layoutType:'headMenu' })
+    },[])
+    
     return(
-        <AntdLayout layoutConfig={config} menuData={...}>        
+        <AntdLayout layoutConfig={config} menuData={menuData}>        
     )
 }
 ```
@@ -66,8 +78,7 @@ export default function(){
 export default function(){    
     const config:LayoutConfig = {
         layoutType:"leftMenu",  
-        asideMenuInline:true,
-        ...
+        asideMenuInline:true
     }
     return(
         <AntdLayout layoutConfig={config} menuData={...}>        
@@ -77,18 +88,9 @@ export default function(){
 </div>
 </TabCode>
 
-Inside pages, you can use the hooks `useConfigAction` and the action method `setLayoutConfig`
-<TabCode title='src/pages/transaction/order.tsx'>
-<div>
-```tsx 
-const { layoutConfig } = useConfigState()
-const { setLayoutConfig } = useConfigAction()
-...
-setLayoutConfig( {...layoutConfig, layoutType:'headMenu' })
-...
-```
-</div>
-</TabCode>
+Then, use the hook [`useConfigAction`](../layout-hook/#useConfigAction) and the dedicated method `setLayoutConfig` within the page to make modifications.
+
+> Each time the `setLayoutConfig` hook function is executed, the layout configuration parameters are, by default, also saved to `localStorage`. Setting `disabledStorageConfig` to `true` will disable this mechanism and prevent the configuration from being saved.
 
 ## Configuration Restrictions
 Some projects only require an initial layout configuration, while others need dynamic updates and persistence. In more advanced scenarios, configurations may need to be saved locally and restored on reload or next visit.
