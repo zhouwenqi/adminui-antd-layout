@@ -1043,7 +1043,7 @@ export default function(){
 
 然后在页面中使用钩子 [`useConfigAction`](../layout-hook/#useconfigaction) 和专用的方法 `setLayoutConfig` 进行修改
 
-> 每次执行 `setLayoutConfig` 钩子函数，布局配置参数默认都会额外保存在 `localStorage` 中， `disabledStorageConfig` = `true`就会阻断这个机制不进行保存
+> 每次执行 `setLayoutConfig` 钩子函数，布局配置参数默认都会额外保存在 `localStorage` 中，存储键值是当前布局根路径 `/` | `/main`，`disabledStorageConfig` = `true`就会阻断这个机制不进行保存
 
 ## 配置阻断
 有些项目业务只需要初始布局配置就够了，但有些需要动态修改指定参数，有些还要在此基础上保存参数，刷新或下次打开继续上次的效果等等，为此就在业务功能上就需要产生阻断。例如：
@@ -1052,7 +1052,8 @@ export default function(){
 - 自定义皮肤的预装载；
 - 强制国际化：提供了多种语言，但只允许使用一种；
 
-> 布局组件关闭 `disabledStorageConfig` = `true` 浏览器存储后，刷新将失去修改配置信息。
+> - 布局组件关闭 `disabledStorageConfig` = `true` 浏览器存储后，刷新将失去修改配置信息。
+> - 如果启动调试时不想使用 `localStorage` 中的配置，需要手动删除，注意可能存有多份，因为一个布局就会存一份。
 
 ## 属性与类型
 ### LayoutConfig

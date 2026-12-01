@@ -841,8 +841,7 @@ import { useConfigAction, useConfigState } from '@adminui-dev/antd-layout';
 export default function(){    
     const { layoutConfig} = useConfigState() // read-only
     const { setLayoutConfig } = useConfigAction() // write
-    ...
-    setLayoutConfig({...})
+    
     return(
         <div>
             <p>primaryColor: {layoutConfig.primaryColor}</p>
@@ -1052,7 +1051,7 @@ export default function(){
 
 Then, use the hook [`useConfigAction`](../layout-hook/#useConfigAction) and the dedicated method `setLayoutConfig` within the page to make modifications.
 
-> Each time the `setLayoutConfig` hook function is executed, the layout configuration parameters are, by default, also saved to `localStorage`. Setting `disabledStorageConfig` to `true` will disable this mechanism and prevent the configuration from being saved.
+> Each time the `setLayoutConfig` hook function is executed, the layout configuration parameters are, by default, also saved to `localStorage` using the current layout root path (e.g., `/` or `/main`) as the storage key. Setting `disabledStorageConfig` to `true` will disable this mechanism and prevent the configuration from being saved.
 
 ## Configuration Restrictions
 Some projects only require an initial layout configuration, while others need dynamic updates and persistence. In more advanced scenarios, configurations may need to be saved locally and restored on reload or next visit.
@@ -1062,7 +1061,8 @@ To support these cases, certain behaviors are restricted at the framework level,
 - Preloaded custom themes
 - Forced locale mode (only allowing a single language despite multiple options)
 
-> When `disabledStorageConfig = true`, browser-based storage is disabled. After refresh, configuration changes will not persist.
+> - When `disabledStorageConfig = true`, browser-based storage is disabled. After refresh, configuration changes will not persist.
+> - If you do not wish to use the configurations stored in `localStorage` when starting a debugging session, you must delete them manually. Please note that there may be multiple entries, as a separate entry is created for each layout.
 
 ## Properties and Types
 ### LayoutConfig
