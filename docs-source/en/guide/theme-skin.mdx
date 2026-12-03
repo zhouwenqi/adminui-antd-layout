@@ -29,6 +29,15 @@ Based on the `ThemeSkin` constraints provided by `antd-layout`, you can define m
 
 These skins can then be imported into the system just like menu and i18n data. Finally, set `skinName` in `layoutConfig` to activate the theme skin.
 
+### Design Guidelines
+The design of a "skin" (theme) should highlight the core visual theme. It must center on the product’s primary color palette, with design elements that align with the product’s overall conceptual direction. Specific requirements include:
+- Keep the overall design clean and purely decorative; visual elements must never interfere with the UI/interactive interface.
+- Whenever possible, use CSS, SVG, or Canvas instead of image files.
+- Keep image file sizes to a minimum; use the WebP format and implement lazy loading (via [`LazyImage`](../buildin-component#lazyimage)).
+- Each theme should focus on a single style; do not attempt to support both "light" and "dark" modes within a single theme definition—these must be designed as two distinct sets.
+- Anticipate the potential reuse of design assets for future pages or components (e.g., assets created for one section might also be needed for login or registration pages).
+- It is typically used in conjunction with configurations such as `containerBlur`, `asideBlur`, `headerBlur`, and `asideTransparent` (found in [`LayoutConfig`](../layout-config#layoutconfig)) to create a sense of depth.
+
 ### Creating a Custom Skin
 <TabCode title="src/components/skins/blueSkyDark.ts">
 <div>
@@ -131,6 +140,7 @@ export default function(){
 ```
 </div>
 </TabCode>
+> Once a skin is enabled, it is no longer possible to switch the `Theme` or `primaryColor`; the corresponding UI elements and components should be removed.
 > `themeSkins` accepts an array because multiple skins can be registered.
 ### Switching Skins
 - For development mode or static switching, simply configure it as follows:
@@ -203,9 +213,10 @@ your-project/
 |-------|-------|-------|-------|
 |name|`string`|-|**Unique identifier**|
 |label|`string`|-|Display name|
+|description|`string`|-|Description|
+|author|`string`|-|Author|
 |skinType|[`SkinType`](#skinType)|custom|Skin type|
 |layoutConfig|[`LayoutConfig`](../layout-config#layoutconfig)|-|Layout configuration overrides|
-|backgroundColor|`string`|-|Background color|
 |antdToken|`json`|-|ant-design token|
 |logo|`string / ReactNode`|-|Brand logo|
 |icon|`string`|-|Skin thumbnail|

@@ -41,11 +41,12 @@ Use this skill when working with the `@adminui-dev/antd-layout` package.
 - `<Container />` is documented as an optional page wrapper, normally used once at the page root.
 - Documented modes: `inline`, `box`, `panel`.
 - Documented stretch values: `inline`, `auto`, `fill`.
-- Avoid copying the supplied preview snippet verbatim until its `"inline "` option whitespace is corrected.
+- Try to avoid adding a title within the container, as the layout component already includes a built-in title. If you must define a custom title, you will need to hide the layout's own title by setting `hideTitle: true`.
 
 ## Routing
 - The docs use React Router Data Mode (`createBrowserRouter`) and `LazyPage` for lazy route components.
 - Add a valid `fallback` to any React `<Suspense>` boundary. The supplied App example omits it and may fail TypeScript checking.
+- Ensure that `react-router` and `react-router-dom` are on the same version—specifically, use version `7.x`; do not use `8.x`.
 
 ## Localization
 - `LocaleMessage.antdLocale` must be an Ant Design `Locale` object according to current core source, not a string.

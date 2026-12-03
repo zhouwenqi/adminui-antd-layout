@@ -45,7 +45,16 @@ These props control the detailed appearance of the container.
 |hideFooter|`bool`|false|Hides footer|
 |title|`string`|-|Override the title|
 |transparent|`bool`|false|Makes container background transparent|
-> The layout configuration also includes `hideFooter`,`hideBreadcrumb`,`hideTitle`, etc., which apply globally. The props here only affect the current container.
+> The `hideFooter`, `hideBreadcrumb`, and `hideTitle` properties in container components apply only to the current page.
+> Configurations within layout components apply globally.
+```tsx
+const layoutConfig: LayoutConfig = {
+    hideFooter: true,
+    hideBreadcrumb: true,
+    hideTitle: true
+}
+```
+
 ### ContainerMode
 - inline `string`- No outer margin
 - box `string`- Adds Ant Design padding

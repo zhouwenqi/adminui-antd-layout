@@ -37,7 +37,13 @@ adminui-antd-layout/
 └── README-en_US.md                    # Changelog (English)
 ```
 
-### Layout Configuration Specification
+## Layout Configuration Specification
 Use `LayoutConfig` as the primary method for configuring layout appearance. For more granular control, you can define custom skins (`ThemeSkin.antdToken`) using Design Tokens that are fully compatible with the official `ant-design` specification. ### Internationalization Standards
 - `antd-layout` follows the internationalization (i18n) standards established by [`ant-design`](https://github.com/ant-design/).
 - Whenever a new language is added, its data must be merged with the i18n data provided by the `ant-design` components and then re-imported. For specific implementation details, please refer to the `03-i18n` example.
+
+## Guidelines for Using Container Components
+Most pages should be wrapped in a `<Container />` component. For special cases—such as pages that do not require a unified block layout or those that are entirely custom—the container component may be omitted. If you use a custom title within a container component, please hide the component's default title by setting the layout configuration `hideTitle: true`. Or, use `<Container hideTitle={true} />` to hide the title only on the current page.
+- In container components, the title, breadcrumb menu, and footer are displayed by default.
+- The `stretch` property of a container is only effective when `mode="pane"` is set.
+> For further details, please refer to:[https://adminui.dev/en/docs/guide/container/](https://adminui.dev/en/docs/guide/container/)

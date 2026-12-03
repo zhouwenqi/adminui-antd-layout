@@ -225,12 +225,13 @@ export default menuData
 </div>
 </TabCode>
 
-## 安装方式-3（adminui-cli）
-[`adminui-cli`](https://github.com/zhouwenqi/adminui-cli) 非交互式安装，主要适用于与AI大模型使用的 `CLI`，移步参考[`https://github.com/zhouwenqi/adminui-cli`](https://github.com/zhouwenqi/adminui-cli)
-
 > 注意：
 > 1. 需要依赖项目 [`ant-design`](https://ant.design/), [`react`](https://reactjs.org/), [`react-router`](https://reactrouter.com/) 等环境；
 > 2. 菜单数据 `menuData.tsx` 返回的是一个对象 `object`，而不是数组 `array`；
+
+## 安装方式-3（adminui-cli）
+[`adminui-cli`](https://github.com/zhouwenqi/adminui-cli) 非交互式安装，主要适用于与AI大模型使用的 `CLI`，移步参考[`https://github.com/zhouwenqi/adminui-cli`](https://github.com/zhouwenqi/adminui-cli)
+
 
 import TabCode from '@components/TabCode.astro';
 
@@ -249,6 +250,15 @@ import TabCode from '@components/TabCode.astro';
 
 ## 自定义皮肤主题
 可以基于 `antd-layout` 提供的 `ThemeSkin` 约束参数，配置更细致的关键属性配合图片背景素材，组织成皮肤组件，然后像 `菜单` 和 `国际化` 数据一样装入组件内部，再设置 `layoutConfig` 中的 `skinName` 即可启用皮肤主题了。
+
+### 设计准则
+设计 `皮肤` 是为了突显主题视觉，要以产品主题色为核心，设计元素要与产品思路相呼应，具体呈现在：
+- 整体简洁，只为点缀，视觉内容绝不能影响UI交互界面；
+- 能用 `css` 和 `svg`、`canvas` 样式解决的，尽量不要使用图片；
+- 图片文件体积尽量小，尽可能用 `webp` 压缩格式，使用懒加载（[`LazyImage`](../buildin-component#lazyimage)）；
+- 每个主题要一次只围绕一个 `Theme` 样式，不要试图同时兼容 `lgiht` 和 `dark` 效果，必须分开设计两套；
+- 预约素材元素给之后的页面和组件使用，例如：登录和注册页可能需要用到这些素材的。
+- 一般搭配[`LayoutConfig`](../layout-config#layoutconfig)的 `containerBlur`,`asideBlur`,`headerBlur`,`asideTransparent`等配置产生层次感。
 
 ### 定制皮肤
 <TabCode title="src/components/skins/blueSkyDark.tsx">
@@ -352,6 +362,7 @@ export default function(){
 ```
 </div>
 </TabCode>
+> 一旦启用了皮肤，就不能在切换 `Theme` 和 `primaryColor`了，相应的交互和组件应该移除掉。
 > `themeSkins` 接收的是数组，因为可能有多个皮肤。
 ### 切换皮肤
 - 开发模式或静态切换，只需要设置即可：
@@ -449,9 +460,10 @@ your-project/
 |-------|-------|-------|-------|
 |name|`string`|-|**唯一名称**|
 |label|`string`|-|显示名称|
+|description|`string`|-|描述|
+|author|`string`|-|作者|
 |skinType|[`SkinType`](#skinType)|custom|皮肤类型|
 |layoutConfig|[`LayoutConfig`](../layout-config#layoutconfig)|-|布局类型|
-|backgroundColor|`string`|-|背景颜色|
 |antdToken|`json`|-|ant-design官方token配置|
 |logo|`string / ReactNode`|-|品牌Logo|
 |icon|`string`|-|皮肤缩略图|
@@ -1326,7 +1338,16 @@ export default function(){
 |hideFooter|`bool`|false|隐藏页角|
 |title|`string`|-|重新设置title|
 |transparent|`bool`|false|容器背景透明|
-> 布局配置中也有一份 `hideFooter`、`hideBreadcrumb`、`hideTitle`，它是针对全局的，这里只影响当前容器。
+> 容器组件中的 `hideFooter`、`hideBreadcrumb`、`hideTitle` 只针对当前页面。
+> 布局组件中的配置是针对全局的
+```tsx
+const layoutConfig: LayoutConfig = {
+    hideFooter: true,
+    hideBreadcrumb: true,
+    hideTitle: true
+}
+```
+
 ### ContainerMode
 - inline `string`- 容器没有边距
 - box `string`- 容器会有一个antd的padding

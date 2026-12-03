@@ -20,8 +20,7 @@ import { useConfigAction, useConfigState } from '@adminui-dev/antd-layout';
 export default function(){    
     const { layoutConfig} = useConfigState() // read-only
     const { setLayoutConfig } = useConfigAction() // write
-    ...
-    setLayoutConfig({...})
+    
     return(
         <div>
             <p>primaryColor: {layoutConfig.primaryColor}</p>

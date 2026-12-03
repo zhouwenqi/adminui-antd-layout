@@ -40,7 +40,16 @@ export default function(){
 |hideFooter|`bool`|false|隐藏页角|
 |title|`string`|-|重新设置title|
 |transparent|`bool`|false|容器背景透明|
-> 布局配置中也有一份 `hideFooter`、`hideBreadcrumb`、`hideTitle`，它是针对全局的，这里只影响当前容器。
+> 容器组件中的 `hideFooter`、`hideBreadcrumb`、`hideTitle` 只针对当前页面。
+> 布局组件中的配置是针对全局的
+```tsx
+const layoutConfig: LayoutConfig = {
+    hideFooter: true,
+    hideBreadcrumb: true,
+    hideTitle: true
+}
+```
+
 ### ContainerMode
 - inline `string`- 容器没有边距
 - box `string`- 容器会有一个antd的padding

@@ -23,6 +23,15 @@ import TabCode from '@components/TabCode.astro';
 ## 自定义皮肤主题
 可以基于 `antd-layout` 提供的 `ThemeSkin` 约束参数，配置更细致的关键属性配合图片背景素材，组织成皮肤组件，然后像 `菜单` 和 `国际化` 数据一样装入组件内部，再设置 `layoutConfig` 中的 `skinName` 即可启用皮肤主题了。
 
+### 设计准则
+设计 `皮肤` 是为了突显主题视觉，要以产品主题色为核心，设计元素要与产品思路相呼应，具体呈现在：
+- 整体简洁，只为点缀，视觉内容绝不能影响UI交互界面；
+- 能用 `css` 和 `svg`、`canvas` 样式解决的，尽量不要使用图片；
+- 图片文件体积尽量小，尽可能用 `webp` 压缩格式，使用懒加载（[`LazyImage`](../buildin-component#lazyimage)）；
+- 每个主题要一次只围绕一个 `Theme` 样式，不要试图同时兼容 `lgiht` 和 `dark` 效果，必须分开设计两套；
+- 预约素材元素给之后的页面和组件使用，例如：登录和注册页可能需要用到这些素材的。
+- 一般搭配[`LayoutConfig`](../layout-config#layoutconfig)的 `containerBlur`,`asideBlur`,`headerBlur`,`asideTransparent`等配置产生层次感。
+
 ### 定制皮肤
 <TabCode title="src/components/skins/blueSkyDark.tsx">
 <div>
@@ -125,6 +134,7 @@ export default function(){
 ```
 </div>
 </TabCode>
+> 一旦启用了皮肤，就不能在切换 `Theme` 和 `primaryColor`了，相应的交互和组件应该移除掉。
 > `themeSkins` 接收的是数组，因为可能有多个皮肤。
 ### 切换皮肤
 - 开发模式或静态切换，只需要设置即可：
@@ -222,9 +232,10 @@ your-project/
 |-------|-------|-------|-------|
 |name|`string`|-|**唯一名称**|
 |label|`string`|-|显示名称|
+|description|`string`|-|描述|
+|author|`string`|-|作者|
 |skinType|[`SkinType`](#skinType)|custom|皮肤类型|
 |layoutConfig|[`LayoutConfig`](../layout-config#layoutconfig)|-|布局类型|
-|backgroundColor|`string`|-|背景颜色|
 |antdToken|`json`|-|ant-design官方token配置|
 |logo|`string / ReactNode`|-|品牌Logo|
 |icon|`string`|-|皮肤缩略图|
