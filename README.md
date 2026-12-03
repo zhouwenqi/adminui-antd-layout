@@ -52,6 +52,7 @@ bun add @adminui-dev/antd-layout
 "react-router": "^7.11.0",
 "react-router-dom": "^7.11.0"
 ```
+> Ensure that `react-router` and `react-router-dom` are on the same version—specifically, use version `7.x`; do not use `8.x`.
 
 ### 🚁 Build quickly using the `create-antd-layout` template (Recommended)
 

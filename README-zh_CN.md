@@ -54,6 +54,7 @@ bun add @adminui-dev/antd-layout
 "react-router": "^7.11.0",
 "react-router-dom": "^7.11.0"
 ```
+> `react-router` 和 `react-router-dom` 版本保持一致，统一使用 `7.x` 版本，不要使用 `8.x`。
 
 ### 🚁 使用 `create-antd-layout` 模版快速构建（推荐）
 
