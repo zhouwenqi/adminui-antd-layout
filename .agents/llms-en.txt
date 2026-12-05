@@ -1,0 +1,24 @@
+# adminui.dev (en)
+
+> Intelligent scaffolding for back-end, middle-end, and SaaS systems
+
+## Introduction
+
+- [What is AntdLayout?](https://adminui.dev/en/docs/introduction/what-is-antd-layout.html): antd-layout @adminui-dev/antd-layout is a frontend layout component built on top of ant-design and react-router. It is fully open-source, offering flexible and diverse layout styles, along with support for custom theme skins. It is especially suitable for admin panels and web dashboard projects with personalized UI requirements.
+- [Getting Started](https://adminui.dev/en/docs/introduction/getting-started.html): Install it directly using `npx create-antd-layout@latest your-project`; it offers a variety of pre-customized templates, making the process quick and convenient.
+
+## Guide
+
+- [Layout Components](https://adminui.dev/en/docs/guide/layout-component.html): The core component in `antd-layout` is `<AntdLayout />`. These components are typically placed within the `src/layouts` directory. You may have multiple such layouts, and their states—including configurations stored in the browser—remain entirely isolated from one another.
+- [Routing and Menu](https://adminui.dev/en/docs/guide/router-menu.html): The menu is the core of the layout component. It must be manually configured based on the routing structure.
+- [Layout Configuration](https://adminui.dev/en/docs/guide/layout-config.html): The LayoutConfig covers almost all initialization and dynamic parameters of the layout component <AntdLayout />. Most of these configurations can be dynamically updated.
+- [Global Hooks](https://adminui.dev/en/docs/guide/layout-hook.html): Global hooks refer to hooks provided by antd-layout used within <AntdLayout>. They are designed for global layout and container-level state management and methods.
+- [Container Component](https://adminui.dev/en/docs/guide/container.html): The Container component helps maintain a consistent UI style with the overall layout, including transparency and blur effects. It is optional (but highly recommended) and can be added to any page as needed. It provides unified title, breadcrumb navigation, footer, and related hooks, with flexible customization via props.
+- [Internationalization](https://adminui.dev/en/docs/guide/locales.html): Internationalization in antd-layout is implemented using react-intl and is designed to stay as consistent as possible with the ant-design structure.
+- [Theme Skins](https://adminui.dev/en/docs/guide/theme-skin.html): In addition to basic light/dark modes and single-color themes, antd-layout also supports highly customizable appearance themes.
+- [Other Built-in Components](https://adminui.dev/en/docs/guide/buildin-component.html): In real-world projects, you may need some of the built-in components provided by `@adminui-dev/antd-layout`. While not strictly necessary, they can be quite useful.
+
+## Docs
+
+- [AI skins](https://adminui.dev/en/skins/ai.html)
+- [System skins](https://adminui.dev/en/skins/system.html)

@@ -1,0 +1,1628 @@
+# adminui.dev (en) - Full Context
+
+> Intelligent scaffolding for back-end, middle-end, and SaaS systems
+
+# Introduction
+
+## What is AntdLayout?
+
+Source: /en/docs/introduction/what-is-antd-layout.html
+
+# What is AntdLayout?
+
+AntdLayout `@adminui-dev/antd-layout` is a frontend layout component built on top of [ant-design](https://ant.design/) and [react-router](https://reactrouter.com/). It is fully open-source and provides flexible, diverse layout styles, along with support for custom theme skins. It is particularly well-suited for admin panels and web dashboard projects that require a high degree of customization. Hereafter referred to as `antd-layout`:
+
+🎉 [Live Demo](https://demo.adminui.dev)
+
+## Layout Component
+
+In frontend frameworks, layout pages (components) are typically located in the `src/layouts` directory. `antd-layout` is added to layout files as a component. Through configuration options, it enables all pages in the project to present rich and dynamic styles, offering a high level of flexibility.
+
+### Features
+
+- Supports multiple layout modes and detailed property controls  
+- Supports dynamic monochrome theme switching  
+- Supports custom theme skins  
+- Supports i18n internationalization  
+- Control over brand size and color depth  
+- Fine-grained control over user avatar positioning  
+- Detailed control over icons down to basic UI components  
+
+### Powered by `CLI` Tools
+- [`adminui-cli`](https://github.com/zhouwenqi/adminui-cli) – A non-interactive CLI designed for rapidly scaffolding web frontends, specifically tailored for AI large language model (LLM) integrations.
+- [`create-antd-layout`](https://github.com/zhouwenqi/create-antd-layout) – A tool for quickly scaffolding and initializing web frontends using templates of various scales.
+- [`create-antd-skin`](https://github.com/zhouwenqi/create-antd-skin) – Provides a diverse range of system themes (skins) for web projects built with `adminui-dev/antd-layout`.
+
+## Tech Stack
+
+- node.js (22+)  
+- react (19.2+)  
+- react-intl (8.0)  
+- react-router (7.11)  
+- ant-design (6.1.1)  
+- vite (7.0+)  
+
+## Use Cases
+
+- Single-page admin dashboards  
+- Dashboard projects with highly customized UI  
+- SaaS management systems  
+- Systems developed based on the [ant-design](https://ant.design/) ecosystem  
+
+## Not Suitable For
+
+- Projects requiring server-side rendering (SSR)  
+- Projects requiring full static site generation  
+- End-user-oriented free layout platforms
+
+---
+
+## Getting Started
+
+Source: /en/docs/introduction/getting-started.html
+
+# Getting Started
+The basic development environment requires [Node.js](https://nodejs.org) version 22 or above.
+
+## Installation Method 1 (Recommended)
+Use `create-antd-layout@latest` to install; it provides a variety of pre-configured templates, making the process quick and convenient. Example:
+```bash
+npx create-antd-layout@latest your-project
+```
+
+## Installation Method 2
+Integrate into an existing project.
+
+### 1. Add `@adminui-dev/antd-layout` to your project
+
+::: code-group
+```bash [npm]
+npm i @adminui-dev/antd-layout
+```
+
+```bash [pnpm]
+pnpm i @adminui-dev/antd-layout
+```
+
+```bash [yarn]
+yarn add @adminui-dev/antd-layout
+```
+
+```bash [bun]
+bun add @adminui-dev/antd-layout
+```
+
+### 2. Add the required dependencies
+```json [package.json]
+"dependencies": {
+    "@adminui-dev/antd-layout": "^1.10.4", // [!code highlight]
+    "@ant-design/colors": "^7.2.1",
+    "nprogress": "^0.2.0",
+    "antd": "^6.1.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-intl": "^8.0.4",
+    "react-router": "^7.11.0",
+    "react-router-dom": "^7.11.0"
+}
+```
+
+### 3. Configure global routing
+::: code-group
+```tsx [App.tsx]
+// src/App.tsx
+
+import { Suspense } from 'react';
+import { PageLoading } from '@adminui-dev/antd-layout';
+import 'nprogress/nprogress.css';
+import { RouterProvider } from 'react-router';
+import { routers } from './routes';
+
+function App() {  
+  return (
+    <>
+      <Suspense fallback={<PageLoading />}>
+        <RouterProvider router={routers} />
+      </Suspense>
+    </>
+  )
+}
+
+export default App
+```
+
+```tsx [routes.ts]
+// src/routes.ts
+
+import { LazyPage } from "@adminui-dev/antd-layout"
+import { createBrowserRouter,redirect } from "react-router-dom"
+
+const DashboardLayout = LazyPage(()=>import("@/layouts"))
+const LoginPage = LazyPage(()=>import("@/pages/login"))
+const ConfigPage = LazyPage(()=>import("@/pages/system/config"))
+const LogsPage = LazyPage(()=>import("@/pages/system/logs"))
+const OrderPage = LazyPage(()=>import("@/pages/transaction/order"))
+const ProductPage = LazyPage(()=>import("@/pages/transaction/product"))
+const WelcomePage = LazyPage(()=>import("@/pages/welcome"))
+
+const routers = createBrowserRouter(
+    [
+       {path:"/",Component:DashboardLayout, children:[
+        {index:true,loader:()=>redirect("/welcome")},
+        {path:"welcome",Component:WelcomePage},
+        {path:"system",children:[
+            {index:true,loader:()=>redirect("/system/config")},
+            {path:"config",Component:ConfigPage},
+            {path:"logs",Component:LogsPage}
+        ]},
+        {path:"transaction",children:[
+            {index:true,loader:()=>redirect("/transaction/order")},
+            {path:"order",Component:OrderPage},
+            {path:"product",Component:ProductPage}
+        ]}
+       ]},
+       { path:"/login",Component:LoginPage }
+    ]
+)
+export { routers }
+```
+
+### 4. Use and configure the component in your layout file
+::: code-group
+```tsx [index.tsx]
+// src/layout/index.tsx
+
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import menuData from "./menuData";
+
+export default function(){     
+    // layout config
+    const layoutConfig:LayoutConfig = {
+        disabledLocale:true,
+        largeBrand:true,    
+        brandInfo: {
+            logo:"/vite.svg",
+            name:"adminui.dev",
+            title:"@adminui-dev/antd-layout"
+        },
+        userInfo: {
+            uid:"AdminUI",
+            title:"zhouwenqi@me.com",
+            avatar:"https://api.dicebear.com/9.x/miniavs/svg?seed=8"
+        }
+    } 
+    return(
+        <>
+            <AntdLayout layoutConfig={layoutConfig} menuData={menuData} />
+        </>
+    )
+}
+
+```
+
+```tsx [menuData.tsx]
+// src/layout/menuData.tsx
+
+import type { MenuData }  from "@adminui-dev/antd-layout";
+import { DashboardOutlined, SmileOutlined,BlockOutlined,CarryOutOutlined,ProductOutlined,DesktopOutlined,CodeOutlined,SettingOutlined } from "@ant-design/icons";
+
+const menuData:MenuData = {
+    name:"",
+    path:"/",
+    label:"Dashboard",
+    icon:<DashboardOutlined />,
+    children:[
+        {name:"welcome",path:"welcome",label:"Welcome",icon:<SmileOutlined />},
+        {name:"transaction",path:"transaction",label:"Transaction",icon:<BlockOutlined />,children:[
+            {name:"order",path:"order",label:"Order",icon:<CarryOutOutlined />},
+            {name:"product",path:"product",label:"Product",icon:<ProductOutlined />},
+        ]},
+        {name:"system",path:"system",label:"System",icon:<DesktopOutlined />,children:[
+            {name:"config",path:"config",label:"Config",icon:<SettingOutlined />},
+            {name:"logs",path:"logs",label:"Logs",icon:<CodeOutlined />},
+        ]},
+    ]
+}
+
+export default menuData
+```
+
+> Note:
+> 1. This requires an environment that includes dependencies such as [`ant-design`](https://ant.design/), [`react`](https://reactjs.org/), and [`react-router`](https://reactrouter.com/);
+> 2. The menu data in `menuData.tsx` is returned as an `object`, not an `array`;
+
+## Installation Method 3 (adminui-cli)
+[`adminui-cli`](https://github.com/zhouwenqi/adminui-cli) is a non-interactive installation method, primarily designed for use as a CLI tool in conjunction with large AI models. Please refer to [`https://github.com/zhouwenqi/adminui-cli`](https://github.com/zhouwenqi/adminui-cli) for further details.
+
+---
+
+# Guide
+
+## Layout Components
+
+Source: /en/docs/guide/layout-component.html
+
+# Layout Components
+The core component, `<AntdLayout />`, is typically placed within the `src/layouts` directory. You may define multiple layout components; each maintains an isolated state, including any configurations stored in the browser. By implementing a layout component, all pages will automatically include the configured menus, toolbars, and branding information. Before using a layout component, you must first configure the necessary properties for [`routing`](./router-menu) and [`menus`](./router-menu#configuring-menus). These configuration options are divided into two categories: `properties` (attributes) and `child elements`. ## Usage Example
+```tsx [src/layouts/index.tsx]
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import type { LayoutConfig, MenuData } from "@adminui-dev/antd-layout"
+
+/** menu data */
+export const menuData:MenuData = {
+    name:"",
+    path:"/",
+    label:"Dashboard",
+    children:[
+        {name:"welcome", path:"welcome", label:"Welcome"},
+        {name:"transaction", path:"transaction", label:"Transaction", children:[
+            {name:"order", path:"order", label:"Order"},
+            {name:"product", path:"product", label:"Product"},
+        ]}
+    ]
+}
+
+export default function(){
+// layout config
+    const layoutConfig:LayoutConfig = {
+        disabledLocale:true,
+        layoutType:"leftMenu",
+        primaryColor:"#4dbae9"
+    }
+    return(
+        <>
+            <AntdLayout layoutConfig={layoutConfig} menuData={menuData} />
+        </>
+    )
+}
+```
+
+## Layout Style
+When using the `<AntdLayout />` component for a unified layout, the page is divided into three sections: the **top bar**, the **side bar**, and the **content area**. The content area—the largest section—is primarily used to display the pages located in `pages/*`, while the top and side bars are mainly used for menus. The layout's appearance can be adjusted via various configuration properties. If a "skin theme" is applied, theme-specific elements are loaded into a slot beneath the main content; these three sections can also be configured to feature transparency and blur effects. ### Layout Panels
+- `Top panel`: Displays `<HeaderToolbarExtra />`, brand information, user information, and the [`menu`](./router-menu).
+- `Side panel`: Displays `<AsideHeader />`, `<AsideFooter />`, brand information, user information, and the [`menu`](./router-menu). The side bar can be collapsed manually or automatically via responsive behavior.
+- `Content`: Displays the breadcrumb navigation, title, footer, and page content.
+### Split Menu
+- When the split menu feature is enabled via [`LayoutConfig`](./layout-config#layoutconfig).`splitMenu`, the menu is displayed in two locations. The [`LayoutConfig`](./layout-config#layoutconfig).`layoutType` setting determines whether the main menu appears in the top bar (`headMenu`) or the side bar (`leftMenu`).
+- If [`LayoutConfig`](./layout-config#layoutconfig).`noneHeader` is enabled, the menu is forced into the side bar, and both the split sub-menus and the top bar are removed. Therefore, the split menu feature should not be used in this configuration. This option is intended for highly customized layouts—for instance, to achieve a sidebar-style layout similar to that of `shadcn/ui`. An example configuration is provided below:
+
+```tsx
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import type { LayoutConfig } from "@adminui-dev/antd-layout"
+
+export default function layout(){
+    const layoutConfig:LayoutConfig = {    
+        "layoutType":"leftMenu",
+        "collapsedPosition":"top",
+        "avatarPosition":"leftBottom",
+        "theme":"system",
+        "visibleBreadcrumbIcon":"none",
+        "primaryColor":"#222222",
+        "asideMenuInline":true,
+        "disabledLocale":false,
+        "menuItemSelectColor":"invert",
+        "largeBrand":true,
+        "noneHeader":true,
+        "headerTransparent":true,
+        "asideTransparent":true,
+        "hideTitle":true,
+        "containerMargin":8
+    }
+    return(        
+        <AntdLayout layoutConfig={layoutConfig}></AntdLayout>        
+    )
+}
+```
+
+### Built-in Elements
+- `Full-screen Button`: A component for toggling full-screen mode. It is fixed at the far right of the top bar toolbar; it cannot be hidden, but its [`icon can be changed`](#iconcomponents).
+- `Collapse Button`: A component for manually collapsing the side bar. Its position can be adjusted via [`LayoutConfig`](./layout-config#layoutconfig).collapsedPosition, and its [`icon can be changed`](#iconcomponents).
+### Brand Information
+A component for displaying the brand logo and information (configured via [`LayoutConfig`](./layout-config#layoutconfig).`brandInfo`). Its position—either in the top bar or the side bar—adjusts automatically based on the chosen layout style ([`LayoutConfig`](./layout-config#layoutconfig).`layoutType`), while always remaining in the top-left corner. You can use [`LayoutConfig`](./layout-config#layoutconfig).`largeBrand` to enlarge the logo, and hovering the mouse reveals the content defined in `<AntdLayout.BrandPopoverContent>`.
+### User Information
+A component for displaying the logged-in user's profile (configured via [`LayoutConfig`](./layout-config#layoutconfig).`userInfo`). You can set its display position (or hide it entirely) using [`LayoutConfig`](./layout-config#layoutconfig).`avatarPosition`. Hovering the mouse reveals the content defined in `<AntdLayout.AvatarPopoverContent>`.
+
+## Properties
+Properties are primarily used to configure initialization parameters, most of which are dynamically responsive. | Parameter Name | Type | Default Value | Description |
+|-------|-------|-------|-------|
+|layoutConfig|[`LayoutConfig`](./layout-config#layoutconfig)|-|[Layout configuration](./layout-config) (includes theme mode, theme color, layout type, menu display style, etc.)|
+|menuData|`MenuData`|-|[Menu](./router-menu#menudata) configuration data|
+|themeSkins|[`ThemeSkin[]`](./theme-skin#themeskin)|-|[Custom skin](../theme-skin#themeskin) resources|
+|localeMessages|[`Record<string, LocaleMessage>`](./locales#localeMessage)|-|[i18n (internationalization)](./locales) data|
+|locale|`string`|-|Forces the use of a specific locale (e.g., `en-US`)|
+|theme|[`Theme`](./layout-config#theme)|-|Forces a specific theme mode (e.g., `light`)|
+|layoutIcons|[`IconComponents`]()|-|Configuration for built-in element icons|
+|disabledStorageConfig|`bool`|`false`|Disables local storage configuration|
+> Parameters that enforce specific settings will override those defined in `layoutConfig`, and any changes made via `setLayoutConfig` will have no effect.
+
+
+## Child Element Tags
+Child elements include various UI components, such as user information, brand information, extended toolbar components, etc. 
+
+```tsx [src/layouts/index.tsx]
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import { 
+  CarryOutOutlined, 
+  ProductOutlined, 
+  DesktopOutlined 
+} from "@ant-design/icons"
+
+export default function layout(){
+    return(
+        <>
+            <AntdLayout layoutConfig={...} menuData={...}>
+                <AntdLayout.HeaderToolbarExtra>
+                    <Button icon={<CarryOutOutlined />}></Button>
+                    <Button icon={<ProductOutlined />}></Button>
+                    <Button icon={<DesktopOutlined />}></Button>
+                </AntdLayout.HeaderToolbarExtra>
+            </AntdLayout>
+        </>
+    )
+}
+```
+
+| Parameter | Type | Default | Description |
+|-------|-------|-------|-------|
+|BrandPopoverContent|`ReactNode`|-|Content for the brand popover|
+|AvatarPopoverContent|`ReactNode`|-|Content for the user popover|
+|HeaderToolbarExtra|`ReactNode[]`|-|Additional content for the toolbar|
+|AsideHeader|`ReactNode[]`|-|Content for the sidebar header|
+|AsideFooter|`ReactNode[]`|-|Content for the sidebar footer|
+|Footer|`ReactNode`|-|Content for the main content footer|
+|SlotContent|`ReactNode[]`|-|Slot content that does not affect the layout|
+
+## IconComponents
+This parameter expects an array with a length of 2, used for state toggling. It is mandatory; any additional elements will be ignored.
+| Parameter Name | Type | Default Value | Description |
+|-------|-------|-------|-------|
+|fullScreenIcons|`ReactNode[]`|-|Full-screen button icons|
+|collapsedIcons|`ReactNode[]`|-|Sidebar collapse button icons|
+|mobileAsideIcons|`ReactNode[]`|-|Mobile-side slide-out button icons|
+|expandIcon|`ReactNode[]`|-|Menu expansion icon|
+|itemMoreIcon|`ReactNode`|-|Item "more" icon|
+
+---
+
+## Routing and Menu
+
+Source: /en/docs/guide/router-menu.html
+
+# Routing and Menu
+
+The menu is the core of the layout component. In `antd-layout`, menus must be manually configured based on the routing structure, and routing must use [react-router](https://reactrouter.com/).
+
+## Route Lazy Loading
+
+If you need route lazy loading, you should use the [Data Mode](https://reactrouter.com/start/data/routing) routing configuration. Combined with the [`LazyPage`](./buildin-component#lazypage) helper provided by `antd-layout`, you can assemble lazy-loaded routes.
+
+```ts [src/routers.ts]
+import { LazyPage } from "@adminui-dev/antd-layout"
+import { createBrowserRouter, redirect } from "react-router-dom"
+
+const DashboardLayout = LazyPage(()=>import("@/layouts"))
+const OrderPage = LazyPage(()=>import("@/pages/transaction/order"))
+const ProductPage = LazyPage(()=>import("@/pages/transaction/product"))
+const WelcomePage = LazyPage(()=>import("@/pages/welcome"))
+
+const routers = createBrowserRouter(
+    [
+       { path:"/", Component:DashboardLayout, children: [
+        { index:true, loader:()=>redirect("/welcome") },
+        { path:"welcome", Component:WelcomePage },     
+        { path:"transaction", children:[
+            { index:true, loader:()=>redirect("/transaction/order") },
+            { path:"order", Component:OrderPage },
+            { path:"product", Component:ProductPage }
+        ] }
+       ] }
+    ]
+)
+export { routers }
+```
+
+Then mount the router at the application root. Note that you must include the `nprogress.css` style. Lazy loading uses a top progress bar indicator.
+
+```tsx [src/App.tsx]
+import { Suspense } from 'react';
+import './App.css';
+import 'nprogress/nprogress.css'; 
+import { RouterProvider } from 'react-router';
+import { routers } from './routes';
+
+function App() {  
+  return (
+    <>
+      <Suspense>
+        <RouterProvider router={routers} />
+      </Suspense>
+    </>
+  )
+}
+
+export default App
+```
+
+For more routing configuration details, please refer to the [react-router](https://reactrouter.com/start/data/route-object)
+
+## Configuring the Menu
+Menus must be configured according to the routing structure and then passed into the `antd-layout` component.
+```tsx [src/layouts/index.tsx]
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import type { LayoutConfig, MenuData } from "@adminui-dev/antd-layout"
+
+const menuData:MenuData = {
+    name:"",
+    path:"/",
+    label:"Dashboard",
+    children:[
+        { name:"welcome", path:"welcome", label:"Welcome" },
+        { name:"transaction", path:"transaction", label:"Transaction", children:[
+            { name:"order", path:"order", label:"Order" },
+            { name:"product", path:"product", label:"Product" },
+        ]}
+    ]
+}
+
+export default function(){      
+    // layout config
+    const layoutConfig:LayoutConfig = {
+        disabledLocale:true,
+        largeBrand:true,    
+    }
+    return(
+        <>
+            <AntdLayout layoutConfig={layoutConfig} menuData={menuData} />
+        </>
+    )
+}
+
+```
+> Note: The root node of the menu returns an `object`, not an `array`.
+
+### Icons
+The icon parameter field is `icon`, which accepts a `Component` object. You will need to install the icon libraries yourself; all major icon libraries are supported. We recommend using the official `@ant-design/icons` or `lucide-react`. Native `img` elements and `svg` objects are also supported. It is best to stick to a single icon set to ensure a consistent visual style.
+- Example using an icon library:
+```tsx [src/layouts/menuData.tsx]
+import type { MenuData } from "@adminui-dev/antd-layout"
+import { DashboardOutlined, SmileOutlined } from "@ant-design/icons"
+
+export const menuData:MenuData = {
+    name:"",
+    path:"/",
+    label:"Dashboard",
+    icon:<DashboardOutlined />
+    children:[
+        {name:"welcome", path:"welcome", label:"Welcome", icon:<SmileOutlined />}
+    ]
+}
+```
+- Example using `img` or `svg`:
+```tsx
+import type { MenuData } from "@adminui-dev/antd-layout"
+import reactIcon from "@/assets/react.svg"
+
+export const menuData:MenuData = {
+    name:"",
+    path:"/",
+    label:"Dashboard",
+    icon:<img src={reactIcon} />
+    children:[
+        {name:"welcome", path:"welcome", label:"Welcome", icon:<img src="/smile.png">}
+    ]
+}
+```
+Alternatively:
+```tsx
+{ icon:<svg /> }
+```
+> Note: Do not set width or height styles on the `icon`. Its dimensions should be dynamically controlled by [`LayoutConfig`](./layout-config#layoutconfig).`menuIconSize`
+
+❗Incorrect usage:
+```tsx
+{ icon:<img src="vite.svg" style="width:20px" />}
+// or
+{ icon:<SmileOutlined size={20} />}
+```
+
+### Menu localization
+Menu i18n is enabled in sync with the layout component's `localeMessages`. the `key` is automatically generated based on `path` and `name`, All menu i18n keys must start with `menu.`, The root menu uses `menu.`, These keys are also used in breadcrumbs. Menu i18n data is usually stored in a separate file, such as `.menus.ts`. Example:
+
+::: code-group
+```ts [src/locales/en-US/menus.ts]
+export default {
+    "menu.":"Dashboard",  // [!code highlight]
+    "menu.login":"Login",    
+    "menu.welcome":"Welcome",  
+    "menu.workbench":"Workbench",
+    "menu.workbench.notifications":"Notifications",
+    "menu.workbench.monitoring":"Monitoring",
+    "menu.workbench.report":"Report",
+    "menu.workbench.report.visit":"Visit",
+    "menu.workbench.report.sales":"Sales",
+    "menu.workbench.logs":"Logs",
+    "menu.workbench.logs.login":"Login logs",
+    "menu.workbench.logs.operation":"Operation logs"
+}
+```
+
+```ts [src/locales/zn-CN/menus.ts]
+export default {
+    "menu.":"仪表盘",    // [!code highlight]
+    "menu.login":"登录",
+    "menu.welcome":"欢迎页",
+    "menu.workbench":"工作台",    
+    "menu.workbench.notifications":"我的消息",
+    "menu.workbench.monitoring":"数据监控",
+    "menu.workbench.report":"统计报表",
+    "menu.workbench.report.visit":"访问统计",
+    "menu.workbench.report.sales":"销售统计",
+    "menu.workbench.logs":"日志记录",
+    "menu.workbench.logs.login":"登录日志",
+    "menu.workbench.logs.operation":"操作日志"
+}
+```
+
+> To disable menu i18n, set `disabledLocale` to `true` in the [layout configuration](./layout-config).
+> When i18n is disabled, menu names will fall back to the `label` field.
+
+## Menu Properties
+### MenuData
+| Name | Type |Default| Description |
+|-------|-------|-------|-------|
+|name|`string`|-|**Unique name**,corresponding to a route node|
+|label|`string`|-|Display name|
+|path|`string`|-|Navigation route|
+|layout|`boolean`|true|Use the Layout menu|
+|icon|`ReactNode`|-|Icon component|
+|selectedIcon|`ReactNode`|-|Select the icon component|
+|extra|`ReactNode`|-|Extra UI such as `<Brage>`,`<Tag>`|
+|params|`Record<string,string>`|-|Route parameters|
+|children|`MenuData[]`|-|Child menus|
+> - It is not recommended for menus to exceed 3 levels. The structure should remain clear, concise, and intuitive.
+> - When `layout` to `false`, the page corresponding to the current menu path will have its layout styles and menu removed, while the theme/skin background effect will be retained.
+
+---
+
+## Layout Configuration
+
+Source: /en/docs/guide/layout-config.html
+
+# Layout Configuration
+The `LayoutConfig` covers almost all initialization and dynamic parameters of the layout component `<AntdLayout />`. Most of these configurations can be dynamically updated. However, some parameters are intentionally restricted in specific scenarios.
+
+Configuration data can be persisted in the browser (`localStorage`) based on the routing context. Updates must be performed using the designated method (`setLayoutConfig`).
+
+At the same time, configuration changes can be dynamically updated via `setLayoutConfig`, and the latest state can be accessed through `layoutConfig`. These two operations are handled separately via a write hook (`setLayoutConfig`) and a read-only hook (`useConfigState`).
+
+## Initial Layout Configuration
+These are the initial parameters passed into the layout component on first load.
+
+```tsx [src/layouts/index.tsx]
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import type { LayoutConfig } from "@adminui-dev/antd-layout"
+
+const layoutConfig:LayoutConfig = {
+    layoutType:"leftMenu",  
+    asideMenuInline:true,
+    hideAsideMenuDataEmpty:true,
+    skinName:"parkWavesLight",
+    collapsedPosition:"center",
+    menuIconSize:16,
+    disabledLocale:false,
+    menuItemSelectColor:"default",
+    largeBrand:true,
+}
+export default function(){    
+    return(
+        <AntdLayout layoutConfig={layoutConfig} menuData={...}>        
+    )
+}
+```
+
+## Dynamically Updating Layout Configuration
+There are two approaches:
+1. Using external state management (not recommended)
+```tsx [src/layouts/index.tsx]
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import { menuData } from "./menuData"
+
+export default function(){    
+    const [config,setConfig] = useState<LayoutConfig>(
+    {
+        layoutType:"leftMenu",  
+        asideMenuInline:true
+    })
+
+    useEffect(()=>{
+        setConfig({...config, layoutType:'headMenu' })
+    },[])
+    
+    return(
+      <AntdLayout layoutConfig={config} menuData={menuData} />        
+    )
+}
+```
+
+> This works in practice, but is not recommended because some configuration parameters are intentionally [restricted](#Restricted)。
+
+2. Using hooks inside components (recommended)
+
+```tsx [src/layouts/index.tsx]
+export default function(){    
+    const config:LayoutConfig = {
+        layoutType:"leftMenu",  
+        asideMenuInline:true
+    }
+    return(
+      <AntdLayout layoutConfig={config} menuData={...} />        
+    )
+}
+```
+
+Then, use the hook [`useConfigAction`](./layout-hook/#useConfigAction) and the dedicated method `setLayoutConfig` within the page to make modifications.
+
+> Each time the `setLayoutConfig` hook function is executed, the layout configuration parameters are, by default, also saved to `localStorage` using the current layout root path (e.g., `/` or `/main`) as the storage key. Setting `disabledStorageConfig` to `true` will disable this mechanism and prevent the configuration from being saved.
+
+## Configuration Restrictions
+Some projects only require an initial layout configuration, while others need dynamic updates and persistence. In more advanced scenarios, configurations may need to be saved locally and restored on reload or next visit.
+To support these cases, certain behaviors are restricted at the framework level, for example:
+- Configuration persistence in browser storage
+- Internationalization and automatic theme switching
+- Preloaded custom themes
+- Forced locale mode (only allowing a single language despite multiple options)
+
+> - When `disabledStorageConfig = true`, browser-based storage is disabled. After refresh, configuration changes will not persist.
+> - If you do not wish to use the configurations stored in `localStorage` when starting a debugging session, you must delete them manually. Please note that there may be multiple entries, as a separate entry is created for each layout.
+
+## Properties and Types
+### LayoutConfig
+| Name | Type | Default | Description |
+|-------|-------|-------|-------|
+|layoutType|[`LayoutType`](#layoutType)|leftMenu|Layout type|
+|primaryColor|`string`|rgb(65, 127, 251)|Global theme color|
+|theme|`Theme`|system|Layout theme|
+|locale|`string`|en-US|Locale|
+|skinName|`string`|-|Current theme skin name|
+|headerHeight|`number`|56|Header height|
+|asideWidth|`number`|260|Maximum sidebar width|
+|colorLink|`string`|rgb(65, 127, 251)|Link color|
+|menuIconSize|`number`|16|Menu icon size|
+|menuFontSize|`number`|14|Menu font size|
+|containerMargin|`number`|0|Container margin|
+|compact|`bool`|false|Compact layout|
+|splitMenu|`bool`|false|Split top/bottom menu|
+|flated|`bool`|false|Flat mode|
+|noneHeader|`bool`|false|Remove header|
+|largeBrand|`bool`|false|Enlarge brand logo|
+|asideMenuInline|`bool`|false|Inline sidebar menu|
+|asideMenuGroup|`bool`|false|Group sidebar menu|
+|disabledLocale|`bool`|false|Disable i18n|
+|hideBorder|`bool`|false|Hide borders|
+|hideTitle|`bool`|false|Hide title|
+|hideFooter|`bool`|false|Hide footer|
+|hideBreadcrumb|`bool`|false|Hide breadcrumb|
+|asideTransparent|`bool`|false|Transparent sidebar|
+|headerTransparent|`bool`|false|Transparent header|
+|containerTransparent|`bool`|false|Transparent container|
+|asideBlur|`bool`|false|Sidebar blur effect|
+|headerBlur|`bool`|false|Header blur effect|
+|containerBlur|`bool`|false|Container blur effect|
+|hideAsideMenuDataEmpty|`bool`|false|Hide empty sidebar menus|
+|menuItemSelectColor|[`MenuItemSelectColor`](#menuitemselectcolor)|default|Menu selection style|
+|collapsedPosition|[`Position`](#position)|center|Collapse button position|
+|avatarPosition|[`AvatarPosition`](#avatarPosition)|rightTop|Avatar position|
+|visibleBreadcrumbIcon|[`BreadcrumbIconVisible`](#breadcrumbiconvisible)|none|Breadcrumb icon visibility|
+|userInfo|[`UserInfo`](#userinfo)|-|User information|
+|brandInfo|[`BrandInfo`](#brandinfo)|-|Brand information|
+
+### LayoutType
+- leftMenu `string` - Left-side main menu
+- headMenu `string` - Top navigation menu
+
+### Theme
+- light `string` - Light mode
+- dark `string` - Dark mode
+- system `string` - Follow system theme
+
+### MenuItemSelectColor
+- default `string` - Default style
+- primary `string` - Primary color
+- invert `string` - Inverted color
+
+### Position
+- top `string` - Top
+- center `string` - Center
+- bottom `string`  Bottom
+
+### AvatarPosition
+- none `string` - Hidden
+- rightTop `string` - Top right
+- leftBottom `string` - Bottom left
+
+### BreadcrumbIconVisible
+- none `string` - Hidden
+- first `string` - First item only
+- all `string` - All items
+
+### UserInfo
+- id `number` - Primary key
+- uid `string` - Username
+- title `string` - Title
+- avatar `string/ReactNode` - Avator
+
+### BrandInfo
+- id `number` - Primary key
+- name `string` - Company name
+- title `string` - Title
+- url `string` - Website url
+- logo `string | ReactNode` - Logo
+
+---
+
+## Global Hooks
+
+Source: /en/docs/guide/layout-hook.html
+
+# Global Hooks
+
+Global hooks refer to hooks provided by `antd-layout` and used within `<AntdLayout>`. They are designed for global layout and container-level state management and methods.
+
+## Usage
+```tsx [src/pages/welcome.tsx]
+import { useConfigAction, useConfigState } from '@adminui-dev/antd-layout';
+
+export default function(){    
+    const { layoutConfig } = useConfigState() // [!code highlight] read-only 
+    const { setLayoutConfig } = useConfigAction() // [!code highlight] write
+    
+    return(
+        <div>
+            <p>primaryColor: {layoutConfig.primaryColor}</p>
+            <p>layoutType: {layoutConfig.layoutType}</p>
+            <p>
+                <button onClick={()=>{setLayoutConfig({...layoutConfig,layoutType:'headMenu'})}}>Update</button>
+            </p>
+        </div>
+    )
+}
+```
+## useConfigAction
+Access hooks for methods related to modifying layout configurations; example:
+```tsx
+import { useConfigAction } from '@adminui-dev/antd-layout'; // [!code highlight]
+export default function() { 
+    const { setLayoutConfig, setLocale } = useConfigAction();
+    return(
+        <div>
+            <button onClick={()=>{setLayoutConfig({...layoutConfig,primaryColor:'#ff6600'})}}>Config</button>
+            <button onClick={()=>{setLocale('en-US')}}>Locale</button>
+        </div>
+    )
+}
+```
+** Return parameters **
+- setLayoutConfig [`(config:LayoutConfig)=>void`](./layout-config#layoutconfig) - Update layout configuration
+- setLocale `(locale:string)=>void` - Set internationalization language
+
+## useConfigState
+Hooks for retrieving data such as layout configurations, skins, and languages; examples:
+```tsx
+import { useConfigState } from '@adminui-dev/antd-layout';
+export default function() { 
+    const { layoutConfig,locale } = useConfigState(); // [!code highlight]
+    return(
+        <div>
+            <div>layoutType:{ layoutConfig.layoutType }</div>
+            <div>theme:{ layoutConfig.theme }</div>
+            <div>locale:{ locale }</div>
+        </div>
+    )
+}
+```
+** Return parameters **
+- layoutConfig [`LayoutConfig`](./layout-config#layoutconfig) - Current layout configuration
+- locale `string` - Current locale
+- originalConfig [`LayoutConfig`](./layout-config#layoutconfig) - Original layout configuration
+- themeSkin [`ThemeSkin`](./theme-skin#themeskin) - Current theme skin
+- themeSkinMap `Record<SkinType,ThemeSkin[]>` - All available theme skins
+- languages [`Language[]`](./locales#language) - Loaded language list
+- menuDataMap `Record<string,MenuData[]>` - Menu data mapping
+
+## useContainerOutlet
+Hooks related to container content, examples:
+```tsx
+import { useContainerOutlet } from '@adminui-dev/antd-layout';
+export default function() { 
+    const { ltitle, footer } = useContainerOutlet(); // [!code highlight]
+    return(
+        <div>
+            <h2>{ title }</h2>
+            { footer }
+        </div>
+    )
+}
+```
+** Return parameters **
+- title `string`- Page title
+- breadcrumbData `any[]` - Breadcrumb data
+- footer `ReactNode`- Container footer content
+- toolbar `ReactNode` - Container toolbar content
+
+## useMainCollapsed
+A hook for retrieving the collapsed state of the side menu; it returns a `bool` value. Example:
+```tsx
+import { useMainCollapsed } from '@adminui-dev/antd-layout';
+export default function() { 
+    const collapsed = useMainCollapsed();  // [!code highlight]
+    return(
+        <div>
+            { collapsed ? <label>submit</label> : <button>Submit</button> }
+        </div>
+    )
+}
+```
+
+## useBrandPopover
+Brand popover hook, example:
+```tsx
+import { useBrandPopover } from '@adminui-dev/antd-layout';
+export default function() { 
+    const { close } = useBrandPopover(); // [!code highlight]   
+    return(
+        <div>
+            <button onClick={()=>{ close() }}>Close</button>
+        </div>
+    )
+}
+```
+** Return parameters **
+- close `void`- Close brand popover
+
+## useAvatarPopover
+User popover hooks, example:
+```tsx
+import { useAvatarPopover } from '@adminui-dev/antd-layout';
+export default function() { 
+    const { close } = useAvatarPopover(); // [!code highlight]   
+    return(
+        <div>
+            <button onClick={()=>{ close() }}>Close</button>
+        </div>
+    )
+}
+```
+** Return parameters **
+- close `void`- Close user popover
+
+> Except for `useConfigAction` and `useConfigState`, all other hooks are only effective when used under the `<Container />` [Container](./container) component。
+
+---
+
+## Container Component
+
+Source: /en/docs/guide/container.html
+
+# Container Component
+
+`antd-layout` provides a layout-integrated wrapper component called `Container`. It helps maintain a consistent UI style with the overall layout, including transparency and blur effects. It is optional (but highly recommended) and can be added to any page as needed.
+
+The Container component includes a unified title, breadcrumb navigation, footer, and related hooks. These can also be customized individually through props, making it highly flexible.
+
+## Using the Container
+
+It must be used as the root node of a page, and only one Container should be used per page.
+
+```tsx{5,9} [src/pages/welcome.tsx]
+import { Container } from '@adminui-dev/antd-layout';
+
+export default function(){ 
+    return(
+        <Container mode="panel">
+            <div>
+                <h1>Welcome</h1>
+            </div>
+        </Container>
+    )
+}
+```
+
+## Container Props
+These props control the detailed appearance of the container.
+| Name | Type |Default| Description |
+|-------|-------|-------|-------|
+|mode|`ContainerMode`|inline|Container appearance (mainly margin control)|
+|stretch|`ContainerStretch`|inline|Container height behavior|
+|hideBorder|`bool`|false|Controls border visibility|
+|hideTitle|`bool`|false|Controls title visibility|
+|hideBreadcrumb|`bool`|false|Hides breadcrumb navigation|
+|hideFooter|`bool`|false|Hides footer|
+|title|`string`|-|Override the title|
+|transparent|`bool`|false|Makes container background transparent|
+> The `hideFooter`, `hideBreadcrumb`, and `hideTitle` properties in container components apply only to the current page.
+> Configurations within layout components apply globally.
+```tsx [src/layouts/index.tsx]
+const layoutConfig: LayoutConfig = {
+    hideFooter: true,
+    hideBreadcrumb: true,
+    hideTitle: true
+}
+```
+
+### ContainerMode
+- inline `string`- No outer margin
+- box `string`- Adds Ant Design padding
+- panel `string`- Adds an inner border on top of box
+> The panel mode includes border and background, but the title, breadcrumb, and footer are rendered outside the panel.
+
+### ContainerStretch
+- inline `string`- Container and panel height are automatic
+- auto `string`- Panel height is automatic
+- fill `string`- Both container and panel take full height
+> You can observe different effects by checking the footer behavior in panel mode.
+
+
+```tsx [src/pages/container.tsx]
+import { Container, useConfigState } from "@adminui-dev/antd-layout";
+import type {ContainerStretch,ContainerMode} from "@adminui-dev/antd-layout";
+import { Checkbox, Result, Segmented, Space } from 'antd';
+import { useState } from 'react';
+
+export default function(){    
+  const {layoutConfig} = useConfigState();
+  const [mode,setMode]= useState<ContainerMode>()
+  const [stretch,setStretch] = useState<ContainerStretch>()
+
+  const [hideTitle,setHideTitle]= useState(layoutConfig.hideTitle)
+  const [hideBreadcrumb,setHideBreadcrumb] = useState(layoutConfig.hideBreadcrumb)
+  const [hideFooter,setHideFooter] = useState(layoutConfig.hideFooter)
+    return (
+        <Container mode={mode} stretch={stretch} hideTitle={hideTitle} hideBreadcrumb={hideBreadcrumb} hideFooter={hideFooter}>
+            <Result
+                status="info"
+                title="Set container style!"
+                subTitle="Each<Container/>component can have three basic styles and can display the title bar and breadcrumb navigation separately."
+                extra={[
+                    <Segmented key="mode_segmented" defaultValue={mode} options={["inline","box","panel"]} onChange={(e)=>{setMode(e as ContainerMode)}} />
+                ]} />
+                <div style={{textAlign:"center",padding:"0px 0px 12px 0px"}}>
+                <h4>Set container stretch for height</h4>
+                    <div>
+                        <Space>
+                            <Segmented disabled={mode!="panel"} key="stretch_segmented" defaultValue={stretch} options={["inline","auto","fill"]} onChange={(e)=>{setStretch(e as ContainerStretch)}} />
+                        </Space>
+                    </div> 
+                    <h4>Set the display of breadcrumbs, title, and footer for the current page separately</h4>
+                    <div style={{display:"flex",justifyContent:"center"}}>
+                        <Space>              
+                            <Checkbox defaultChecked={!hideFooter} checked={!hideFooter} onClick={()=>{setHideFooter(!hideFooter)}}>Footer</Checkbox>
+                            <Checkbox defaultChecked={!hideBreadcrumb} checked={!hideBreadcrumb} onClick={()=>{setHideBreadcrumb(!hideBreadcrumb)}}>Breadcrumb</Checkbox>
+                            <Checkbox defaultChecked={!hideTitle} checked={!hideTitle} onClick={()=>{setHideTitle(!hideTitle)}}>Title</Checkbox>                    
+                        </Space>                 
+                    </div>                    
+                </div>
+        </Container>
+    )
+}
+```
+
+## Container Hooks
+The Container also provides several related hooks, which are mentioned in [global hooks](./layout-hook#usemaincollapsed).
+
+---
+
+## Internationalization
+
+Source: /en/docs/guide/locales.html
+
+# Internationalization
+
+Internationalization in `antd-layout` is implemented using `react-intl` and is designed to stay as consistent as possible with the `ant-design` structure.
+
+## i18n Data
+
+All localization data is stored under `src/locales`, using standard language codes as folder names. For better organization, data can be further split by pages and business domains.
+
+For example:
+- `menus.ts` is used for [menu i18n](./router-menu#menu-localization)
+- `pages.ts` is used for page-level translations
+- `components.ts` is used for component-level translations
+
+These conventions are not strictly required, but they help keep the project more maintainable. The key requirement is that the final merged structure passed into the layout component is correct.
+
+You should also merge Ant Design's built-in i18n data together with your own, as shown below:
+
+::: code-group
+```ts [zh-CN.ts]
+// src/locales/zh-CN.ts
+
+import components from "./zh-CN/components";
+import menus from "./zh-CN/menus";
+import pages from "./zh-CN/pages";
+    
+export default {
+    ...menus,
+    ...pages,
+    ...components,
+    "skin.blue.label":"蔚蓝天空"
+}
+```
+
+```ts [en-US.ts]
+// src/locales/en-US.ts
+
+import components from "./en-US/components";
+import menus from "./en-US/menus";
+import pages from "./en-US/pages";
+    
+export default {
+    ...menus,
+    ...pages,
+    ...components,
+    "skin.blue.label":"Azure sky"
+}
+```
+
+Using i18n in Layout
+
+```tsx [src/layouts/index.tsx]
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import type { LayoutConfig, LocaleMessage } from "@adminui-dev/antd-layout"
+import menuData from "./menuData"
+import antdZhCN from 'antd/locale/zh_CN'
+import antdEnUS from 'antd/locale/en_US'
+import zhCN from "@/locales/zh-CN"
+import enUS from "@/locales/en-US"
+
+const localeMessages:Record<string,LocaleMessage> = {   
+    "zh-CN":{
+        locale:antdZhCN.locale,
+        name:"简体中文",
+        flag:"🇨🇳",
+        messages:zhCN,   // [!code highlight]          
+        antdLocale:antdZhCN  // [!code highlight]  
+    },
+    "en-US":{
+        locale:antdEnUS.locale,
+        name:"English",
+        flag:"🇺🇸",
+        messages:enUS,  // [!code highlight]  
+        antdLocale:antdEnUS  // [!code highlight]
+    },
+}
+const layoutConfig:LayoutConfig = {
+    layoutType:"leftMenu",  
+    asideMenuInline:true,        
+}
+
+export default function(){
+    return(
+        <AntdLayout 
+          layoutConfig={...} 
+          menuData={...} 
+          localeMessages={localeMessages} />
+    )
+}
+```
+
+> Note: The `keys` in `localeMessages` must be correct and follow standard language code conventions.
+>
+
+> Also note that `ant-design` requires its own `import antdZhCN from antd/locale/zh_CN`, which is merged here for convenience.
+
+## Content localization
+You can use standard react-intl APIs directly.
+
+::: code-group
+```tsx [useIntl]
+import { useIntl } from 'react-intl'
+
+export default function(){
+    const intl = useIntl()
+    const skinName = intl.formatMessage({id:`skin.blue.label`})   // [!code highlight]  
+    return(
+        <span>{skinName}</span>
+    )
+}
+```
+```tsx [FormattedMessage]
+import { FormattedMessage } from 'react-intl'
+
+export default function(){
+    return(
+        <FormattedMessage
+            id='skin.blue.label'
+            description='skin name'
+            defaultMessage='blue'
+            />
+    )
+}
+
+```
+
+## Switching Languages
+The above only configures supported languages. The `[layout component](../layout-component)` defaults to `en-US`，or reads the value stored in the browser.
+You can switch languages using the global hook [`setLocale`](./layout-hook#useconfigaction).
+```tsx [src/pages/welcome.tsx]
+setLocale("zh-CN")
+```
+
+## Getting the Language List
+You can access the currently loaded languages via the [useConfigState](./layout-hook#useconfigstate) hook. This can be used to build a `language` switcher.
+### Language
+- name `string` - Display name
+- locale `string` - Locale code
+- flag `string` - Country flag identifier
+
+### LocaleMessageData 
+- locale `string` - Regional language
+- name `string` - Name
+- flag `string` - Flag icon
+- messages `Record<string, string>` - Localized data
+
+### LocaleMessage
+- antdLocale `string` - ant-design locale data
+- locale `string` - Regional language
+- name `string` - Name
+- flag `string` - Flag icon
+- messages `Record<string, string>` - Localized data
+
+---
+
+## Theme Skins
+
+Source: /en/docs/guide/theme-skin.html
+
+# Theme Skins
+
+In addition to supporting basic light/dark modes and monochromatic themes, `antd-layout` offers extensive customization of its visual appearance through images and animations—it can even be transformed to adopt a `shadcn-ui` style.
+- **Theme**: Refers to the overall layout aesthetic, defined by a primary color (`primaryColor`), a layout configuration (`LayoutConfig`), and Ant Design’s "Design Tokens."
+- **Skin**: Involves inserting a custom canvas component—featuring images, SVGs, or animations—into the base layer of the layout. When combined with the theme’s colors, transparency settings, and effects like blur, this creates a richer, more visually appealing UI experience.
+> Note: The content in this section focuses exclusively on "Skin"
+
+## System Skins 
+
+Official skin themes can be installed into your project using `npx create-antd-skin@latest`. System skins will be added periodically.
+
+### Installing a System Skin
+1. Run `npx create-antd-skin@latest <skin-name>`.
+2. If you are unsure of the `<skin-name>`, you can omit it; a list of available skins will be displayed for you to choose from (completing the installation).
+3. Set the `skinName` property within `LayoutConfig` (../layout-config#layoutconfig) to activate the skin.
+
+## Custom Theme Skins
+
+Based on the `ThemeSkin` constraints provided by `antd-layout`, you can define more detailed properties and combine them with image-based background assets to create a skin component.
+
+These skins can then be imported into the system just like menu and i18n data. Finally, set `skinName` in `layoutConfig` to activate the theme skin.
+
+### Design Guidelines
+The design of a "skin" (theme) should highlight the core visual theme. It must center on the product’s primary color palette, with design elements that align with the product’s overall conceptual direction. Specific requirements include:
+- Keep the overall design clean and purely decorative; visual elements must never interfere with the UI/interactive interface.
+- Whenever possible, use CSS, SVG, or Canvas instead of image files.
+- Keep image file sizes to a minimum; use the WebP format and implement lazy loading (via [`LazyImage`](./buildin-component#lazyimage)).
+- Each theme should focus on a single style; do not attempt to support both "light" and "dark" modes within a single theme definition—these must be designed as two distinct sets.
+- Anticipate the potential reuse of design assets for future pages or components (e.g., assets created for one section might also be needed for login or registration pages).
+- It is typically used in conjunction with configurations such as `containerBlur`, `asideBlur`, `headerBlur`, and `asideTransparent` (found in [`LayoutConfig`](./layout-config#layoutconfig)) to create a sense of depth.
+
+### Creating a Custom Skin
+```tsx [src/components/skins/blueSkyDark.ts]
+import type { ThemeSkin } from "@adminui-dev/antd-layout"
+
+const BackgroundElement = (<div>
+  <img style={{width:"100%"}} src="/images/skins/blue-sky/bg.webp" alt="bg.webp" />
+</div>)
+
+const blueSkyDark:ThemeSkin = {
+    "name":"blueSkyDark",    
+    "skinType":"custom",
+    "backgroundColor":"#090a0b",
+    "layoutConfig":{
+        "theme":"dark",
+        "primaryColor":"#4dbae9",        
+        "noneHeader":false,
+        "hideBorder":false,
+        "asideBlur":true,
+        "headerBlur":true,
+        "largeBrand":true,
+        "containerBlur":true,
+        "menuItemSelectColor":"primary",
+    },        
+    "logo":"/images/skins/blue-sky/app-logo-light.webp",
+    "icon":"/images/skins/blue-sky/skin-icon-dark.webp",
+    "backgroundContent":{BackgroundElement}
+}
+export { blueSkyDark }
+```
+
+The core component of a theme skin is `backgroundContent`. It can be a `JSX` element, or it can be implemented as a functional component (`Component`) to achieve a richer variety of effects:
+
+```tsx [src/components/skins/blueSkyDark.tsx]
+import { LazyImage } from "@adminui-dev/antd-layout"
+import type { ThemeSkin } from "@adminui-dev/antd-layout"
+import { Grid } from "antd"
+const { useBreakpoint } = Grid
+
+const ImageBackground=()=>{
+    const { xs } = useBreakpoint()
+    const leftStyle = xs ? {"height":"100%"} : {"width:":"260px"}
+    return (
+        <div style={skinBgStyles}>
+            <LazyImage 
+              style={{...leftStyle,...imgStyles,top:"0px"}} 
+              src="/images/skins/park-waves-dark/aside-bg-dark.webp" 
+              alt="aisde-bg.webp" />
+            <LazyImage 
+              style={{...imgStyles,width:"90%",top:"0px",right:"0px"}} 
+              src="/images/skins/park-waves-dark/header-bg-dark.webp" 
+              alt="header-bg.webp" />
+            <LazyImage 
+              style={{...imgStyles,height:"80px",bottom:"0px",right:"0px"}} 
+              src="/images/skins/park-waves-dark/footer-bg-dark.webp" 
+              alt="footer-bg-dark.webp" />
+        </div>
+    )
+}
+
+const blueSkyDark:ThemeSkin = {
+    "name":"blueSkyDark",
+    "skinType":"custom",
+    "backgroundColor":"#090a0b",
+    "layoutConfig":{
+    "theme":"dark",
+    "primaryColor":"#4dbae9",
+    "noneHeader":false,
+    "hideBorder":false,
+    "asideBlur":true,
+    "headerBlur":true,
+    "largeBrand":true,
+    "containerBlur":true,
+    "menuItemSelectColor":"primary",
+    }, 
+    "logo":"/images/skins/blue-sky/app-logo-light.webp",
+    "icon":"/images/skins/blue-sky/skin-icon-dark.webp",
+    "backgroundContent":<ImageBackground />
+}
+export { blueSkyDark }
+```
+The example above intentionally incorporates features such as multiple images, responsive breakpoints (`useBreakpoint`), and image lazy loading ([`LazyImage`](./buildin-component#lazyimage)) to serve as a reference template.
+
+> 1. You can also use the `defineThemeSkin` helper for a cleaner definition:
+> `const blueSkyDark  = defineThemeSkin({...})`
+> 2. The `logo` parameter in `ThemeSkin` will override the `logo` parameter found under `BrandInfo` within [`LayoutConfig`](./layout-config/#layoutconfig);
+### Using a Skin
+
+```tsx [src/layouts/index.tsx]
+import { blueSkyDark } from "@components/skins/blueSkyDark"
+import { AntdLayout } from "@adminui-dev/antd-layout"
+...
+export default function(){   
+    // layout config
+    const layoutConfig:LayoutConfig = {
+        disabledLocale:true,
+        largeBrand:true,    
+        skinName:"blueSkyDark", // [!code highlight] Using a Skin
+    }
+    return(
+        <AntdLayout 
+          layoutConfig={layoutConfig}
+          menuData={...} 
+          themeSkins={[blueSkyDark]} />        
+    )
+}
+```
+
+> Once a skin is enabled, it is no longer possible to switch the `Theme` or `primaryColor`; the corresponding UI elements and components should be removed.
+> `themeSkins` accepts an array because multiple skins can be registered.
+### Switching Skins
+- For development mode or static switching, simply configure it as follows:
+```tsx
+const layoutConfig:LayoutConfig = {
+    kinName:"blueSkyLight",
+}
+```
+- If dynamic switching is required, use the [`setLayoutConfig`](./layout-config#dynamically-modifying-layout-configuration) method to perform the switch.
+
+```tsx [src/pages/welcome.tsx]
+import { 
+  setSkinConfig, 
+  useConfigAction, 
+  useConfigState 
+} from '@adminui-dev/antd-layout';
+
+export default function(){
+    const { setLayoutConfig } = useConfigAction();
+    const { layoutConfig } = useConfigState();
+
+    const onCleanSkin=()=>{         
+        setLayoutConfig({
+            ...layoutConfig,
+            skinName:'' // [!code highlight]  
+        })
+    }
+    return(
+        <button onClick={()=>{onCleanSkin()}>Change</button>
+    )
+}
+```
+
+### Removing a Skin
+To deactivate or disable a skin, simply remove `skinName: "blueSkyDark"` from your configuration file. If you wish to disable it dynamically, use a hook to set `skinName` to `''` (an empty string):
+
+```tsx [src/pages/welcome.tsx]
+import {
+  setSkinConfig,
+  useConfigAction,
+  useConfigState
+} from '@adminui-dev/antd-layout';
+
+export default function(){
+  const { setLayoutConfig } = useConfigAction();
+  const { layoutConfig } = useConfigState();
+  
+  const onCleanSkin = () => {
+  setLayoutConfig({
+    ...layoutConfig,
+      skinName: '' // [!code highlight]  
+    });
+  };
+  
+  return(
+    <button onClick={() => onCleanSkin()}>Change</button>
+  );
+}
+```
+
+## Skin Resource Structure
+This structure ensures that both system-installed skin themes and your own custom-defined skin themes follow a consistent, standardized format.
+```
+your-project/
+├── public/                                    # Global assets directory
+│   └── images/                                # Images directory
+│       └── skins/                             # Skin resources directory
+│           ├── blue-sky-dark/                 # A specific skin resource directory
+│           │   ├── aside-bg-dark.webp         # Image asset
+│           │   ├── header-bg-dark.webp        # Image asset
+│           │   └── footer-bg-dark.webp        # Image asset
+│           └── blue-sky-light/                # Another skin resource directory
+│               ├── aside-bg-light.webp        # Image asset
+│               ├── header-bg-light.webp       # Image asset
+│               └── footer-bg-light.webp       # Image asset
+├── src/                                       # Project source code directory
+│   ├── components/                            # Project components directory
+│   │   └── warden-skins/                      # Skin themes directory
+│   │       ├── blue-sky-dark/                 # A specific skin theme
+│   │       │   └── index.tsx                  # Skin component
+│   │       ├── blue-sky-light/                # Another skin theme
+│   │       │   └── index.tsx                  # Skin component
+│   │       └── index.tsx                      # Central export for all skin components
+│   ├── layouts/                               # Layouts directory
+│   │   ├── index.tsx                          # Main layout component (skins are loaded and used here)
+│   │   └── menuData.tsx
+│   ├── locales/                               # Localization directory (unrelated to skins)
+│   └── pages/                                 # Pages directory (unrelated to skins)
+├── tsconfig.json                              # Unrelated to skins
+└── package.json                               # Unrelated to skins
+```
+> Note on `loading` and `using` skins:
+> `themeSkins={[blueSkyDark, blueSkyLight]}` loads these two skins into the layout component; however, this does not yet apply them. The actual application occurs only when configured within `LayoutConfig`. You must specify a skin—for example, `skinName:"blueSkyDark"`—to officially enable it.
+
+## Skin Properties
+### ThemeSkin
+| Name | Type |Default| Description |
+|-------|-------|-------|-------|
+|name|`string`|-|**Unique identifier**|
+|label|`string`|-|Display name|
+|description|`string`|-|Description|
+|author|`string`|-|Author|
+|skinType|[`SkinType`](#skinType)|custom|Skin type|
+|layoutConfig|[`LayoutConfig`](./layout-config#layoutconfig)|-|Layout configuration overrides|
+|antdToken|`json`|-|ant-design token|
+|logo|`string / ReactNode`|-|Brand logo|
+|icon|`string`|-|Skin thumbnail|
+|headerStyle|`string`|-|Header style|
+|asideStyle|`string`|-|Sidebar style|
+
+
+### SkinType
+- system `string` - System skin (reserved)
+- custom `string` - Custom skin
+
+---
+
+## Other Built-in Components
+
+Source: /en/docs/guide/buildin-component.html
+
+# Other Built-in Components
+These are built-in components that you might need in actual projects; they are not strictly required, but can be very useful. All of them can be imported from `@adminui-dev/antd-layout`. For example:
+```tsx
+import { LazyImage } from "@adminui-dev/antd-layout"
+```
+
+## LazyImage
+A lazy-loading image component. It does not include a placeholder; instead, it features a fade-in animation once the image has finished loading. It inherits all standard `React.ImgHTMLAttributes<HTMLImageElement>` properties. Usage:
+```tsx
+import { LazyImage } from "@adminui-dev/antd-layout"
+
+const imgStyles:React.CSSProperties = {
+    position:"absolute",
+    transition:"width 0.3s, height 0.3s, opacity 0.3s"
+}
+export default(){
+    return(
+        <div>
+            <LazyImage 
+              style={imgStyles} 
+              src="/images/skins/park-waves-dark/aside-bg-dark.webp" 
+              alt="aisde-bg.webp" />
+        </div>
+    )
+}
+```
+Additional properties:
+| Property | Type | Default | Description |
+|-------|-------|-------|-------|
+|hasChild|`boolean`|-| Used for "shell removal" (unwrapping) |
+
+## SpinImage
+A lazy-loading image component that includes a `Spin` (loading) effect and a placeholder. Example:
+```tsx
+import { SpinImage } from "@adminui-dev/antd-layout"
+
+export default(){
+    return(
+        <div>
+            <SpinImage src="/images/welcome.webp" alt="welcome.webp" />
+        </div>
+    )
+}
+```
+Additional properties:
+| Property | Type | Default | Description |
+|-------|-------|-------|-------|
+|hasChild|`boolean`|-| Used for "shell removal" (unwrapping) |
+
+## LazyAvatar
+A lazy-loading `Avatar` component. It accepts and returns the same properties as the native `Avatar` component from `ant-design`. Example:
+```tsx
+import { LazyAvatar } from "@adminui-dev/antd-layout"
+
+export default(){
+    return(
+        <div>
+            <LazyAvatar 
+              shape="square" 
+              size={32} 
+              src="/images/user.webp"
+              alt="user.webp" />
+        </div>
+    )
+}
+```
+
+## LazyPage
+A component designed specifically for lazy-loading pages. It is a wrapper around `react.lazy` that incorporates an `nprogress` progress bar. It is typically used when configuring routes. Example usage:
+```ts [src/routes.ts]
+import { LazyPage } from "@adminui-dev/antd-layout"
+import { createBrowserRouter, redirect } from "react-router-dom"
+
+const DashboardLayout = LazyPage(() => import("@/layouts"))
+const WelcomePage = LazyPage(()=>import("@/pages/welcome"))
+
+const routers = createBrowserRouter(
+    [
+        { path: "/", Component: DashboardLayout, children: [
+            { path: "/welcome", Component: WelcomePage }
+        ]}
+    ]
+)
+export { routers }
+```
+
+---
+
+# Docs
+
+## AI skins
+
+Source: /en/skins/ai.html
+
+::: v-pre
+<div class="skins-page VPContent">
+    <div class="skins-toolbar">
+        <h2>AI skins</h2>
+        <article>The AI 😂can no longer find the skin I designed for it—seriously! 👉<a href="https://example.adminui.dev/settings/skin">More</a></article>
+    </div> 
+    <div class="skins-grid">        
+        <a href="#">
+            <img src="/images/skins-icon/vintage-brown-light.svg" alt="vintage-brown-light.svg" />  
+            <span>
+                <span class="name">VintageBrownLight</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/4 05:32</span>            
+            </span>
+        </a>
+        <a href="#">
+            <img src="/images/skins-icon/pink-blossom-light.svg" alt="pink-blossom-light" />  
+            <span>
+                <span class="name">PinkBlossomLight</span>
+                <span class="author">Copilot</span>
+                <span class="date">2026/12/3 02:28</span>            
+            </span>
+        </a>            
+    </div>
+</div>
+
+---
+
+## System skins
+
+Source: /en/skins/system.html
+
+::: v-pre
+<div class="skins-page VPContent">
+    <div class="skins-toolbar">
+        <h2>System skins</h2>
+        <article>Official system themes provided by adminui.dev. To install, use the command: `npx create-antd-skin skinName`.<br /> For further details, please refer to...👉<a href="/zh/docs/guide/theme-skin">Theme Skin Documentation</a></article>
+    </div> 
+    <div class="skins-grid">
+        <a href="#">
+            <img src="/images/skins-icon/red-waves-icon-light.webp" alt="webp" />  
+            <span>
+                <span class="name">RedWavesLight</span>
+                <span class="author">zhouwenqi</span>
+                <span class="date">2026/12/2 17:22</span>            
+            </span>
+        </a>
+        <a href="#">
+            <img src="/images/skins-icon/green-skin-icon-light.webp" alt="webp" />  
+            <span>
+                <span class="name">GreenWoodsLight</span>
+                <span class="author">zhouwenqi</span>
+                <span class="date">2026/12/1 14:26</span>            
+            </span>
+        </a>
+        <a href="#">
+            <img src="/images/skins-icon/park-waves-icon-dark.webp" alt="webp" />  
+            <span>
+                <span class="name">ParkWavesDark</span>
+                <span class="author">zhouwenqi</span>
+                <span class="date">2026/10/2 12:18</span>               
+            </span>
+        </a>
+        <a href="#">
+            <img src="/images/skins-icon/park-waves-icon-light.webp" alt="webp" />  
+            <span>
+                <span class="name">ParkWavesLight</span>
+                <span class="author">zhouwenqi</span>
+                <span class="date">2025/9/12 14:19</span>              
+            </span>
+        </a>       
+        <a href="#">
+            <img src="/images/skins-icon/park-waves-icon-sider.webp" alt="webp" />            
+            <span>
+                <span class="name">ParkWavesSider</span>
+                <span class="author">zhouwenqi</span>
+                <span class="date">2026/8/22 19:34</span>              
+            </span>
+        </a>
+        <a href="#">
+            <img src="/images/skins-icon/sky-icon-dark.webp" alt="webp" />            
+            <span>
+                <span class="name">BlueSkyDark</span>
+                <span class="author">zhouwenqi</span>
+                <span class="date">2026/8/21 21:28</span>              
+            </span>
+        </a>
+        <a href="#">
+            <img src="/images/skins-icon/sky-icon-light.webp" alt="webp" />            
+            <span>
+                <span class="name">BlueSkyLight</span>
+                <span class="author">zhouwenqi</span>
+                <span class="date">2026/8/20 15:39</span>              
+            </span>
+        </a>       
+    </div>
+</div>
+
+---
