@@ -14,7 +14,7 @@ import { useMatches } from "react-router"
 import { ContainerFooter } from "./Container"
 import { AvatarPopoverContent } from "./AvatarPanel"
 import { BrandPopoverContent } from "./BrandPanel"
-import { SlotPanel } from "./SlogPanel"
+import { SlotPanel } from "./SlotPanel"
 import { ToolbarExtraItems } from "./ToolbarPanel"
 
 // localStorage key for Local
