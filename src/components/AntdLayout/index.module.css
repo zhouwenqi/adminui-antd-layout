@@ -436,7 +436,7 @@
     display: flex;
     justify-content:flex-start;
     align-items: center;
-    padding-block-end: var(--adminui-padding-xs);
+    padding-block-end: var(--adminui-padding-sm);
 }
 .containerHeaderCollapsed {
     display: flex;
@@ -446,9 +446,8 @@
 .contentHeaderMenu {
     display: flex;
     flex-flow: column;
-    justify-content: center;
-    padding-inline-start: var(--adminui-padding-xs);
-    gap:var(--adminui-margin-xs);
+    justify-content: center;    
+    gap:var(--adminui-margin-xxs);
 }
 .contentHeaderMenu>h3{
     box-sizing: border-box;
