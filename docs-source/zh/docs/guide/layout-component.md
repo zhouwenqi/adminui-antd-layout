@@ -135,6 +135,7 @@ export default function layout(){
 |AsideFooter|`ReactNode[]`|-|侧栏页脚内容|
 |Footer|`ReactNode`|-|正文页脚内容|
 |SlotContent|`ReactNode[]`|-|不影响布局的插槽内容|
+> 注意 `SlotContent` 挂入的内容在布局外围延伸处，所以只能使用浮动的组件例如：`<Drawer />` 或 `<Modal />`之类的组件，非常适合挂入全局组件配合钩子使用。
 
 ## IconComponents
 参数是数组类型的长度2，用于状态切换，不能少，多了忽略。

@@ -46,7 +46,7 @@ Use this skill when working with the `@adminui-dev/antd-layout` package.
 ## Routing
 - The docs use React Router Data Mode (`createBrowserRouter`) and `LazyPage` for lazy route components.
 - Add a valid `fallback` to any React `<Suspense>` boundary. The supplied App example omits it and may fail TypeScript checking.
-- Ensure that `react-router` and `react-router-dom` are on the same version—specifically, use version `7.x`; do not use `8.x`.
+- Use version `7.x` of `react-router`; do not use `8.x`.
 
 ## Localization
 - `LocaleMessage.antdLocale` must be an Ant Design `Locale` object according to current core source, not a string.

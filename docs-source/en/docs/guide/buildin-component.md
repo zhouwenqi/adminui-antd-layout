@@ -76,7 +76,7 @@ export default(){
 A component designed specifically for lazy-loading pages. It is a wrapper around `react.lazy` that incorporates an `nprogress` progress bar. It is typically used when configuring routes. Example usage:
 ```ts [src/routes.ts]
 import { LazyPage } from "@adminui-dev/antd-layout"
-import { createBrowserRouter, redirect } from "react-router-dom"
+import { createBrowserRouter, redirect } from "react-router"
 
 const DashboardLayout = LazyPage(() => import("@/layouts"))
 const WelcomePage = LazyPage(()=>import("@/pages/welcome"))

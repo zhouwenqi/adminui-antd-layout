@@ -49,10 +49,9 @@ bun add @adminui-dev/antd-layout
 "react": "^19.2.0",
 "react-dom": "^19.2.0",
 "react-intl": "^8.0.4",
-"react-router": "^7.11.0",
-"react-router-dom": "^7.11.0"
+"react-router": "^7.11.0"
 ```
-> Ensure that `react-router` and `react-router-dom` are on the same version—specifically, use version `7.x`; do not use `8.x`.
+> Use version `7.x` of `react-router`; do not use `8.x`.
 
 ### 🚁 Build quickly using the `create-antd-layout` template (Recommended)
 
@@ -78,7 +77,7 @@ npx adminui-cli --template adminui-max --project your-app --yes
 // src/routes.ts
 
 import { LazyPage } from "@adminui-dev/antd-layout";
-import { createBrowserRouter,redirect } from "react-router-dom";
+import { createBrowserRouter,redirect } from "react-router";
 
 const DashboardLayout = LazyPage(()=>import("@/layouts"))
 const LoginPage = LazyPage(()=>import("@/pages/login"))

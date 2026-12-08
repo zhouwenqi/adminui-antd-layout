@@ -10,16 +10,19 @@ function MainBreadcrumb(props:LayoutProps){
     const { layoutConfig } = useConfigState()
 
     const breadcrumbItems:any[] = []
-    matches.forEach((item,index)=>{
-        const menuItem = flattenMenuMap[item.pathname]
-        const label = menuItem ? menuItem.label : ""
-        breadcrumbItems.push(
-            {
-                path:item.pathname,
-                title:label,     
-                icon:menuItem.icon       
-            }
-        )
+    matches.forEach((item,_)=>{
+        const pathname = typeof item.pathname === 'string' && item.pathname!=='/' ? item.pathname.replace(/\/$/, '') : item.pathname;
+        const menuItem = flattenMenuMap[pathname]       
+        if(menuItem){      
+            const label = menuItem ? menuItem.label : ""  
+            breadcrumbItems.push(
+                {
+                    path:pathname,
+                    title:label,     
+                    icon:menuItem.icon       
+                }
+            )
+        }
     })
     let boxClass = [styles.breadcrumbBox]
     if(layoutConfig.visibleBreadcrumbIcon == "first"){

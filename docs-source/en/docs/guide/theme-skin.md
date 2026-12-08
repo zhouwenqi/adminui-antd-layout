@@ -29,10 +29,10 @@ These skins can then be imported into the system just like menu and i18n data. F
 
 ### Design Guidelines
 The design of a "skin" (theme) should highlight the core visual theme. It must center on the product’s primary color palette, with design elements that align with the product’s overall conceptual direction. Specific requirements include:
+- First, it is important to clarify the type for `theme` within `layoutConfig`. In 99% of cases, this value cannot be `system`, because a skin—whether based on images or custom-drawn elements—is almost never compatible with both `light` and `dark` modes simultaneously (if both are required, two separate sets must be designed); you must choose one or the other.
 - Keep the overall design clean and purely decorative; visual elements must never interfere with the UI/interactive interface.
 - Whenever possible, use CSS, SVG, or Canvas instead of image files.
 - Keep image file sizes to a minimum; use the WebP format and implement lazy loading (via [`LazyImage`](./buildin-component#lazyimage)).
-- Each theme should focus on a single style; do not attempt to support both "light" and "dark" modes within a single theme definition—these must be designed as two distinct sets.
 - Anticipate the potential reuse of design assets for future pages or components (e.g., assets created for one section might also be needed for login or registration pages).
 - It is typically used in conjunction with configurations such as `containerBlur`, `asideBlur`, `headerBlur`, and `asideTransparent` (found in [`LayoutConfig`](./layout-config#layoutconfig)) to create a sense of depth.
 
@@ -244,8 +244,9 @@ your-project/
 |-------|-------|-------|-------|
 |name|`string`|-|**Unique identifier**|
 |label|`string`|-|Display name|
-|description|`string`|-|Description|
 |author|`string`|-|Author|
+|description|`string`|-|Description|
+|publishDate|`string`|-|Publish date|
 |skinType|[`SkinType`](#skinType)|custom|Skin type|
 |layoutConfig|[`LayoutConfig`](./layout-config#layoutconfig)|-|Layout configuration overrides|
 |antdToken|`json`|-|ant-design token|
@@ -254,6 +255,7 @@ your-project/
 |headerStyle|`string`|-|Header style|
 |asideStyle|`string`|-|Sidebar style|
 
+> Note: Thumbnails must be square; do not use circular images or rounded corners.
 
 ### SkinType
 - system `string` - System skin (reserved)

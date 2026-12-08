@@ -115,7 +115,8 @@ function MainLayout(props:MainLayoutProps){
     }),[collapsed,headerHeight,props.layoutIcons,rootFlattenMenudata,bgColor]) 
   
     const hideAside = layoutConfig.hideAsideMenuDataEmpty && (asideMenuData.length <= 0 && layoutConfig.layoutType == "headMenu")
-    const lastRouteMenu = rootFlattenMenudata[lastRoute.pathname]
+    const lastPathname = typeof lastRoute.pathname === 'string' && lastRoute.pathname!=='/' ? lastRoute.pathname.replace(/\/$/, '') : lastRoute.pathname;
+    const lastRouteMenu = rootFlattenMenudata[lastPathname]
 
     const title = lastRouteMenu.label || ""
     document.title = title  

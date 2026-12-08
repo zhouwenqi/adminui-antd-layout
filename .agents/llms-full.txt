@@ -95,15 +95,14 @@ bun add @adminui-dev/antd-layout
 ### 2. Add the required dependencies
 ```json [package.json]
 "dependencies": {
-    "@adminui-dev/antd-layout": "^1.10.4", // [!code highlight]
+    "@adminui-dev/antd-layout": "^1.12.0", // [!code highlight]
     "@ant-design/colors": "^7.2.1",
     "nprogress": "^0.2.0",
     "antd": "^6.1.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-intl": "^8.0.4",
-    "react-router": "^7.11.0",
-    "react-router-dom": "^7.11.0"
+    "react-router": "^7.11.0"
 }
 ```
 
@@ -135,7 +134,7 @@ export default App
 // src/routes.ts
 
 import { LazyPage } from "@adminui-dev/antd-layout"
-import { createBrowserRouter,redirect } from "react-router-dom"
+import { createBrowserRouter,redirect } from "react-router"
 
 const DashboardLayout = LazyPage(()=>import("@/layouts"))
 const LoginPage = LazyPage(()=>import("@/pages/login"))
@@ -323,7 +322,8 @@ A component for displaying the brand logo and information (configured via [`Layo
 A component for displaying the logged-in user's profile (configured via [`LayoutConfig`](./layout-config#layoutconfig).`userInfo`). You can set its display position (or hide it entirely) using [`LayoutConfig`](./layout-config#layoutconfig).`avatarPosition`. Hovering the mouse reveals the content defined in `<AntdLayout.AvatarPopoverContent>`.
 
 ## Properties
-Properties are primarily used to configure initialization parameters, most of which are dynamically responsive. | Parameter Name | Type | Default Value | Description |
+Properties are primarily used to configure initialization parameters, most of which are dynamically responsive. 
+| Parameter Name | Type | Default Value | Description |
 |-------|-------|-------|-------|
 |layoutConfig|[`LayoutConfig`](./layout-config#layoutconfig)|-|[Layout configuration](./layout-config) (includes theme mode, theme color, layout type, menu display style, etc.)|
 |menuData|`MenuData`|-|[Menu](./router-menu#menudata) configuration data|
@@ -361,6 +361,7 @@ export default function layout(){
     )
 }
 ```
+> Note that content injected via `SlotContent` resides outside the main layout; therefore, it should only be used for floating components—such as `<Drawer />` or `<Modal />`. This is ideal for integrating global components that work in conjunction with hooks.
 
 | Parameter | Type | Default | Description |
 |-------|-------|-------|-------|
@@ -398,7 +399,7 @@ If you need route lazy loading, you should use the [Data Mode](https://reactrout
 
 ```ts [src/routers.ts]
 import { LazyPage } from "@adminui-dev/antd-layout"
-import { createBrowserRouter, redirect } from "react-router-dom"
+import { createBrowserRouter, redirect } from "react-router"
 
 const DashboardLayout = LazyPage(()=>import("@/layouts"))
 const OrderPage = LazyPage(()=>import("@/pages/transaction/order"))
@@ -775,13 +776,19 @@ import { useConfigAction, useConfigState } from '@adminui-dev/antd-layout';
 export default function(){    
     const { layoutConfig } = useConfigState() // [!code highlight] read-only 
     const { setLayoutConfig } = useConfigAction() // [!code highlight] write
-    
+
+    const onUpdateChange=()=>{
+      setLayoutConfig({
+        ...layoutConfig,
+        layoutType:'headMenu'
+      });
+    }
     return(
         <div>
             <p>primaryColor: {layoutConfig.primaryColor}</p>
             <p>layoutType: {layoutConfig.layoutType}</p>
             <p>
-                <button onClick={()=>{setLayoutConfig({...layoutConfig,layoutType:'headMenu'})}}>Update</button>
+              <button onClick={()=>{onUpdateChange()}}>Update</button>
             </p>
         </div>
     )
@@ -793,9 +800,15 @@ Access hooks for methods related to modifying layout configurations; example:
 import { useConfigAction } from '@adminui-dev/antd-layout'; // [!code highlight]
 export default function() { 
     const { setLayoutConfig, setLocale } = useConfigAction();
+    const onConfigChange=()=>{
+      setLayoutConfig({
+        ...layoutConfig,
+        primaryColor:'#ff6600'
+      })
+    }
     return(
         <div>
-            <button onClick={()=>{setLayoutConfig({...layoutConfig,primaryColor:'#ff6600'})}}>Config</button>
+            <button onClick={()=>{onConfigChange()}}>Config</button>
             <button onClick={()=>{setLocale('en-US')}}>Locale</button>
         </div>
     )
@@ -896,6 +909,104 @@ export default function() {
 - close `void`- Close user popover
 
 > Except for `useConfigAction` and `useConfigState`, all other hooks are only effective when used under the `<Container />` [Container](./container) component。
+
+### Custom Global Hooks
+You can use [`zustand`](https://zustand.docs.pmnd.rs/) to manage component state, then mount the component into the extension slot of the layout component [`<SlotContent />`](./layout-component/#child-element-tags) to make it available globally:
+
+::: code-group
+```tsx [Drawers.tsx]
+// Define component state
+import { AntdLayout } from "@adminui-dev/antd-layout";
+import { ProfileDrawer, UserDrawer } from "@/components/Drawers";
+
+export type User = {
+  id: number,
+  uid: string,
+  realName: string,
+  avatarUrl: string,
+  email?: string,
+  disabled?: boolean,
+  lastDate?: string,
+  createDate: string
+}
+type UserState = {
+  openDetails: boolean;
+  detailsRecord?: User;
+  showDetails: (user?: User) => void;
+  hideDetails: () => void;
+};
+const useUserStore = create<UserState>((set) => ({
+  openDetails: false,
+  detailsRecord: undefined,
+  showDetails: (user) => set({ detailsRecord: user, openDetails: true }),
+  hideDetails: () => set({ openDetails: false }),
+}));
+
+function UserDetailsDrawer(props:DrawerProps&{ user?:User }){
+  return (
+    <>
+      <Drawer {...props} title="User details">
+        <Descriptions bordered items={...} />
+      </Drawer>
+    </>
+  )
+}
+
+function UserDrawer() {
+  const openDetails = useUserStore((s) => s.openDetails);
+  const detailsRecord = useUserStore((s) => s.detailsRecord);
+  const hideDetails = useUserStore((s) => s.hideDetails);
+  return <UserDetailsDrawer 
+    dept={detailsRecord} 
+    open={openDetails} 
+    onClose={hideDetails} size={500} />;
+}
+export { useUserStore, UserDrawer }
+```
+
+```tsx{10} [index.tsx]
+// Mount the component
+import { AntdLayout } from "@adminui-dev/antd-layout";
+import { UserDrawer } from "@/components/Drawers";
+
+export default function () {
+...
+return(
+    <AntdLayout layoutConfig={...}  menuData={...}>
+      <AntdLayout.SlotContent>
+        <UserDrawer />
+      </AntdLayout.SlotContent>
+    </AntdLayout>
+  )
+}
+
+```
+
+```tsx [welcome.tsx]
+// Usage (same for other pages)
+import { useUserStore, UserDrawer } from "@/components/Drawers";
+export default function () {
+  const user = {
+    id:7,
+    uid: "Scapegoat",
+    realName: "Scapegoat",
+    email: "zhouwenqi@me.com",
+    avatarUrl: "https://api.dicebear.com/9.x/miniavs/svg?seed=8",
+    lastDate: '2022/12/8 23:24',
+    createDate:'2022/12/8 23:24'
+  }
+  const showUserDetails=()=>{
+    useUserStore.getState().showDetails(user); // [!code highlight]
+  }
+  return(
+    <div>
+      <button onClick={()=>{ showUserDetails() }}>User details</button>
+    </div>
+  )
+}
+```
+
+> Note: To prevent content injected into `SlotContent` from unexpectedly expanding the layout, a wrapper `div` is applied by default. If you are confident that your components will not disrupt the layout—or if they are already affected by this wrapper—you can use the `hasChild` prop to remove the wrapper: `<AntdLayout.SlotContent hasChild>`
 
 ---
 
@@ -1197,10 +1308,10 @@ These skins can then be imported into the system just like menu and i18n data. F
 
 ### Design Guidelines
 The design of a "skin" (theme) should highlight the core visual theme. It must center on the product’s primary color palette, with design elements that align with the product’s overall conceptual direction. Specific requirements include:
+- First, it is important to clarify the type for `theme` within `layoutConfig`. In 99% of cases, this value cannot be `system`, because a skin—whether based on images or custom-drawn elements—is almost never compatible with both `light` and `dark` modes simultaneously (if both are required, two separate sets must be designed); you must choose one or the other.
 - Keep the overall design clean and purely decorative; visual elements must never interfere with the UI/interactive interface.
 - Whenever possible, use CSS, SVG, or Canvas instead of image files.
 - Keep image file sizes to a minimum; use the WebP format and implement lazy loading (via [`LazyImage`](./buildin-component#lazyimage)).
-- Each theme should focus on a single style; do not attempt to support both "light" and "dark" modes within a single theme definition—these must be designed as two distinct sets.
 - Anticipate the potential reuse of design assets for future pages or components (e.g., assets created for one section might also be needed for login or registration pages).
 - It is typically used in conjunction with configurations such as `containerBlur`, `asideBlur`, `headerBlur`, and `asideTransparent` (found in [`LayoutConfig`](./layout-config#layoutconfig)) to create a sense of depth.
 
@@ -1412,8 +1523,9 @@ your-project/
 |-------|-------|-------|-------|
 |name|`string`|-|**Unique identifier**|
 |label|`string`|-|Display name|
-|description|`string`|-|Description|
 |author|`string`|-|Author|
+|description|`string`|-|Description|
+|publishDate|`string`|-|Publish date|
 |skinType|[`SkinType`](#skinType)|custom|Skin type|
 |layoutConfig|[`LayoutConfig`](./layout-config#layoutconfig)|-|Layout configuration overrides|
 |antdToken|`json`|-|ant-design token|
@@ -1422,6 +1534,7 @@ your-project/
 |headerStyle|`string`|-|Header style|
 |asideStyle|`string`|-|Sidebar style|
 
+> Note: Thumbnails must be square; do not use circular images or rounded corners.
 
 ### SkinType
 - system `string` - System skin (reserved)
@@ -1504,7 +1617,7 @@ export default(){
 A component designed specifically for lazy-loading pages. It is a wrapper around `react.lazy` that incorporates an `nprogress` progress bar. It is typically used when configuring routes. Example usage:
 ```ts [src/routes.ts]
 import { LazyPage } from "@adminui-dev/antd-layout"
-import { createBrowserRouter, redirect } from "react-router-dom"
+import { createBrowserRouter, redirect } from "react-router"
 
 const DashboardLayout = LazyPage(() => import("@/layouts"))
 const WelcomePage = LazyPage(()=>import("@/pages/welcome"))
@@ -1531,25 +1644,89 @@ Source: /en/skins/ai.html
 <div class="skins-page VPContent">
     <div class="skins-toolbar">
         <h2>AI skins</h2>
-        <article>The AI 😂can no longer find the skin I designed for it—seriously! 👉<a href="https://example.adminui.dev/settings/skin">More</a></article>
+        <article>Here are some skins I designed myself during the AI development process—seriously!!! 👉<a href="https://example.adminui.dev/system/skins">More</a></article>
     </div> 
-    <div class="skins-grid">        
-        <a href="#">
+    <div class="skins-grid">  
+        <a href="https://example.adminui.dev/welcome?skinName=crimsonOrbit">
+            <img src="/images/skins-icon/crimson-orbit-dark.svg" alt="crimson-orbit-dark" />  
+            <span>
+                <span class="name">CrimsonOrbit</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/7 17:00</span>            
+            </span>
+        </a>
+        <a href="https://example.adminui.dev/welcome?skinName=midnightOwl">
+            <img src="/images/skins-icon/midnight-owl-dark.svg" alt="midnight-owl-dark" />  
+            <span>
+                <span class="name">MidnightOwl</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/7 16:02</span>            
+            </span>
+        </a>
+        <a href="https://example.adminui.dev/welcome?skinName=smokyPurple">
+            <img src="/images/skins-icon/smoky-purple-light.svg" alt="smoky-purple-light" />  
+            <span>
+                <span class="name">SmokyPurple</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/7 15:02</span>            
+            </span>
+        </a>
+        <a href="https://example.adminui.dev/welcome?skinName=winterFrost">
+            <img src="/images/skins-icon/winter-frost-light.svg" alt="winter-frost-light" />  
+            <span>
+                <span class="name">WinterFrost</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/7 02:48</span>            
+            </span>
+        </a>
+        <a href="https://example.adminui.dev/welcome?skinName=autumnMaple">
+            <img src="/images/skins-icon/autumn-maple-light.svg" alt="autumn-maple-light" />  
+            <span>
+                <span class="name">AutumnMaple</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/7 02:32</span>            
+            </span>
+        </a> 
+        <a href="https://example.adminui.dev/welcome?skinName=coolSummer">
+            <img src="/images/skins-icon/cool-summer-light.svg" alt="cool-summer-light" />  
+            <span>
+                <span class="name">CoolSummer</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/7 02:04</span>            
+            </span>
+        </a>         
+        <a href="https://example.adminui.dev/welcome?skinName=pinkRomance">
+            <img src="/images/skins-icon/pink-romance-light.svg" alt="pink-romance-light" />  
+            <span>
+                <span class="name">PinkRomance</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/6 03:12</span>            
+            </span>
+        </a> 
+        <a href="https://example.adminui.dev/welcome?skinName=springVitality">
+            <img src="/images/skins-icon/spring-vitality-light.svg" alt="spring-vitality-light" />  
+            <span>
+                <span class="name">SpringVitality</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/6 01:43</span>            
+            </span>
+        </a> 
+        <a href="https://example.adminui.dev/welcome?skinName=vintageBrown">
             <img src="/images/skins-icon/vintage-brown-light.svg" alt="vintage-brown-light.svg" />  
             <span>
-                <span class="name">VintageBrownLight</span>
+                <span class="name">VintageBrown</span>
                 <span class="author">Gemini</span>
                 <span class="date">2026/12/4 05:32</span>            
             </span>
         </a>
-        <a href="#">
+        <a href="https://example.adminui.dev/welcome?skinName=pinkBlossomLight">
             <img src="/images/skins-icon/pink-blossom-light.svg" alt="pink-blossom-light" />  
             <span>
                 <span class="name">PinkBlossomLight</span>
                 <span class="author">Copilot</span>
                 <span class="date">2026/12/3 02:28</span>            
             </span>
-        </a>            
+        </a>    
     </div>
 </div>
 
@@ -1566,7 +1743,7 @@ Source: /en/skins/system.html
         <article>Official system themes provided by adminui.dev. To install, use the command: `npx create-antd-skin skinName`.<br /> For further details, please refer to...👉<a href="/zh/docs/guide/theme-skin">Theme Skin Documentation</a></article>
     </div> 
     <div class="skins-grid">
-        <a href="#">
+        <a href="https://example.adminui.dev/welcome?skinName=redWavesLight">
             <img src="/images/skins-icon/red-waves-icon-light.webp" alt="webp" />  
             <span>
                 <span class="name">RedWavesLight</span>
@@ -1574,7 +1751,7 @@ Source: /en/skins/system.html
                 <span class="date">2026/12/2 17:22</span>            
             </span>
         </a>
-        <a href="#">
+        <a href="https://example.adminui.dev/welcome?skinName=greenWoodsLight">
             <img src="/images/skins-icon/green-skin-icon-light.webp" alt="webp" />  
             <span>
                 <span class="name">GreenWoodsLight</span>
@@ -1582,7 +1759,7 @@ Source: /en/skins/system.html
                 <span class="date">2026/12/1 14:26</span>            
             </span>
         </a>
-        <a href="#">
+        <a href="https://example.adminui.dev/welcome?skinName=parkWavesDark">
             <img src="/images/skins-icon/park-waves-icon-dark.webp" alt="webp" />  
             <span>
                 <span class="name">ParkWavesDark</span>
@@ -1590,7 +1767,7 @@ Source: /en/skins/system.html
                 <span class="date">2026/10/2 12:18</span>               
             </span>
         </a>
-        <a href="#">
+        <a href="https://example.adminui.dev/welcome?skinName=parkWavesLight">
             <img src="/images/skins-icon/park-waves-icon-light.webp" alt="webp" />  
             <span>
                 <span class="name">ParkWavesLight</span>
@@ -1598,7 +1775,7 @@ Source: /en/skins/system.html
                 <span class="date">2025/9/12 14:19</span>              
             </span>
         </a>       
-        <a href="#">
+        <a href="https://example.adminui.dev/welcome?skinName=parkWavesSider">
             <img src="/images/skins-icon/park-waves-icon-sider.webp" alt="webp" />            
             <span>
                 <span class="name">ParkWavesSider</span>
@@ -1606,7 +1783,7 @@ Source: /en/skins/system.html
                 <span class="date">2026/8/22 19:34</span>              
             </span>
         </a>
-        <a href="#">
+        <a href="https://example.adminui.dev/welcome?skinName=blueSkyDark">
             <img src="/images/skins-icon/sky-icon-dark.webp" alt="webp" />            
             <span>
                 <span class="name">BlueSkyDark</span>
@@ -1614,7 +1791,7 @@ Source: /en/skins/system.html
                 <span class="date">2026/8/21 21:28</span>              
             </span>
         </a>
-        <a href="#">
+        <a href="https://example.adminui.dev/welcome?skinName=blueSkyLight">
             <img src="/images/skins-icon/sky-icon-light.webp" alt="webp" />            
             <span>
                 <span class="name">BlueSkyLight</span>
@@ -1717,15 +1894,14 @@ bun add @adminui-dev/antd-layout
 ### 2. 添加相关依赖项
 ```json [package.json]
 "dependencies": {
-    "@adminui-dev/antd-layout": "^1.10.4", // [!code highlight]
+    "@adminui-dev/antd-layout": "^1.12.0", // [!code highlight]
     "@ant-design/colors": "^7.2.1",
     "nprogress": "^0.2.0",
     "antd": "^6.1.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-intl": "^8.0.4",
-    "react-router": "^7.11.0",
-    "react-router-dom": "^7.11.0"
+    "react-router": "^7.11.0"
 }
 ```
 ### 3. 配置全局路由
@@ -1756,7 +1932,7 @@ export default App
 // src/routes.ts
 
 import { LazyPage } from "@adminui-dev/antd-layout"
-import { createBrowserRouter,redirect } from "react-router-dom"
+import { createBrowserRouter,redirect } from "react-router"
 
 const DashboardLayout = LazyPage(()=>import("@/layouts"))
 const LoginPage = LazyPage(()=>import("@/pages/login"))
@@ -1994,6 +2170,7 @@ export default function layout(){
 |AsideFooter|`ReactNode[]`|-|侧栏页脚内容|
 |Footer|`ReactNode`|-|正文页脚内容|
 |SlotContent|`ReactNode[]`|-|不影响布局的插槽内容|
+> 注意 `SlotContent` 挂入的内容在布局外围延伸处，所以只能使用浮动的组件例如：`<Drawer />` 或 `<Modal />`之类的组件，非常适合挂入全局组件配合钩子使用。
 
 ## IconComponents
 参数是数组类型的长度2，用于状态切换，不能少，多了忽略。
@@ -2020,7 +2197,7 @@ Source: /zh/docs/guide/router-menu.html
 
 ```ts [src/routers.ts]
 import { LazyPage } from "@adminui-dev/antd-layout"
-import { createBrowserRouter, redirect } from "react-router-dom"
+import { createBrowserRouter, redirect } from "react-router"
 
 const DashboardLayout = LazyPage(()=>import("@/layouts"))
 const OrderPage = LazyPage(()=>import("@/pages/transaction/order"))
@@ -2386,15 +2563,21 @@ Source: /zh/docs/guide/layout-hook.html
 import { useConfigAction, useConfigState } from '@adminui-dev/antd-layout';
 
 export default function(){    
-    const { layoutConfig } = useConfigState() // [!code highlight] 只读
-    const { setLayoutConfig } = useConfigAction() // [!code highlight] 写入
+    const { layoutConfig } = useConfigState() // [!code highlight] read-only 
+    const { setLayoutConfig } = useConfigAction() // [!code highlight] write
 
+    const onUpdateChange=()=>{
+      setLayoutConfig({
+        ...layoutConfig,
+        layoutType:'headMenu'
+      });
+    }
     return(
         <div>
             <p>primaryColor: {layoutConfig.primaryColor}</p>
             <p>layoutType: {layoutConfig.layoutType}</p>
             <p>
-                <button onClick={()=>{setLayoutConfig({...layoutConfig,layoutType:'headMenu'})}}>Update</button>
+              <button onClick={()=>{onUpdateChange()}}>Update</button>
             </p>
         </div>
     )
@@ -2403,12 +2586,17 @@ export default function(){
 ## useConfigAction
 获取修改布局配置相关方法的钩子，示例：
 ```tsx
-import { useConfigAction } from '@adminui-dev/antd-layout';
 export default function() { 
-    const { setLayoutConfig, setLocale } = useConfigAction(); // [!code highlight]
+    const { setLayoutConfig, setLocale } = useConfigAction();
+    const onConfigChange=()=>{
+      setLayoutConfig({
+        ...layoutConfig,
+        primaryColor:'#ff6600'
+      })
+    }
     return(
         <div>
-            <button onClick={()=>{setLayoutConfig({...layoutConfig,primaryColor:'#ff6600'})}}>Config</button>
+            <button onClick={()=>{onConfigChange()}}>Config</button>
             <button onClick={()=>{setLocale('en-US')}}>Locale</button>
         </div>
     )
@@ -2509,6 +2697,104 @@ export default function() {
 - close `()=>void`- 关闭用户popover
 
 > 除了 `useConfigAction` 和 `useConfigState` 之外，其它钩子都需要在使用 `<Container />` [容器组件](../container)下才有效。
+
+## 自定义全局钩子
+可以通过 [`zustand`](https://zustand.docs.pmnd.rs/) 创建组件状态管理，然后将组件挂入布局组件[`<SlotContent />`](./layout-component/#子元素标签)扩展插槽中，就可以全局使用了：
+
+::: code-group
+```tsx [Drawers.tsx]
+// 定义组件状态
+import { AntdLayout } from "@adminui-dev/antd-layout";
+import { ProfileDrawer, UserDrawer } from "@/components/Drawers";
+
+export type User = {
+    id: number,
+    uid: string,
+    realName: string,
+    avatarUrl: string,
+    email?: string,
+    disabled?: boolean,
+    lastDate?: string,
+    createDate: string
+}
+type UserState = {
+  openDetails: boolean;
+  detailsRecord?: User;
+  showDetails: (user?: User) => void;
+  hideDetails: () => void;
+};
+const useUserStore = create<UserState>((set) => ({
+  openDetails: false,
+  detailsRecord: undefined,
+  showDetails: (user) => set({ detailsRecord: user, openDetails: true }),
+  hideDetails: () => set({ openDetails: false }),
+}));
+
+function UserDetailsDrawer(props:DrawerProps&{user?:User}){
+  return (
+    <>
+      <Drawer {...props} title="User details">
+          <Descriptions bordered items={...} />
+      </Drawer>
+    </>
+  )
+}
+
+function UserDrawer() {
+  const openDetails = useUserStore((s) => s.openDetails);
+  const detailsRecord = useUserStore((s) => s.detailsRecord);
+  const hideDetails = useUserStore((s) => s.hideDetails);
+  return <UserDetailsDrawer 
+    dept={detailsRecord} 
+    open={openDetails} 
+    onClose={hideDetails} size={500} />;
+}
+export { useUserStore, UserDrawer }
+```
+
+```tsx{10} [index.tsx]
+// 挂入组件
+import { AntdLayout } from "@adminui-dev/antd-layout";
+import { UserDrawer } from "@/components/Drawers";
+
+export default function () {
+  ...
+  return(
+    <AntdLayout layoutConfig={...}  menuData={...}>                    
+        <AntdLayout.SlotContent> 
+            <UserDrawer />
+        </AntdLayout.SlotContent>
+    </AntdLayout>
+  )
+}
+
+```
+
+```tsx [welcome.tsx]
+// 使用（其它页面一样）
+import { useUserStore, UserDrawer } from "@/components/Drawers";
+export default function () {  
+  const user = { 
+    id:7, 
+    uid:"Scapegoat", 
+    realName:"Scapegoat",
+    email:"zhouwenqi@me.com", 
+    avatarUrl:"https://api.dicebear.com/9.x/miniavs/svg?seed=8", 
+    lastDate:'2022/12/8 23:24',
+    createDate:'2022/12/8 23:24'
+  }
+  const showUserDetails=()=>{
+    useUserStore.getState().showDetails(user); // [!code highlight]
+  }
+  return(
+    <div>
+      <button onClick={()=>{showUserDetails()}}>User details</button>
+    </div>
+  )
+}
+```
+
+> 注意：为防止 `SlotContent` 挂入内容不规范撑开布局，在此套了一层浮动 `div`，如果你的组有把握不影响布局，或都受此浮动层影响，可以加 `hasChild` 进行脱壳：`<AntdLayout.SoltContent hasChild>`
 
 ---
 
@@ -2785,10 +3071,10 @@ Source: /zh/docs/guide/theme-skin.html
 
 ### 设计准则
 设计 `皮肤` 是为了突显主题视觉，要以产品主题色为核心，设计元素要与产品思路相呼应，具体呈现在：
+- 首先要明确配置中 `layoutConfig` 中 `theme` 的类型，99%的情况下该值不可能是 `system` , 因为使用图片或绘制的皮肤几乎不可能同时兼容 `light` 或 `dark `（如果需要就设计两套），只能选其一；
 - 整体简洁，只为点缀，视觉内容绝不能影响UI交互界面；
 - 能用 `css` 和 `svg`、`canvas` 样式解决的，尽量不要使用图片；
 - 图片文件体积尽量小，尽可能用 `webp` 压缩格式，使用懒加载（[`LazyImage`](./buildin-component#lazyimage)）；
-- 每个主题要一次只围绕一个 `Theme` 样式，不要试图同时兼容 `lgiht` 和 `dark` 效果，必须分开设计两套；
 - 预约素材元素给之后的页面和组件使用，例如：登录和注册页可能需要用到这些素材的。
 - 一般搭配[`LayoutConfig`](./layout-config#layoutconfig)的 `containerBlur`,`asideBlur`,`headerBlur`,`asideTransparent`等配置产生层次感。
 
@@ -2994,16 +3280,18 @@ your-project/
 |-------|-------|-------|-------|
 |name|`string`|-|**唯一名称**|
 |label|`string`|-|显示名称|
-|description|`string`|-|描述|
 |author|`string`|-|作者|
+|description|`string`|-|描述|
+|publishDate|`string`|-|发布时间|
 |skinType|[`SkinType`](#skinType)|custom|皮肤类型|
 |layoutConfig|[`LayoutConfig`](./layout-config#layoutconfig)|-|布局类型|
 |antdToken|`json`|-|ant-design官方token配置|
 |logo|`string / ReactNode`|-|品牌Logo|
-|icon|`string`|-|皮肤缩略图|
+|icon|`string`|-|皮肤缩略图（300×300）|
 |headerStyle|`string`|-|布局头部样式|
 |asideStyle|`string`|-|布局侧滑样式|
 
+> 注意：缩略图是正方形，不要使用圆图或者加圆角
 
 ### SkinType
 - system `string` - 系统皮肤（保留）
@@ -3085,7 +3373,7 @@ export default(){
 专门用于懒加载页面的组件，基于 `react.lazy` 的再封装，增加了一个 `nprogress` 进度条，一般在配置路由时使用，使用示例：
 ```ts [src/routes.ts]
 import { LazyPage } from "@adminui-dev/antd-layout"
-import { createBrowserRouter,redirect } from "react-router-dom"
+import { createBrowserRouter,redirect } from "react-router"
 
 const DashboardLayout = LazyPage(()=>import("@/layouts"))
 const WelcomePage = LazyPage(()=>import("@/pages/welcome"))
@@ -3112,25 +3400,89 @@ Source: /zh/skins/ai.html
 <div class="skins-page VPContent">
     <div class="skins-toolbar">
         <h2>AI皮肤</h2>
-        <article>AI找不到皮肤了自己设计的，😂真的！！！👉<a href="https://example.adminui.dev/settings/skin">这里有更多</a></article>
+        <article>这是收集的一些AI开发过程中自己设计的皮肤，😂真的！！！👉<a href="https://example.adminui.dev/system/skins">这里有更多</a></article>
     </div> 
-    <div class="skins-grid">        
-        <a href="#">
+    <div class="skins-grid">    
+        <a href="https://example.adminui.dev/welcome?skinName=crimsonOrbit">
+            <img src="/images/skins-icon/crimson-orbit-dark.svg" alt="crimson-orbit-dark" />  
+            <span>
+                <span class="name">CrimsonOrbit</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/7 17:00</span>            
+            </span>
+        </a>
+        <a href="https://example.adminui.dev/welcome?skinName=midnightOwl">
+            <img src="/images/skins-icon/midnight-owl-dark.svg" alt="midnight-owl-dark" />  
+            <span>
+                <span class="name">MidnightOwl</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/7 16:02</span>            
+            </span>
+        </a>
+        <a href="https://example.adminui.dev/welcome?skinName=smokyPurple">
+            <img src="/images/skins-icon/smoky-purple-light.svg" alt="smoky-purple-light" />  
+            <span>
+                <span class="name">SmokyPurple</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/7 15:02</span>            
+            </span>
+        </a>
+        <a href="https://example.adminui.dev/welcome?skinName=winterFrost">
+            <img src="/images/skins-icon/winter-frost-light.svg" alt="winter-frost-light" />  
+            <span>
+                <span class="name">WinterFrost</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/7 02:48</span>            
+            </span>
+        </a>
+        <a href="https://example.adminui.dev/welcome?skinName=autumnMaple">
+            <img src="/images/skins-icon/autumn-maple-light.svg" alt="autumn-maple-light" />  
+            <span>
+                <span class="name">AutumnMaple</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/7 02:32</span>            
+            </span>
+        </a> 
+        <a href="https://example.adminui.dev/welcome?skinName=coolSummer">
+            <img src="/images/skins-icon/cool-summer-light.svg" alt="cool-summer-light" />  
+            <span>
+                <span class="name">CoolSummer</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/7 02:04</span>            
+            </span>
+        </a>         
+        <a href="https://example.adminui.dev/welcome?skinName=pinkRomance">
+            <img src="/images/skins-icon/pink-romance-light.svg" alt="pink-romance-light" />  
+            <span>
+                <span class="name">PinkRomance</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/6 03:12</span>            
+            </span>
+        </a> 
+        <a href="https://example.adminui.dev/welcome?skinName=springVitality">
+            <img src="/images/skins-icon/spring-vitality-light.svg" alt="spring-vitality-light" />  
+            <span>
+                <span class="name">SpringVitality</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/6 01:43</span>            
+            </span>
+        </a> 
+        <a href="https://example.adminui.dev/welcome?skinName=vintageBrown">
             <img src="/images/skins-icon/vintage-brown-light.svg" alt="vintage-brown-light.svg" />  
             <span>
-                <span class="name">VintageBrownLight</span>
+                <span class="name">VintageBrown</span>
                 <span class="author">Gemini</span>
                 <span class="date">2026/12/4 05:32</span>            
             </span>
         </a>
-        <a href="#">
+        <a href="https://example.adminui.dev/welcome?skinName=pinkBlossomLight">
             <img src="/images/skins-icon/pink-blossom-light.svg" alt="pink-blossom-light" />  
             <span>
                 <span class="name">PinkBlossomLight</span>
                 <span class="author">Copilot</span>
                 <span class="date">2026/12/3 02:28</span>            
             </span>
-        </a>            
+        </a>   
     </div>
 </div>
 
@@ -3147,7 +3499,7 @@ Source: /zh/skins/system.html
         <article>adminui.dev 官方提供的系统皮肤，安装方式：npx create-antd-skin skinName；具体请参考👉<a href="/zh/docs/guide/theme-skin">主题皮肤文档</a></article>
     </div> 
     <div class="skins-grid">
-        <a href="#">
+        <a href="https://example.adminui.dev/welcome?skinName=redWavesLight">
             <img src="/images/skins-icon/red-waves-icon-light.webp" alt="webp" />  
             <span>
                 <span class="name">RedWavesLight</span>
@@ -3155,7 +3507,7 @@ Source: /zh/skins/system.html
                 <span class="date">2026/12/2 17:22</span>            
             </span>
         </a>
-        <a href="#">
+        <a href="https://example.adminui.dev/welcome?skinName=greenWoodsLight">
             <img src="/images/skins-icon/green-skin-icon-light.webp" alt="webp" />  
             <span>
                 <span class="name">GreenWoodsLight</span>
@@ -3163,7 +3515,7 @@ Source: /zh/skins/system.html
                 <span class="date">2026/12/1 14:26</span>            
             </span>
         </a>
-        <a href="#">
+        <a href="https://example.adminui.dev/welcome?skinName=parkWavesDark">
             <img src="/images/skins-icon/park-waves-icon-dark.webp" alt="webp" />  
             <span>
                 <span class="name">ParkWavesDark</span>
@@ -3171,7 +3523,7 @@ Source: /zh/skins/system.html
                 <span class="date">2026/10/2 12:18</span>               
             </span>
         </a>
-        <a href="#">
+        <a href="https://example.adminui.dev/welcome?skinName=parkWavesLight">
             <img src="/images/skins-icon/park-waves-icon-light.webp" alt="webp" />  
             <span>
                 <span class="name">ParkWavesLight</span>
@@ -3179,7 +3531,7 @@ Source: /zh/skins/system.html
                 <span class="date">2025/9/12 14:19</span>              
             </span>
         </a>       
-        <a href="#">
+        <a href="https://example.adminui.dev/welcome?skinName=parkWavesSider">
             <img src="/images/skins-icon/park-waves-icon-sider.webp" alt="webp" />            
             <span>
                 <span class="name">ParkWavesSider</span>
@@ -3187,7 +3539,7 @@ Source: /zh/skins/system.html
                 <span class="date">2026/8/22 19:34</span>              
             </span>
         </a>
-        <a href="#">
+        <a href="https://example.adminui.dev/welcome?skinName=blueSkyDark">
             <img src="/images/skins-icon/sky-icon-dark.webp" alt="webp" />            
             <span>
                 <span class="name">BlueSkyDark</span>
@@ -3195,7 +3547,7 @@ Source: /zh/skins/system.html
                 <span class="date">2026/8/21 21:28</span>              
             </span>
         </a>
-        <a href="#">
+        <a href="https://example.adminui.dev/welcome?skinName=blueSkyLight">
             <img src="/images/skins-icon/sky-icon-light.webp" alt="webp" />            
             <span>
                 <span class="name">BlueSkyLight</span>

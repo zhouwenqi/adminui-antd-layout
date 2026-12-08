@@ -20,7 +20,7 @@
 
 ## Docs
 
-- [AI skins](https://adminui.dev/en/skins/ai.html)
+- [AI skins](https://adminui.dev/en/skins/ai.html): The AI can no longer find the skin I designed for it—seriously!
 - [System skins](https://adminui.dev/en/skins/system.html)
 
 ---
@@ -47,5 +47,5 @@
 
 ## Docs
 
-- [AI皮肤](https://adminui.dev/zh/skins/ai.html)
+- [AI皮肤](https://adminui.dev/zh/skins/ai.html): AI找不到皮肤了自己设计的，😂真的！！！
 - [系统皮肤](https://adminui.dev/zh/skins/system.html)

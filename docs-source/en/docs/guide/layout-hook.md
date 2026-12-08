@@ -16,13 +16,19 @@ import { useConfigAction, useConfigState } from '@adminui-dev/antd-layout';
 export default function(){    
     const { layoutConfig } = useConfigState() // [!code highlight] read-only 
     const { setLayoutConfig } = useConfigAction() // [!code highlight] write
-    
+
+    const onUpdateChange=()=>{
+      setLayoutConfig({
+        ...layoutConfig,
+        layoutType:'headMenu'
+      });
+    }
     return(
         <div>
             <p>primaryColor: {layoutConfig.primaryColor}</p>
             <p>layoutType: {layoutConfig.layoutType}</p>
             <p>
-                <button onClick={()=>{setLayoutConfig({...layoutConfig,layoutType:'headMenu'})}}>Update</button>
+              <button onClick={()=>{onUpdateChange()}}>Update</button>
             </p>
         </div>
     )
@@ -34,9 +40,15 @@ Access hooks for methods related to modifying layout configurations; example:
 import { useConfigAction } from '@adminui-dev/antd-layout'; // [!code highlight]
 export default function() { 
     const { setLayoutConfig, setLocale } = useConfigAction();
+    const onConfigChange=()=>{
+      setLayoutConfig({
+        ...layoutConfig,
+        primaryColor:'#ff6600'
+      })
+    }
     return(
         <div>
-            <button onClick={()=>{setLayoutConfig({...layoutConfig,primaryColor:'#ff6600'})}}>Config</button>
+            <button onClick={()=>{onConfigChange()}}>Config</button>
             <button onClick={()=>{setLocale('en-US')}}>Locale</button>
         </div>
     )
@@ -137,3 +149,101 @@ export default function() {
 - close `void`- Close user popover
 
 > Except for `useConfigAction` and `useConfigState`, all other hooks are only effective when used under the `<Container />` [Container](./container) component。
+
+### Custom Global Hooks
+You can use [`zustand`](https://zustand.docs.pmnd.rs/) to manage component state, then mount the component into the extension slot of the layout component [`<SlotContent />`](./layout-component/#child-element-tags) to make it available globally:
+
+::: code-group
+```tsx [Drawers.tsx]
+// Define component state
+import { AntdLayout } from "@adminui-dev/antd-layout";
+import { ProfileDrawer, UserDrawer } from "@/components/Drawers";
+
+export type User = {
+  id: number,
+  uid: string,
+  realName: string,
+  avatarUrl: string,
+  email?: string,
+  disabled?: boolean,
+  lastDate?: string,
+  createDate: string
+}
+type UserState = {
+  openDetails: boolean;
+  detailsRecord?: User;
+  showDetails: (user?: User) => void;
+  hideDetails: () => void;
+};
+const useUserStore = create<UserState>((set) => ({
+  openDetails: false,
+  detailsRecord: undefined,
+  showDetails: (user) => set({ detailsRecord: user, openDetails: true }),
+  hideDetails: () => set({ openDetails: false }),
+}));
+
+function UserDetailsDrawer(props:DrawerProps&{ user?:User }){
+  return (
+    <>
+      <Drawer {...props} title="User details">
+        <Descriptions bordered items={...} />
+      </Drawer>
+    </>
+  )
+}
+
+function UserDrawer() {
+  const openDetails = useUserStore((s) => s.openDetails);
+  const detailsRecord = useUserStore((s) => s.detailsRecord);
+  const hideDetails = useUserStore((s) => s.hideDetails);
+  return <UserDetailsDrawer 
+    dept={detailsRecord} 
+    open={openDetails} 
+    onClose={hideDetails} size={500} />;
+}
+export { useUserStore, UserDrawer }
+```
+
+```tsx{10} [index.tsx]
+// Mount the component
+import { AntdLayout } from "@adminui-dev/antd-layout";
+import { UserDrawer } from "@/components/Drawers";
+
+export default function () {
+...
+return(
+    <AntdLayout layoutConfig={...}  menuData={...}>
+      <AntdLayout.SlotContent>
+        <UserDrawer />
+      </AntdLayout.SlotContent>
+    </AntdLayout>
+  )
+}
+
+```
+
+```tsx [welcome.tsx]
+// Usage (same for other pages)
+import { useUserStore, UserDrawer } from "@/components/Drawers";
+export default function () {
+  const user = {
+    id:7,
+    uid: "Scapegoat",
+    realName: "Scapegoat",
+    email: "zhouwenqi@me.com",
+    avatarUrl: "https://api.dicebear.com/9.x/miniavs/svg?seed=8",
+    lastDate: '2022/12/8 23:24',
+    createDate:'2022/12/8 23:24'
+  }
+  const showUserDetails=()=>{
+    useUserStore.getState().showDetails(user); // [!code highlight]
+  }
+  return(
+    <div>
+      <button onClick={()=>{ showUserDetails() }}>User details</button>
+    </div>
+  )
+}
+```
+:::
+> Note: To prevent content injected into `SlotContent` from unexpectedly expanding the layout, a wrapper `div` is applied by default. If you are confident that your components will not disrupt the layout—or if they are already affected by this wrapper—you can use the `hasChild` prop to remove the wrapper: `<AntdLayout.SlotContent hasChild>`

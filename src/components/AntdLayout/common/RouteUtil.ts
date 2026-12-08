@@ -1,6 +1,6 @@
 import type { MenuData } from "@adminui-dev/layout"
 import React from "react"
-import { generatePath, type RouteObject } from "react-router-dom"
+import { generatePath, type RouteObject } from "react-router"
 
 function pathToKeys(pathname:string){
     const cleanPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, ''); 

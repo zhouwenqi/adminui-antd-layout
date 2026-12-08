@@ -15,4 +15,3 @@
 "react-dom": "^19.2.0",
 "react-intl": "^8.0.4",
 "react-router": "^7.11.0",
-"react-router-dom": "^7.11.0"

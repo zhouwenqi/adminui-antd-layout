@@ -86,7 +86,8 @@ A component for displaying the brand logo and information (configured via [`Layo
 A component for displaying the logged-in user's profile (configured via [`LayoutConfig`](./layout-config#layoutconfig).`userInfo`). You can set its display position (or hide it entirely) using [`LayoutConfig`](./layout-config#layoutconfig).`avatarPosition`. Hovering the mouse reveals the content defined in `<AntdLayout.AvatarPopoverContent>`.
 
 ## Properties
-Properties are primarily used to configure initialization parameters, most of which are dynamically responsive. | Parameter Name | Type | Default Value | Description |
+Properties are primarily used to configure initialization parameters, most of which are dynamically responsive. 
+| Parameter Name | Type | Default Value | Description |
 |-------|-------|-------|-------|
 |layoutConfig|[`LayoutConfig`](./layout-config#layoutconfig)|-|[Layout configuration](./layout-config) (includes theme mode, theme color, layout type, menu display style, etc.)|
 |menuData|`MenuData`|-|[Menu](./router-menu#menudata) configuration data|
@@ -124,6 +125,7 @@ export default function layout(){
     )
 }
 ```
+> Note that content injected via `SlotContent` resides outside the main layout; therefore, it should only be used for floating components—such as `<Drawer />` or `<Modal />`. This is ideal for integrating global components that work in conjunction with hooks.
 
 | Parameter | Type | Default | Description |
 |-------|-------|-------|-------|

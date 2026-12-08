@@ -23,10 +23,10 @@ category: 开发指南
 
 ### 设计准则
 设计 `皮肤` 是为了突显主题视觉，要以产品主题色为核心，设计元素要与产品思路相呼应，具体呈现在：
+- 首先要明确配置中 `layoutConfig` 中 `theme` 的类型，99%的情况下该值不可能是 `system` , 因为使用图片或绘制的皮肤几乎不可能同时兼容 `light` 或 `dark `（如果需要就设计两套），只能选其一；
 - 整体简洁，只为点缀，视觉内容绝不能影响UI交互界面；
 - 能用 `css` 和 `svg`、`canvas` 样式解决的，尽量不要使用图片；
 - 图片文件体积尽量小，尽可能用 `webp` 压缩格式，使用懒加载（[`LazyImage`](./buildin-component#lazyimage)）；
-- 每个主题要一次只围绕一个 `Theme` 样式，不要试图同时兼容 `lgiht` 和 `dark` 效果，必须分开设计两套；
 - 预约素材元素给之后的页面和组件使用，例如：登录和注册页可能需要用到这些素材的。
 - 一般搭配[`LayoutConfig`](./layout-config#layoutconfig)的 `containerBlur`,`asideBlur`,`headerBlur`,`asideTransparent`等配置产生层次感。
 
@@ -232,16 +232,18 @@ your-project/
 |-------|-------|-------|-------|
 |name|`string`|-|**唯一名称**|
 |label|`string`|-|显示名称|
-|description|`string`|-|描述|
 |author|`string`|-|作者|
+|description|`string`|-|描述|
+|publishDate|`string`|-|发布时间|
 |skinType|[`SkinType`](#skinType)|custom|皮肤类型|
 |layoutConfig|[`LayoutConfig`](./layout-config#layoutconfig)|-|布局类型|
 |antdToken|`json`|-|ant-design官方token配置|
 |logo|`string / ReactNode`|-|品牌Logo|
-|icon|`string`|-|皮肤缩略图|
+|icon|`string`|-|皮肤缩略图（300×300）|
 |headerStyle|`string`|-|布局头部样式|
 |asideStyle|`string`|-|布局侧滑样式|
 
+> 注意：缩略图是正方形，不要使用圆图或者加圆角
 
 ### SkinType
 - system `string` - 系统皮肤（保留）

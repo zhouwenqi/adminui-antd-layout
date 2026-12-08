@@ -22,9 +22,10 @@ adminui-antd-layout/
 │   │   └── components/                # Shared components used in the examples
 │   ├── skills/                        # Skills
 │   │   └── antd-layout-config/        # Basic configuration skill
+│   ├── llms-full-en.txt               # English llms-full.txt
 │   ├── llms-full-cn.txt               # Chinese llms-full.txt
-│   ├── llms-full.txt                  # English llms-full.txt
-│   └── llms.txt                       # llms.txt
+│   ├── llms-full.txt                     # English and Chinese llms-full.txt
+│   └── llms.txt                            # llms.txt
 ├── src/                               # Source code
 │   ├── components/                    # Core components
 │   │   ├── AntdLayout/                # All core components

@@ -75,7 +75,7 @@ export default(){
 专门用于懒加载页面的组件，基于 `react.lazy` 的再封装，增加了一个 `nprogress` 进度条，一般在配置路由时使用，使用示例：
 ```ts [src/routes.ts]
 import { LazyPage } from "@adminui-dev/antd-layout"
-import { createBrowserRouter,redirect } from "react-router-dom"
+import { createBrowserRouter,redirect } from "react-router"
 
 const DashboardLayout = LazyPage(()=>import("@/layouts"))
 const WelcomePage = LazyPage(()=>import("@/pages/welcome"))

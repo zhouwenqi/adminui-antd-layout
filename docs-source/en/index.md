@@ -1,17 +1,16 @@
 ---
 layout: home
+title: '@adminui-dev/antd-layout'
+description: 'antd-layout (@adminui-dev/antd-layout) is a front-end layout component built upon Ant Design and React Router. It is fully open-source and offers flexible, diverse layout configurations and styles, while also supporting custom themes. It is an excellent choice for back-office applications and web dashboards that require a unique look and feel.'
 
 hero:
   name: "AntdLayout"
-  text: "The elegant and intelligent Web layout framework for back-office and SaaS systems."
+  text: "The elegant and intelligent enterprise level back-office, and SaaS system web layout framework"
   tagline: 'With the power of adminui-cli, development tasks no longer require wishful thinking.'
   actions:
     - theme: brand
       text: 'What is AntdLayout?'
       link: /en/docs/introduction/what-is-antd-layout
-    - theme: alt
-      text: Quickstart
-      link: /en/docs/introduction/getting-started
     - theme: alt
       text: Demo
       link: https://demo.adminui.dev/

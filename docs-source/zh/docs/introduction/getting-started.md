@@ -38,15 +38,14 @@ bun add @adminui-dev/antd-layout
 ### 2. 添加相关依赖项
 ```json [package.json]
 "dependencies": {
-    "@adminui-dev/antd-layout": "^1.10.4", // [!code highlight]
+    "@adminui-dev/antd-layout": "^1.12.0", // [!code highlight]
     "@ant-design/colors": "^7.2.1",
     "nprogress": "^0.2.0",
     "antd": "^6.1.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-intl": "^8.0.4",
-    "react-router": "^7.11.0",
-    "react-router-dom": "^7.11.0"
+    "react-router": "^7.11.0"
 }
 ```
 ### 3. 配置全局路由
@@ -77,7 +76,7 @@ export default App
 // src/routes.ts
 
 import { LazyPage } from "@adminui-dev/antd-layout"
-import { createBrowserRouter,redirect } from "react-router-dom"
+import { createBrowserRouter,redirect } from "react-router"
 
 const DashboardLayout = LazyPage(()=>import("@/layouts"))
 const LoginPage = LazyPage(()=>import("@/pages/login"))

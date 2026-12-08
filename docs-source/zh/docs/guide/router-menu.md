@@ -13,7 +13,7 @@ category: 开发指南
 
 ```ts [src/routers.ts]
 import { LazyPage } from "@adminui-dev/antd-layout"
-import { createBrowserRouter, redirect } from "react-router-dom"
+import { createBrowserRouter, redirect } from "react-router"
 
 const DashboardLayout = LazyPage(()=>import("@/layouts"))
 const OrderPage = LazyPage(()=>import("@/pages/transaction/order"))

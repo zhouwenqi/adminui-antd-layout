@@ -54,7 +54,7 @@ bun add @adminui-dev/antd-layout
 "react-router": "^7.11.0",
 "react-router-dom": "^7.11.0"
 ```
-> `react-router` 和 `react-router-dom` 版本保持一致，统一使用 `7.x` 版本，不要使用 `8.x`。
+> `react-router` 使用 `7.x` 版本，不要使用 `8.x`。
 
 ### 🚁 使用 `create-antd-layout` 模版快速构建（推荐）
 
@@ -80,7 +80,7 @@ npx adminui-cli --template adminui-max --project your-app --yes
 // src/routes.ts
 
 import { LazyPage } from "@adminui-dev/antd-layout";
-import { createBrowserRouter,redirect } from "react-router-dom";
+import { createBrowserRouter,redirect } from "react-router";
 
 const DashboardLayout = LazyPage(()=>import("@/layouts"))
 const LoginPage = LazyPage(()=>import("@/pages/login"))
