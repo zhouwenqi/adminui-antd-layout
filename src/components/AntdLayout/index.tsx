@@ -114,22 +114,35 @@ function AntdLayout(props:RootLayoutProps<LocaleMessage> & {
     const setCurrentLocale=(locale:string)=>{
         localStorage.setItem(LOCALE_STORAGE_KEY,locale)
         setLocale(locale)
+        
     } 
-
+    document.documentElement.lang = locale
     document.documentElement.style.setProperty('--pageload-bar-color', layoutConfig.primaryColor!);
  
     // save theme to localStorage
     const themeRef = useRef(layoutConfig.theme)
-    useEffect(()=>{        
-        themeRef.current = layoutConfig.theme       
-        setLayoutTheme(getLayoutTheme(layoutConfig.theme!))
+    useEffect(()=>{
+        const root = window.document.documentElement
+        themeRef.current = layoutConfig.theme
+        root.classList.remove("light", "dark")         
+        if (layoutConfig.theme === "system") {
+            const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"  
+            root.classList.add(systemTheme)
+            setLayoutTheme(systemTheme)
+            return
+        }        
+        root.classList.add(layoutConfig.theme as string) 
+        setLayoutTheme(layoutConfig.theme == "dark" ? "dark" : "light")
     },[layoutConfig.theme]) 
-    
-    
+
+
     useEffect(() => {
         const handler = (e:MediaQueryListEvent) => {
+            const root = document.documentElement        
             if (themeRef.current === "system") {
                 const systemTheme = e.matches ? "dark" : "light"
+                root.classList.remove("light", "dark")
+                root.classList.add(systemTheme)
                 setLayoutTheme(systemTheme)
             }
         }

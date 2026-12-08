@@ -1,6 +1,6 @@
 @layer adminui-layout {    
     :root{
-        --pageload-bar-color:#222222;
+        --pageload-bar-color:#222222;        
     }    
     #root {
         padding: 0;
@@ -10,6 +10,11 @@
         height: 100%;
     }
 }
+::selection {
+  background-color: var(--adminui-color-primary);
+  color: #ffffff;
+}
+
 /** Menu icon automatic compact mode */
 .adminui-menu-icon,
 .adminui-menu-item .lucide,

@@ -1,6 +1,6 @@
 {
   "name": "@adminui-dev/antd-layout",
-  "version": "1.11.0",
+  "version": "1.11.6",
   "description": "This is a layout component based on Ant Design; it offers a variety of layout styles and supports features such as custom themes, system-level themes, and internationalization (i18n).",
   "keywords": [
     "layout",
