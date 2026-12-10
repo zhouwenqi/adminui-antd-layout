@@ -52,14 +52,13 @@ function transformMenuData(rootPath:string,routes?:MenuData[]):MenuData[] | unde
 }
 function transformMenuItem(parentPath:string,routeItem:MenuData) {             
     let path = routeItem.path || routeItem.name
-    if(path?.startsWith("/")){
-        path = path.slice(1)
-    }
+    
     if(path?.startsWith("./")){
       path = path.slice(2)
     }
     let spath = parentPath + path
     let menuData:MenuData = {
+      id:routeItem.id,
       name:spath,
       path:spath,
       label:routeItem.label,

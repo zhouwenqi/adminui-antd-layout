@@ -57,7 +57,7 @@ const getThemeSkins=(data:ThemeSkin[]):Record<string,ThemeSkin[]>=> {
 // get current theme
 const getCurrentThemeSkin=(skinName:string, skinMap:Record<SkinType,ThemeSkin[]>):ThemeSkin | undefined => {
     let themeSkin = undefined
-    Object.entries(skinMap).forEach(([key, value])=>{   
+    Object.entries(skinMap).forEach(([_, value])=>{   
         value.forEach((item)=>{
             if(item.name == skinName){
                 themeSkin = item

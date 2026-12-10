@@ -118,10 +118,14 @@ function MainLayout(props:MainLayoutProps){
     const lastPathname = typeof lastRoute.pathname === 'string' && lastRoute.pathname!=='/' ? lastRoute.pathname.replace(/\/$/, '') : lastRoute.pathname;
     const lastRouteMenu = rootFlattenMenudata[lastPathname]
 
+    const { background, layout } = (lastRoute.handle ?? {}) as any;
+    const isBackground = background ?? (lastRouteMenu && lastRouteMenu.background)
+    const isLayout = layout ?? (lastRouteMenu && lastRouteMenu.layout)
+
     const title = lastRouteMenu.label || ""
     document.title = title  
 
-    if(lastRouteMenu && lastRouteMenu.layout == false){
+    if(isLayout == false){
         return(
             <>
             <AsideContextProvider value={asideContextDispatcher}>
@@ -152,7 +156,7 @@ function MainLayout(props:MainLayoutProps){
                     <Outlet context={{title:title,footer:contentFooter}} />                    
                 </BaseLayout.Content>
                 <BaseLayout.Background>
-                    {themeSkin ? themeSkin.backgroundContent : <></>}
+                    {themeSkin && isBackground !== false ? themeSkin.backgroundContent : <></>}
                 </BaseLayout.Background>             
             </BaseLayout>
         </AsideContextProvider>
