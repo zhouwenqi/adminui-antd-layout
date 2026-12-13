@@ -122,7 +122,7 @@ function MainLayout(props:MainLayoutProps){
     const isBackground = background ?? (lastRouteMenu && lastRouteMenu.background)
     const isLayout = layout ?? (lastRouteMenu && lastRouteMenu.layout)
 
-    const title = lastRouteMenu.label || ""
+    const title = lastRouteMenu?.label || ""
     document.title = title  
 
     if(isLayout == false){

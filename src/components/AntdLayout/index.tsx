@@ -1,4 +1,4 @@
-import { createConfigActionContext,createConfigStateContext,getLayoutTheme,defaultConfig as initConfig, } from "@adminui-dev/layout"
+import { createConfigActionContext,createConfigStateContext,getLayoutTheme,useLayoutRouter, defaultConfig as initConfig, } from "@adminui-dev/layout"
 import type { LayoutConfig, RootLayoutProps, Language, ConfigActionDispatcher,ConfigStateDispatcher, ThemeSkin, SkinType,LayoutTheme } from "@adminui-dev/layout"
 import { useEffect, useMemo, useState,useRef } from "react"
 import {ConfigProvider,App,theme as antdTheme} from 'antd'
@@ -74,11 +74,12 @@ const getCurrentThemeSkin=(skinName:string, skinMap:Record<SkinType,ThemeSkin[]>
  * @returns 
  */
 function AntdLayout(props:RootLayoutProps<LocaleMessage> & { 
-
     layoutIcons?:IconComponents,
- }){
+ }){    
+
     const matches = useMatches()
     const {pathname} = matches[0]
+    const layoutRouter = useLayoutRouter();
    
     const defaultConfig = {...initConfig, ...props.layoutConfig,...( props.disabledStorageConfig ? {} : getStorageConfig(pathname)) }  
     // skins
@@ -87,7 +88,9 @@ function AntdLayout(props:RootLayoutProps<LocaleMessage> & {
 
     const defaultLocale = props.locale || localStorage.getItem(LOCALE_STORAGE_KEY) as string || defaultConfig.locale || "en-US" 
 
-    const menuData = props.menuData ?  transformMenuData("/",[props.menuData]) : []
+    const routerMenuData =  props.menuData || layoutRouter?.matchMenuData(pathname)
+
+    const menuData = routerMenuData ?  transformMenuData("/",[routerMenuData]) : []
 
     const stateConfig = useMemo(()=>{ 
         if(defaultConfig.skinName){

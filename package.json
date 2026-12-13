@@ -1,6 +1,6 @@
 {
   "name": "@adminui-dev/antd-layout",
-  "version": "1.12.3",
+  "version": "1.12.12",
   "description": "This is a layout component based on Ant Design; it offers a variety of layout styles and supports features such as custom themes, system-level themes, and internationalization (i18n).",
   "keywords": [
     "layout",
@@ -22,7 +22,7 @@
     "react-layout"
   ],
   "license": "MIT",
-  "author": "zhouwenqi",
+  "author": {"name": "zhouwenqi","email": "zhouwenqi@me.com","url": "https://adminui.dev"},
   "type": "commonjs",
   "publishConfig": {
     "access": "public"
@@ -48,7 +48,7 @@
     "type": "git",
     "url": "git+https://github.com/zhouwenqi/adminui-antd-layout.git"
   },
-  "homepage": "https://demo.adminui.dev",
+  "homepage": "https://adminui.dev",
   "scripts": {
     "build": "rollup -c",
     "dev": "rollup -c -w",
@@ -58,7 +58,7 @@
     "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "@adminui-dev/layout": "1.4.0",    
+    "@adminui-dev/layout": "1.4.3",
     "tslib": "^2.6.0"
   },
   "devDependencies": {
@@ -77,7 +77,7 @@
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-intl": "^8.0.4",
-    "react-router": "^7.11.0",
+    "react-router": "^8.5.4",
     "rollup": "^4.0.0",
     "rollup-plugin-postcss": "^4.0.2",
     "rollup-plugin-dts": "^6.3.0",
@@ -90,7 +90,7 @@
     "react": ">=19.2.0",
     "react-dom": ">=19.2.0",
     "react-intl": ">=8.0.4",
-    "react-router": ">=7.11.0 <=7.18.7"
+    "react-router": ">=7.11.0"
   },
   "engines": {
     "node": ">=22"
