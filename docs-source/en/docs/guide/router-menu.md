@@ -191,6 +191,7 @@ export default {
 |label|`string`|-|Display name|
 |path|`string`|-|Navigation route|
 |layout|`boolean`|true|Use the Layout menu|
+|background|`boolean`|true|Use skin background|
 |icon|`ReactNode`|-|Icon component|
 |selectedIcon|`ReactNode`|-|Select the icon component|
 |extra|`ReactNode`|-|Extra UI such as `<Brage>`,`<Tag>`|

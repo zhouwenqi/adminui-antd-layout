@@ -296,8 +296,10 @@ export default function layout(){
         "avatarPosition":"leftBottom",
         "theme":"system",
         "visibleBreadcrumbIcon":"none",
+        "asideMenuGroup":true,
         "primaryColor":"#222222",
         "asideMenuInline":true,
+        "splitMenu":false,
         "disabledLocale":false,
         "menuItemSelectColor":"invert",
         "largeBrand":true,
@@ -312,6 +314,15 @@ export default function layout(){
     )
 }
 ```
+**Sidebar Style Specifications**
+- `"noneHeader": true`: Removes the top menu bar.
+- `"splitMenu": false`: Prevents the menu from being split (otherwise, submenus would be lost).
+- `"layoutType": "leftMenu"`: Forces the main menu to the left side.
+- `"asideMenuGroup": true`: Groups menu items if there are many of them.
+- `"asideMenuInline": true`: Uses floating submenus to avoid scrollbars in the menu area.
+- `"containerMargin": 8`: Adds a margin between the container content and the page edges.
+- `"asideTransparent": true`: Makes the sidebar transparent.
+- For a more polished look, you can use [`Skin Themes`](./theme-skin) to add background effects.
 
 ### Built-in Elements
 - `Full-screen Button`: A component for toggling full-screen mode. It is fixed at the far right of the top bar toolbar; it cannot be hidden, but its [`icon can be changed`](#iconcomponents).
@@ -327,7 +338,7 @@ Properties are primarily used to configure initialization parameters, most of wh
 |-------|-------|-------|-------|
 |layoutConfig|[`LayoutConfig`](./layout-config#layoutconfig)|-|[Layout configuration](./layout-config) (includes theme mode, theme color, layout type, menu display style, etc.)|
 |menuData|`MenuData`|-|[Menu](./router-menu#menudata) configuration data|
-|themeSkins|[`ThemeSkin[]`](./theme-skin#themeskin)|-|[Custom skin](../theme-skin#themeskin) resources|
+|themeSkins|[`ThemeSkin[]`](./theme-skin#themeskin)|-|[Custom skin](./theme-skin#custom-theme-skins) resources|
 |localeMessages|[`Record<string, LocaleMessage>`](./locales#localeMessage)|-|[i18n (internationalization)](./locales) data|
 |locale|`string`|-|Forces the use of a specific locale (e.g., `en-US`)|
 |theme|[`Theme`](./layout-config#theme)|-|Forces a specific theme mode (e.g., `light`)|
@@ -575,6 +586,7 @@ export default {
 |label|`string`|-|Display name|
 |path|`string`|-|Navigation route|
 |layout|`boolean`|true|Use the Layout menu|
+|background|`boolean`|true|Use skin background|
 |icon|`ReactNode`|-|Icon component|
 |selectedIcon|`ReactNode`|-|Select the icon component|
 |extra|`ReactNode`|-|Extra UI such as `<Brage>`,`<Tag>`|
@@ -750,6 +762,7 @@ To support these cases, certain behaviors are restricted at the framework level,
 - id `number` - Primary key
 - uid `string` - Username
 - title `string` - Title
+- permissions `string[]` - Permission resources
 - avatar `string/ReactNode` - Avator
 
 ### BrandInfo
@@ -1252,7 +1265,7 @@ export default function(){
 ```
 
 ## Switching Languages
-The above only configures supported languages. The `[layout component](../layout-component)` defaults to `en-US`，or reads the value stored in the browser.
+The above only configures supported languages. The [`layout component`](./layout-component) defaults to `en-US`，or reads the value stored in the browser.
 You can switch languages using the global hook [`setLocale`](./layout-hook#useconfigaction).
 ```tsx [src/pages/welcome.tsx]
 setLocale("zh-CN")
@@ -1298,7 +1311,7 @@ Official skin themes can be installed into your project using `npx create-antd-s
 ### Installing a System Skin
 1. Run `npx create-antd-skin@latest <skin-name>`.
 2. If you are unsure of the `<skin-name>`, you can omit it; a list of available skins will be displayed for you to choose from (completing the installation).
-3. Set the `skinName` property within `LayoutConfig` (../layout-config#layoutconfig) to activate the skin.
+3. Set the `skinName` property within `LayoutConfig` (./layout-config#layoutconfig) to activate the skin.
 
 ## Custom Theme Skins
 
@@ -1539,6 +1552,346 @@ your-project/
 ### SkinType
 - system `string` - System skin (reserved)
 - custom `string` - Custom skin
+
+---
+
+## Routing and Authentication
+
+Source: /en/docs/guide/router-permission.html
+
+# Routing and Authentication
+This chapter focuses on `route-based authentication`. For detailed routing rules, please refer to the [Data Mode](https://reactrouter.com/start/data/routing) documentation for [react-router](https://reactrouter.com/). The `<AntdLayout />` component itself is decoupled from authentication; it merely consumes menu data. Consequently, routing, authentication, and menu configuration must all be handled before the application reaches the `<AntdLayout />` layer. Given that authentication logic can vary significantly—ranging from server-side processing and hybrid client-server approaches to simple route-level access control—this guide outlines a recommended strategy, which you should adapt to suit your specific project requirements. 
+
+## Custom Authentication
+In scenarios where authentication is handled on the front end, the following workflow is recommended:
+1. The user logs in and obtains a credential (`token`).
+2. Before entering the layout page, the route passes through a middleware (`authMiddleware`) to perform basic identity authentication. During the initial request, the application fetches user information (including authorized resources/permissions) from the API and caches it within the application context.
+3. Subsequently, a second middleware (`permissionMiddleware`) compares the user's permissions (e.g., `user: { permissions: [...] }`) against the permissions defined for the route (e.g., `handle: { permissions: [...] }`). If the check passes, the user context information is provided.
+4. Once authenticated, the route uses a `loader` to supply the user context, while also preparing the menu data and page-level authorization utilities.
+5. If menu items associated with specific permissions need to be hidden, the menu structure must be filtered or regenerated at a higher level using the raw route data and the user's permission information.
+6. Finally, the application proceeds to the unified layout page (`<AntdLayout />`).
+
+## Authentication via the `AntdRouterProvider` Component
+If you are using version `^2.x` or higher of `@adminui-dev/antd-layout`, you can utilize the `<AntdRouterProvider />` component from `@adminui-dev/antd-router` to automate both authentication and menu generation. This approach is more efficient and convenient: it allows you to define routes and menus in a single location and requires only a simple configuration for fetching user information—eliminating the need to write custom authentication middleware. To get started, install `@adminui-dev/antd-router`:
+::: code-group
+```bash [npm]
+npm i @adminui-dev/antd-router
+```
+
+```bash [pnpm]
+pnpm i @adminui-dev/antd-router
+```
+
+```bash [yarn]
+yarn add @adminui-dev/antd-router
+```
+
+```bash [bun]
+bun add @adminui-dev/antd-router
+```
+
+**Usage Example:**
+### 1. Configure `user information` and `token` acquisition methods:
+```ts [src/router/auth.ts]
+// src/router/auth.ts
+import type { UserInfo } from "@adminui-dev/antd-layout";
+import { createAuthStore } from "@adminui-dev/antd-router";
+
+export interface AppUser extends UserInfo { 
+  username?: string;
+}
+
+/** One store per browser application/router instance. */
+export const authStore = createAuthStore<AppUser>({ 
+  getUser: async () => { 
+  const token = localStorage.getItem("access_token"); 
+  const response = await fetch("http://localhost:3001/api/auth/me", { 
+    headers: token ? { Authorization: `Bearer ${token}` } : undefined, 
+  }); 
+
+  if (response.status === 401) return null; 
+  if (!response.ok) throw new Error(`Failed to load current user: ${response.status}`); 
+    return (await response.json()) as AppUser; 
+  },
+});
+
+export function getAccessToken(): string | null { 
+  return localStorage.getItem("access_token");
+}
+```
+> User information `AppUser` needs to inherit `UserInfo`, which has `permissions:string[]` field.
+
+```json{7}
+{
+  id: "10001",
+  uid: "apple",
+  username: "apple",
+  nickname: "red apple",
+  email: "apple@me.com",
+  permissions: [
+    "dashboard:view",
+    "system:user:list",
+    "system:user:create",
+    "system:role:list",
+  ],
+}
+```
+
+### 2. Configuring Routes and Menus
+Menu properties such as `name`, `path`, and `label` are automatically derived from the route configuration. Other menu-specific parameters should be defined within the `handle` object. Notably, any route that utilizes the `<AntdLayout />` component must include the `antd-layout: true` flag; this is required for the system to correctly generate the menu tree and inject the necessary middleware.
+::: code-group
+```tsx{27} [src/router/routes.tsx]
+// src/router/routes.tsx
+import { LazyPage} from "@adminui-dev/antd-layout"
+import {createAntdBrowserRouter, type AdminRouteObject} from "@adminui-dev/antd-router"
+import { redirect } from "react-router"
+import { BrickWallShield } from "lucide-react"
+import { authStore, getAccessToken, type AppUser } from "./auth.js";
+
+const DashboardLayout = LazyPage(()=>import("@/layouts"))
+const LoginPage = LazyPage(()=>import("@/pages/login"))
+const OrderPage = LazyPage(()=>import("@/pages/transaction/order"))
+const ProductPage = LazyPage(()=>import("@/pages/transaction/product"))
+const WelcomePage = LazyPage(()=>import("@/pages/welcome"))
+const NotificationsPage = LazyPage(()=>import("@/pages/workbench/notifications"))
+const MonitoringPage = LazyPage(()=>import("@/pages/workbench/monitoring"))
+const NotFound = LazyPage(()=>import("@/pages/404"))
+const AccessFound = LazyPage(()=>import("@/pages/403"))
+/** 
+*global router data 
+* standard react-router solution 
+* reference: https://reactrouter.com/start/data/routing 
+*/
+const routers:AdminRouteObject[]=
+[ 
+  { 
+    path:"/", 
+    Component:DashboardLayout, 
+    handle:{ "antd-layout":true, label:"Dashboard" }, 
+    children:[ 
+      { index:true,loader:()=>redirect("./welcome") }, 
+      { path:"welcome",Component:WelcomePage }, 
+      { path:"workbench",children:[ 
+        { index:true,loader:()=>redirect("./monitoring") }, 
+        { path:"notifications",Component:NotificationsPage }, 
+        { path:"monitoring",Component:MonitoringPage,handle:{"permissions":["monitoring:view"]}} 
+      ]}, 
+      { path:"transaction",children:[ 
+        { index:true,loader:()=>redirect("./order") }, 
+        { path:"order",Component:OrderPage,handle:{permissions:["amdin-order"]}}, 
+        { path:"product",Component:ProductPage,handle:{icon:<BrickWallShield />}} 
+      ]} 
+    ] 
+  }, 
+  { path:"/login",Component:LoginPage }, 
+  { path:"/403",Component:AccessFound}, 
+  { path:"*",Component:NotFound}
+]
+
+export const router = createAntdBrowserRouter<AppUser>(routers, { 
+  auth: { 
+  authStore, 
+  getToken: () => getAccessToken(), 
+    loginPath: "/login", 
+    forbiddenPath: "/403",
+  },
+  basename: "/",
+});
+```
+```tsx{17} [src/layouts/index.tsx]
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import type { LayoutConfig } from "@adminui-dev/antd-layout"
+
+const layoutConfig:LayoutConfig = {
+  layoutType:"leftMenu",
+  asideMenuInline:true,
+  hideAsideMenuDataEmpty:true,
+  skinName:"parkWavesLight",
+  collapsedPosition:"center",
+  menuIconSize:16,
+  disabledLocale:false,
+  menuItemSelectColor:"default",
+  largeBrand:true,
+}
+export default function Dashboard(){
+  return(
+    <AntdLayout layoutConfig={layoutConfig} />
+  )
+}
+```
+
+Notes
+- Important: For any route that uses the `<AntdLayout />` layout, you must include `antdLayout: true` within its `handle` property.
+- `AdminRouteObject` maintains the full structure of the standard `RouteObject` while adding specific constraints; you may also use the standard `RouteObject` directly.
+- Routes using the `<AntdLayout />` layout must define a `label` parameter within their `handle` property, as the root path cannot automatically generate a label value.
+- If a route does not require authentication, set `public: true` within its `handle` property.
+- If a route page does not require the layout menu, set `layout: false` within its `handle` property.
+- If a route page does not require a themed background, set `background: false` within its `handle` property.
+
+### 3. Binding Route Data to `AntdRouterProvider`
+In `App.tsx`, replace `<RouterProvider />` with `<AntdRouterProvider />`.
+```tsx{11} [src/App.tsx]
+// src/App.tsx
+import './App.css'
+import { PageLoading } from '@adminui-dev/antd-layout'
+import { AntdRouterProvider } from '@adminui-dev/antd-router'
+import { router } from "./router/routes"
+import "nprogress/nprogress.css"
+
+function App() {
+  return (
+    <>
+    <AntdRouterProvider router={router} fallback={<PageLoading />} />
+    </>
+  )
+}
+export default App
+````
+### 4. Handling the `AntdLayout` Component
+By default, `<AntdLayout />` automatically retrieves menu data from the context. If you have explicitly configured `menuData`, you should remove that configuration, as `<AntdLayout />` will prioritize the menu data provided via its props.
+
+```ts
+export default function layout(){
+  return(
+    <>
+      <AntdLayout layoutConfig={layoutConfig} menuData={menuData} /> // [!code --]
+      <AntdLayout layoutConfig={layoutConfig} /> // [!code ++]
+    </>
+  )
+}
+```
+### 5. In-Page Authorization
+`@adminui-dev/antd-router` provides built-in hooks for in-page authorization, allowing for more granular control over page UI logic. Usage example:
+```tsx [src/pages/user.tsx]
+// src/pages/user.tsx
+import { usePermission } from "@adminui-dev/antd-router";
+export default function UserPage(){
+  const {
+    hasPermission,
+    hasAnyPermission,
+    hasAllPermissions,
+  } = usePermission();
+  return(
+    <div>
+      {hasPermission("user:create") && (
+        <Button>Create user</Button>
+      )}
+      
+      {hasAnyPermission(["user:edit", "user:delete"]) && (
+        <Button>Manage user</Button>
+      )}
+      
+      {hasAllPermissions(["user:read", "user:export"]) && (
+        <Button>Export user</Button>
+      )}
+    </div>
+  )
+}
+```
+
+## Related Properties
+### AntdRouterProviderProps
+Properties for the global Antd router component
+| Parameter | Type | Default Value | Description |
+|-------|-------|-------|-------|
+|router|[`DataRouter`](https://reactrouter.com/api/data-routers/RouterProvider#router)|-|Processed route data|
+|fallback|`ReactNode`|-|Component displayed during page loading|
+
+### AuthState
+User Authentication
+| Parameter | Type | Default | Description |
+|-------|-------|-------|-------|
+|user|[`User`](#user)|-|Information of the currently logged-in user|
+|status|[`AuthStatus`](#authstatus)|-|Authentication status|
+|error|`unknown \| null`|-|Error status when retrieving user information|
+
+### AuthStore
+User Authentication Store Object
+| Parameter | Type | Default | Description |
+|-------|-------|-------|-------|
+|getSnapshot|`() => AuthState<User>`|-|Snapshot of the authenticated user state|
+|getUser|`() => User \| null`|-|Retrieves authenticated user information|
+|subscribe|`(listener: () => void) => () => void`|-|Subscribes to authentication status changes|
+|refreshUser|`(request?: Request) => Promise<User \| null>`|-|Refreshes the authenticated user information|
+|setUser|`(user: User) => void`|-|Sets the authenticated user|
+|clear|`() => void`|-|Clears the authentication state|
+|reset|`() => void`|-|Resets the authentication state|
+
+### AuthStoreOptions
+Parameters for creating an authentication store
+| Parameter | Type | Default | Description |
+|-------|-------|-------|-------|
+|getUser|` (request?: Request) => User \| null \| Promise<User \| null>`|-|Function to retrieve user information|
+
+### AntdAuthOptions
+Parameters for configuring user authentication for Antd-based routing
+| Parameter | Type | Default | Description |
+|-------|-------|-------|-------|
+|authStore|[`AuthStore<User>`](#authstore)|-|User credential store object|
+|getToken|`(request: Request) => string \| null \| undefined \| Promise<string \| null \|`|-|Function to retrieve the authentication token| undefined>`|-|Method for retrieving token credentials|
+|loginPath|`string`|/login|URL to redirect to when credentials are missing|
+|forbiddenPath|`string`|/403|URL to redirect to when access is denied (insufficient permissions)|
+|redirectParam|`string`|-|Redirect parameter|
+
+### AntdRouterOptions
+Parameters required for creating Antd routes.
+Extends the parameters required by the [`createBrowserRouter`](https://reactrouter.com/api/data-routers/createBrowserRouter#createbrowserrouter) method.
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+|auth|[`AntdAuthOptions<User>`](#antdauthoptions)|-|User credential storage|
+
+### AntdRouteHandle
+Type definition for Antd route `handle`.
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+|antdLayout|boolean|-|Indicates that the route uses the [`AntdLayout`](./layout-component) component|
+|public|boolean|-|Indicates that authentication is not required|
+|permissions|string[]|-|Required permissions to access the route|
+|label|string|-|Display label|
+|[key: string](./router-menu#menudata)|unknown|-|Menu data (`MenuData`)|
+
+> If a route is already within a layout component but you wish to bypass the authentication mechanism, you can set `public` to `true`.
+> For example, if you have a login or registration page that requires no authentication, should not include the layout menu, but still needs to retain the theme/background styling, you can configure it more precisely: `{ public: true, layout: false, background: true }`.
+
+## Related Methods
+### createAntdBrowserRouter
+Creates an Antd-based router for use with `AntdRouterProvider`.
+
+Parameters:
+| Parameter | Type | Default | Description |
+|-------|-------|-------|-------|
+|routes|[`RouteObject[]`](https://reactrouter.com/start/data/route-object)|-|Raw route data|
+|options|[`AntdRouterOptions<User>`](#antdrouteroptions)|-|AntdRouter configuration options|
+
+Return value:
+| Parameter Name | Type | Default Value | Description |
+|-------|-------|-------|-------|
+|-|[`DataRouter`](https://reactrouter.com/api/data-routers/RouterProvider#router)|-|Transformed route data|
+
+### createAuthStore
+Creates an authentication user store object.
+
+Parameters:
+| Parameter | Type | Default | Description |
+|-----------|-------|---------|-------------|
+| options | [`AuthStoreOptions<User>`](#antdrouteroptions) | - | AntdRouter configuration options |
+
+Returns:
+| Parameter | Type | Default | Description |
+|-----------|-------|---------|-------------|
+| - | [`AuthStore<User>`](#authstore) | - | User credential store object |
+
+## Related Types
+### User
+A custom user type that extends [`UserInfo`](./layout-config#userinfo): `<User extends UserInfo>`
+
+### AuthStatus
+User authentication status:
+- idle `string` - Idle
+- loading `string` - Loading
+- authenticated `string` - Authenticated
+- unauthenticated `string` - Unauthenticated
+- error `string` - Error
 
 ---
 
@@ -2097,8 +2450,10 @@ export default function layout(){
         "avatarPosition":"leftBottom",
         "theme":"system",
         "visibleBreadcrumbIcon":"none",
+        "asideMenuGroup":true,
         "primaryColor":"#222222",
         "asideMenuInline":true,
+        "splitMenu":false,
         "disabledLocale":false,
         "menuItemSelectColor":"invert",
         "largeBrand":true,
@@ -2113,6 +2468,16 @@ export default function layout(){
     )
 }
 ```
+**Sidebar风格样式说明**
+- `"noneHeader":true` 将顶部菜单栏移除；
+- `"splitMenu":false` 强制菜单不分隔（否则子菜单将丢掉）；
+- `"layoutType":"leftMenu"` 强制主菜单在左侧；
+- `"asideMenuGroup":true` 如果菜单比较多就分组；
+- `"asideMenuInline":true` 如果不想菜单出现滚动条就浮动子菜单；
+- `"containerMargin":8` 让容器内容与页面产生边距；
+- `"asideTransparent":true` 让sidebar透明；
+- 如果想更美观一些可使用[`皮肤主题`](./theme-skin)增加背景特效；
+
 ### 固有元素
 - `全屏按钮`：用于控制页面全屏效果组件，固定在顶栏工具栏最右边，不能隐藏，可以[`更换图标`](#iconcomponents)；
 - `折叠按钮`：用于手动折叠侧栏的组件，可以通过 [`LayoutConfig`](./layout-config#layoutconfig).collapsedPosition 调整展示位置，可以[`更换图标`](#iconcomponents)；
@@ -2126,11 +2491,11 @@ export default function layout(){
 | 参数名 | 类型 |默认值| 说明 |
 |-------|-------|-------|-------|
 |layoutConfig|[`LayoutConfig`](./layout-config#layoutconfig)|-|[布局配置](./layout-config)(包括主题模式、主题颜色、布局类型、菜单展示形态等)|
-|menuData|`MenuData`|-|[菜单](./router-menu#菜单配置)配置数据|
+|menuData|`MenuData`|-|[菜单](./router-menu#menudata)配置数据|
 |themeSkins|[`ThemeSkin[]`](./theme-skin#themeskin)|-|[自定义皮肤](./theme-skin#自定义皮肤主题)资源|
-|localeMessages|[`Record<string, LocaleMessage>`](./locales#localeMessage)|-|[i18n国际化](../locales)数据|
+|localeMessages|[`Record<string, LocaleMessage>`](./locales#localeMessage)|-|[i18n国际化](./locales)数据|
 |locale|`string`|-|强制使用一个地本化(例如：`en-US`)|
-|theme|[`Theme`](../layout-config#theme)|-|强制明亮度模式(例如：`light`)|
+|theme|[`Theme`](./layout-config#theme)|-|强制明亮度模式(例如：`light`)|
 |layoutIcons|[`IconComponents`]()|-|固有元素图标配置|
 |disabledStorageConfig|`bool`|`false`|禁用本地储存配置|
 > 属性中的强制参数会覆盖 `layoutConfig` 参数，且 `setLayoutConfig` 修改不起作用。
@@ -2370,13 +2735,15 @@ export default {
 |label|`string`|-|显示名称|
 |path|`string`|-|导航路由|
 |layout|`boolean`|true|采用布局菜单|
+|background|`boolean`|true|采用皮肤背景|
 |icon|`ReactNode`|-|图标组件|
 |selectedIcon|`ReactNode`|-|选中图标组件|
 |extra|`ReactNode`|-|扩展组件例如：`<Brage>`、`<Tag>`|
 |params|`Record<string,string>`|-|路由参数|
 |children|`MenuData[]`|-|子菜单|
 > - 菜单数据不建议超过3级，应该尽可能清晰且直观合理。
-> - `layout` 是 `false`时对应当前菜单路径的页面将卸掉布局样式和菜单，但保留主题皮肤背景效果。
+> - `layout` 是 `false`时对应当前菜单路径的页面将卸掉布局样式和菜单。
+> - `background` 是 `false`时对应当前菜单路径的页面将卸掉主题皮肤背景。
 
 ---
 
@@ -2542,6 +2909,7 @@ export default function(){
 - id `number` - 主键
 - uid `string` - 用户名
 - title `string` - 标题
+- permissions `string[]` - 权限资源
 - avatar `string/ReactNode` - 头像
 
 ### BrandInfo
@@ -2602,6 +2970,7 @@ export default function() {
     )
 }
 ```
+
 ** 返回参数 **
 - setLayoutConfig [`(config:LayoutConfig)=>void`](./layout-config#layoutconfig) - 设置布局配置参数
 - setLocale `(locale:string)=>void` - 设置国际化语言
@@ -2696,7 +3065,7 @@ export default function() {
 ** 返回参数 **
 - close `()=>void`- 关闭用户popover
 
-> 除了 `useConfigAction` 和 `useConfigState` 之外，其它钩子都需要在使用 `<Container />` [容器组件](../container)下才有效。
+> 除了 `useConfigAction` 和 `useConfigState` 之外，其它钩子都需要在使用 `<Container />` [容器组件](./container)下才有效。
 
 ## 自定义全局钩子
 可以通过 [`zustand`](https://zustand.docs.pmnd.rs/) 创建组件状态管理，然后将组件挂入布局组件[`<SlotContent />`](./layout-component/#子元素标签)扩展插槽中，就可以全局使用了：
@@ -2914,7 +3283,7 @@ Source: /zh/docs/guide/locales.html
 数据统一放置在 `src/locales` 下，用通用语言名命名隔开，如果数据太多进一步用页面和业务分类，例如：`menus.ts` 用于存放[菜单国际化](./router-menu#菜单国际化)数据，`pages.ts` 用于存放页面国际化数据，`components.ts` 用于存放组件国际化数据等等，注意这些规则都不强制的，只是为了更清晰的方便管理，重点是最后放入布局组件中的结构正确就行了，同时要合并ant-design的组件国际化数据一起放入，如下：
 
 ::: code-group
-```ts [en-US.ts]
+```ts [zh-CN.ts]
 // src/locales/zh-CN.ts
 
 import components from "./zh-CN/components";
@@ -3021,14 +3390,14 @@ export default function(){
 ```
 
 ## 国际化切换
-上面只是配置了项目所支持的国际化语言，`[布局组件](../layout-component)` 默认将采用 `en-US`，获者读取浏览器客户端存储的国际化值，并且可以通用钩子中 [`setLocale`](./layout-hook#useconfigaction) 进行切换。
+上面只是配置了项目所支持的国际化语言，[`布局组件`](./layout-component) 默认将采用 `en-US`，获者读取浏览器客户端存储的国际化值，并且可以通用钩子中 [`setLocale`](./layout-hook#useconfigaction) 进行切换。
 
 ```tsx [src/pages/welcome.tsx]
 setLocale("zh-CN")
 ```
 
 ## 获取语言列表
-通过 [钩子](./layout-hook#useconfigstate) 可获取 `languags` 当前已装载的语言列表，可用于显示切换。
+通过 [useConfigState](./layout-hook#useconfigstate) 可获取 `languags` 当前已装载的语言列表，可用于显示切换。
 ### Language
 - name `string` - 显示名称
 - locale `string` - 国际语言名称
@@ -3157,7 +3526,7 @@ const blueSkyDark:ThemeSkin = {
 }
 export { blueSkyDark }
 ```
-上面示例特意使用到了多图、响应式断点（`useBreakpoint`）、图片懒加载（[`LazyImage`](./buildin-component#lazyimage)）功能作为样版示例。
+上面示例特意使用到了多图、响应式断点（`useBreakpoint`）、图片懒加载[`LazyImage`](./buildin-component#lazyimage)功能作为样版示例。
 > 1. 可以使用 `defineThemeSkin` 方法配置更方便
 > `const blueSkyDark  = defineThemeSkin({...})`
 > 2. `ThemeSkin` 中的 `logo` 参数会覆盖 [`LayoutConfig`](./layout-config/#layoutconfig)  中 [`BrandInfo`](./layout-config/#brandinfo) 下的 `logo` 参数；
@@ -3190,7 +3559,7 @@ const layoutConfig:LayoutConfig = {
     skinName:"blueSkyLight",
 }
 ```
-- 如果需要动态切换，使用 [`setLayoutConfig`](../layout-config#动态修改布局配置) 方法进行切换
+- 如果需要动态切换，使用 [`setLayoutConfig`](./layout-config#动态修改布局配置) 方法进行切换
 ```tsx [src/pages/welcome.tsx]
 import { 
   setSkinConfig, 
@@ -3296,6 +3665,345 @@ your-project/
 ### SkinType
 - system `string` - 系统皮肤（保留）
 - custom `string` - 自定义皮肤
+
+---
+
+## 路由和鉴权
+
+Source: /zh/docs/guide/router-permission.html
+
+# 路由和鉴权
+本章内容围绕`路由鉴权`展开，路由详细规则请参考：[react-router](https://reactrouter.com/) 的 [Data Mode](https://reactrouter.com/start/data/routing)，`<AntdLayout />`组件本身与鉴权是解耦不关干的，它只接受菜单数据，所以`路由`、`鉴权`和`菜单`都需要在进入`<AntdLayout />`之前先完成，由于鉴权逻辑多样化（有的放在服务端处理、有的前后端配合处理、有的只鉴权路由等），这里只阐述鉴权推荐方案，实际情况按各自需求灵活应用。
+
+## 自定义鉴权
+假设场景轮到前端鉴权，推荐鉴权流程设计出下：
+1. 用户登录先拿到凭据（`token`)；
+2. 进入布局页之前路由通过中间件（`authMiddleware`)进行基本身份`auth`鉴权，第一次会请求API获取用户信息（包含拥有的权限资源）并缓存放入上下文；
+3. 再通过中间件（`permissionMiddleware`)利用户权限资源（`user:{permissions:[...]`）对路由配置权限（`handle:[permissions:[...]`）进行鉴权校验，通过后下发用户上下文信息；
+4. 通过后路由用`loader`下发用户上下文信息，并整理好`菜单数据`和页面级鉴权工具；
+5. 如果需要隐藏关联鉴权的菜单项，需要在外层额外通过原始路由数据和用户权限信息进行菜单的过滤或重新生成；
+6. 最后进入统一布局页（`<AntdLayout />`）；
+
+## 使用`AntdRouterProvider`组件鉴权
+如果你的`@adminui-dev/antd-layout`版本是以上，可以配合使用`@adminui-dev/antd-router`的`<AntdRouterProvider />`组件自动鉴权和生成菜单，会更加方便快捷，该组件可以将路由和菜单放在一起声明，同时只需要简单的配置好用户信息获取方式即可，无需另外写中间件鉴权，使用需要先安装 `@adminui-dev/antd-router`：
+::: code-group
+```bash [npm]
+npm i @adminui-dev/antd-router
+```
+
+```bash [pnpm]
+pnpm i @adminui-dev/antd-router
+```
+
+```bash [yarn]
+yarn add @adminui-dev/antd-router
+```
+
+```bash [bun]
+bun add @adminui-dev/antd-router
+```
+
+**使用示例：**
+### 1. 配置`用户信息`和`token`获取方式：
+```ts [src/router/auth.ts]
+// src/router/auth.ts
+import type { UserInfo } from "@adminui-dev/antd-layout";
+import { createAuthStore } from "@adminui-dev/antd-router";
+
+export interface AppUser extends UserInfo {
+  username?: string;
+}
+
+/** One store per browser application/router instance. */
+export const authStore = createAuthStore<AppUser>({
+  getUser: async () => {
+    const token = localStorage.getItem("access_token");
+    const response = await fetch("http://localhost:3001/api/auth/me", {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
+
+    if (response.status === 401) return null;
+    if (!response.ok) throw new Error(`Failed to load current user: ${response.status}`);
+    return (await response.json()) as AppUser;
+  },
+});
+
+export function getAccessToken(): string | null {
+  return localStorage.getItem("access_token");
+}
+```
+> 用户信息`AppUser`需要继承`UserInfo`，它带有`permissions:string[]`字段。
+
+```json{7}
+{
+  id: "10001",
+  uid: "apple",
+  username: "apple",
+  nickname: "red apple",
+  email: "apple@me.com",
+  permissions: [
+    "dashboard:view",
+    "system:user:list",
+    "system:user:create",
+    "system:role:list",
+  ],
+}
+```
+
+### 2. 配置路由和菜单
+菜单`name`,`path`,`label`都是会默认取至路由，菜单其它参数和特殊参数都配置在`handle`中，其中注意使用`<AntdLayout />`布局的路由一定要加上`antd-layout:true`参数作为标记才能有效生成菜单数和插入中间件（`Middleware`)，
+::: code-group
+```tsx{27} [src/router/routes.tsx]
+// src/router/routes.tsx
+import { LazyPage} from "@adminui-dev/antd-layout"
+import {createAntdBrowserRouter, type AdminRouteObject} from "@adminui-dev/antd-router"
+import { redirect } from "react-router"
+import { BrickWallShield } from "lucide-react"
+import { authStore, getAccessToken, type AppUser } from "./auth.js";
+
+const DashboardLayout = LazyPage(()=>import("@/layouts"))
+const LoginPage = LazyPage(()=>import("@/pages/login"))
+const OrderPage = LazyPage(()=>import("@/pages/transaction/order"))
+const ProductPage = LazyPage(()=>import("@/pages/transaction/product"))
+const WelcomePage = LazyPage(()=>import("@/pages/welcome"))
+const NotificationsPage = LazyPage(()=>import("@/pages/workbench/notifications"))
+const MonitoringPage = LazyPage(()=>import("@/pages/workbench/monitoring"))
+const NotFound = LazyPage(()=>import("@/pages/404"))
+const AccessFound = LazyPage(()=>import("@/pages/403"))
+/**
+ * global router data
+ * standard react-router solution
+ * reference: https://reactrouter.com/start/data/routing  
+ */
+const routers:AdminRouteObject[]=
+[
+    { 
+      path:"/",
+      Component:DashboardLayout,
+      handle:{ "antd-layout":true, label:"Dashboard" },   
+      children:[
+          {index:true,loader:()=>redirect("./welcome")},  
+          {path:"welcome",Component:WelcomePage},    
+          {path:"workbench",children:[
+              {index:true,loader:()=>redirect("./monitoring")},            
+              {path:"notifications",Component:NotificationsPage},
+              {path:"monitoring",Component:MonitoringPage,handle:{"permissions":["monitoring:view"]}}
+          ]},
+          {path:"transaction",children:[
+              {index:true,loader:()=>redirect("./order")},
+              {path:"order",Component:OrderPage,handle:{permissions:["amdin-order"]}},
+              {path:"product",Component:ProductPage,handle:{icon:<BrickWallShield />}}
+          ]}
+      ]
+    },  
+    { path:"/login",Component:LoginPage },   
+    { path:"/403",Component:AccessFound},   
+    { path:"*",Component:NotFound}
+]
+
+export const router = createAntdBrowserRouter<AppUser>(routers, {
+  auth: {
+    authStore,
+    getToken: () => getAccessToken(),
+    loginPath: "/login",
+    forbiddenPath: "/403",
+  },
+  basename: "/",
+});
+```
+```tsx{17} [src/layouts/index.tsx]
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import type { LayoutConfig } from "@adminui-dev/antd-layout"
+
+const layoutConfig:LayoutConfig = {
+    layoutType:"leftMenu",  
+    asideMenuInline:true,
+    hideAsideMenuDataEmpty:true,
+    skinName:"parkWavesLight",
+    collapsedPosition:"center",
+    menuIconSize:16,
+    disabledLocale:false,
+    menuItemSelectColor:"default",
+    largeBrand:true,
+}
+export default function Dashboard(){    
+    return(
+      <AntdLayout layoutConfig={layoutConfig} />
+    )
+}
+```
+
+注意说明
+- 切记：使用`<AntdLayout />`布局的路由一定要在`handle`中加上`antdLayout:true`；
+- `AdminRouteObject`完全保留原`RouteObject`结构，只是做了一层约束，直接使用`RouteObject`也可以的；
+- 使用`<AntdLayout />`布局的路由需要在`handle`设置`label`参数，因为根路径无法生成`label`值；
+- 如果该路由不需要鉴权，就在`handle`中设置`public:true`;
+- 如果该路由页面不需要布局菜单，就在`handle`中设置`layout:false`;
+- 如果该路由页面不需要皮肤背景，就在`handle`中设置`background:false`;
+
+### 3. 绑定路由数据到`AntdRouterProvider`
+在`App.tsx`中使用`<AntdRouterProvider />` 替换 `<RouterProvider />`
+```tsx{11} [src/App.tsx]
+// src/App.tsx
+import './App.css'
+import { PageLoading } from '@adminui-dev/antd-layout'
+import { AntdRouterProvider } from '@adminui-dev/antd-router'
+import { router } from "./router/routes"
+import "nprogress/nprogress.css"
+
+function App() {  
+  return (
+    <>      
+      <AntdRouterProvider router={router} fallback={<PageLoading />} />
+    </>
+  )
+}
+export default App
+````
+### 4. 布局组件`AntdLayout`处理
+默认状态下<AntdLayout />会自动上下文获取菜单数据，如果已配置了菜单数据`menuData`，需要删掉配置即可，因为`<AntdLayout />`仍然率先使用属性配置菜单数据。
+```ts
+export default function layout(){
+    return(
+        <>
+          <AntdLayout layoutConfig={layoutConfig} menuData={menuData} /> // [!code --]
+          <AntdLayout layoutConfig={layoutConfig} /> // [!code ++]
+        </>
+    )
+}
+```
+### 5. 页面内鉴权
+`@adminui-dev/antd-router`同时提供一些已封装好的页面内鉴权钩子，更细致的处理页面UI逻辑。使用示例：
+```tsx [src/pages/user.tsx]
+// src/pages/user.tsx
+import { usePermission } from "@adminui-dev/antd-router";
+export default function UserPage(){
+  const {
+      hasPermission,
+      hasAnyPermission,
+      hasAllPermissions,
+  } = usePermission();
+  return(
+    <div>
+      {hasPermission("user:create") && (
+        <Button>Create user</Button>
+      )}
+
+      {hasAnyPermission(["user:edit", "user:delete"]) && (
+        <Button>Manager user</Button>
+      )}
+
+      {hasAllPermissions(["user:read", "user:export"]) && (
+        <Button>Export user</Button>
+      )}      
+    </div>
+  )
+}
+```
+
+## 相关属性
+### AntdRouterProviderProps
+全局Antd路由组件属性
+| 参数名 | 类型 |默认值| 说明 |
+|-------|-------|-------|-------|
+|router|[`DataRouter`](https://reactrouter.com/api/data-routers/RouterProvider#router)|-|转换过的路由数据|
+|fallback|`ReactNode`|-|页面加载效果组件|
+
+### AuthState
+用户认证
+| 参数名 | 类型 |默认值| 说明 |
+|-------|-------|-------|-------|
+|user|[`User`](#user)|-|当前登录用户信息|
+|status|[`AuthStatus`](#authstatus)|-|状态|
+|error|`unknown \| null`|-|获取用户信息状态|
+
+### AuthStore
+用户认证存储对象
+| 参数名 | 类型 |默认值| 说明 |
+|-------|-------|-------|-------|
+|getSnapshot|`() => AuthState<User>`|-|认证用户快照信息|
+|getUser|`() => User \| null`|-|认证用户信息|
+|subscribe|`(listener: () => void) => () => void`|-|订阅认证状态|
+|refreshUser|`(request?: Request) => Promise<User \| null>`|-|刷新认证用户|
+|setUser|`(user: User) => void`|-|设置认证用户|
+|clear|`() => void`|-|清除认证状态|
+|reset|`() => void`|-|重置认证状态|
+
+### AuthStoreOptions
+创建认证用户存储参数
+| 参数名 | 类型 |默认值| 说明 |
+|-------|-------|-------|-------|
+|getUser|` (request?: Request) => User \| null \| Promise<User \| null>`|-|请求获取用户信息|
+
+### AntdAuthOptions
+创建Antd路由需要的用户认证参数
+| 参数名 | 类型 |默认值| 说明 |
+|-------|-------|-------|-------|
+|authStore|[`AuthStore<User>`](#authstore)|-|用户凭据存储对象|
+|getToken|`(request: Request) => string \| null \| undefined \| Promise<string \| null \| undefined>`|-|获取token凭据方法|
+|loginPath|`string`|/login|没有凭据跳转登录页地址|
+|forbiddenPath|`string`|/403|没有权限跳转页面地址|
+|redirectParam|`string`|-|跳转参数|
+
+### AntdRouterOptions
+创建Antd路由需要的参数
+扩展[`createBrowserRouter`](https://reactrouter.com/api/data-routers/createBrowserRouter#createbrowserrouter)的方法所需参数
+| 参数名 | 类型 |默认值| 说明 |
+|-------|-------|-------|-------|
+|auth|[`AntdAuthOptions<User>`](#antdauthoptions)|-|用户凭据存储|
+
+### AntdRouteHandle
+Antd路由handle类型
+| 参数名 | 类型 |默认值| 说明 |
+|-------|-------|-------|-------|
+|antdLayout|boolean|-|标记路由采用[`AntdLayout`](./layout-component)组件布局|
+|public|boolean|-|不需要鉴权|
+|permissions|string[]|-|路由访问权限要求|
+|label|string|-|显示标签|
+|[key: string](./router-menu#menudata)|unknown|-|菜单`MenuData`数据|
+
+> 如果路由已在布局组件中但又不想使用鉴权机制，可以将`public`设为`true`；
+> 例如登录页和注册页不需要鉴权，又不想使用布局菜单，同时又想保留主题皮肤背景效果的，可以更细致的设置：`{ public: true, layout: false, background: true }`
+
+## 相关方法
+### createAntdBrowserRouter
+创建AntdRouterProvider布局路由
+
+入参：
+| 参数名 | 类型 |默认值| 说明 |
+|-------|-------|-------|-------|
+|routes|[`RouteObject[]`](https://reactrouter.com/start/data/route-object)|-|原始路由数据|
+|options|[`AntdRouterOptions<User>`](#antdrouteroptions)|-|AntdRouter路由参数|
+
+返回参数：
+| 参数名 | 类型 |默认值| 说明 |
+|-------|-------|-------|-------|
+|-|[`DataRouter`](https://reactrouter.com/api/data-routers/RouterProvider#router)|-|转换过的路由数据|
+
+### createAuthStore
+创建认证用户存储对象
+
+入参：
+| 参数名 | 类型 |默认值| 说明 |
+|-------|-------|-------|-------|
+|options|[`AuthStoreOptions<User>`](#antdrouteroptions)|-|AntdRouter路由参数|
+
+返回参数：
+| 参数名 | 类型 |默认值| 说明 |
+|-------|-------|-------|-------|
+|-|[`AuthStore<User>`](#authstore)|-|用户凭据存储对象|
+
+## 相关类型
+### User
+继承[`UserInfo`](./layout-config#userinfo)的自定义用户:`<User extends UserInfo>`
+
+### AuthStatus
+用户认证状态
+- idle `string` - 空闲
+- loading `string` - 加载中
+- authenticated `string` - 已授权
+- unauthenticated `string` - 未授权
+- error `string` - 错误
 
 ---
 
@@ -3497,6 +4205,4252 @@ Source: /zh/skins/system.html
     <div class="skins-toolbar">
         <h2>系统皮肤</h2>
         <article>adminui.dev 官方提供的系统皮肤，安装方式：npx create-antd-skin skinName；具体请参考👉<a href="/zh/docs/guide/theme-skin">主题皮肤文档</a></article>
+    </div> 
+    <div class="skins-grid">
+        <a href="https://example.adminui.dev/welcome?skinName=redWavesLight">
+            <img src="/images/skins-icon/red-waves-icon-light.webp" alt="webp" />  
+            <span>
+                <span class="name">RedWavesLight</span>
+                <span class="author">zhouwenqi</span>
+                <span class="date">2026/12/2 17:22</span>            
+            </span>
+        </a>
+        <a href="https://example.adminui.dev/welcome?skinName=greenWoodsLight">
+            <img src="/images/skins-icon/green-skin-icon-light.webp" alt="webp" />  
+            <span>
+                <span class="name">GreenWoodsLight</span>
+                <span class="author">zhouwenqi</span>
+                <span class="date">2026/12/1 14:26</span>            
+            </span>
+        </a>
+        <a href="https://example.adminui.dev/welcome?skinName=parkWavesDark">
+            <img src="/images/skins-icon/park-waves-icon-dark.webp" alt="webp" />  
+            <span>
+                <span class="name">ParkWavesDark</span>
+                <span class="author">zhouwenqi</span>
+                <span class="date">2026/10/2 12:18</span>               
+            </span>
+        </a>
+        <a href="https://example.adminui.dev/welcome?skinName=parkWavesLight">
+            <img src="/images/skins-icon/park-waves-icon-light.webp" alt="webp" />  
+            <span>
+                <span class="name">ParkWavesLight</span>
+                <span class="author">zhouwenqi</span>
+                <span class="date">2025/9/12 14:19</span>              
+            </span>
+        </a>       
+        <a href="https://example.adminui.dev/welcome?skinName=parkWavesSider">
+            <img src="/images/skins-icon/park-waves-icon-sider.webp" alt="webp" />            
+            <span>
+                <span class="name">ParkWavesSider</span>
+                <span class="author">zhouwenqi</span>
+                <span class="date">2026/8/22 19:34</span>              
+            </span>
+        </a>
+        <a href="https://example.adminui.dev/welcome?skinName=blueSkyDark">
+            <img src="/images/skins-icon/sky-icon-dark.webp" alt="webp" />            
+            <span>
+                <span class="name">BlueSkyDark</span>
+                <span class="author">zhouwenqi</span>
+                <span class="date">2026/8/21 21:28</span>              
+            </span>
+        </a>
+        <a href="https://example.adminui.dev/welcome?skinName=blueSkyLight">
+            <img src="/images/skins-icon/sky-icon-light.webp" alt="webp" />            
+            <span>
+                <span class="name">BlueSkyLight</span>
+                <span class="author">zhouwenqi</span>
+                <span class="date">2026/8/20 15:39</span>              
+            </span>
+        </a>       
+    </div>
+</div>
+
+---
+
+===
+
+# adminui.dev (ko) - Full Context
+
+> Intelligent scaffolding for back-end, middle-end, and SaaS systems
+
+# 소개
+
+## AntdLayout이란 무엇인가요?
+
+Source: /ko/docs/introduction/what-is-antd-layout.html
+
+# AntdLayout이란 무엇인가요?
+
+AntdLayout `@adminui-dev/antd-layout`은 [ant-design](https://ant.design/)과 [react-router](https://reactrouter.com/)를 기반으로 구축된 프런트엔드 레이아웃 컴포넌트입니다. 완전한 오픈소스이며, 유연하고 풍부한 레이아웃 양식과 스타일을 제공하고, 사용자 정의 스킨 테마를 지원하여 맞춤형 디자인이 필요한 백엔드 및 웹 대시보드 프로젝트에 이상적입니다. 이하 `antd-layout`으로 지칭합니다.
+
+🎉 [데모](https://demo.adminui.dev)
+
+## 레이아웃 구성 요소
+프런트엔드 프레임워크에서 레이아웃 페이지(구성 요소)는 일반적으로 `src/layouts` 디렉토리에 위치합니다. `antd-layout`은 레이아웃 파일에 구성 요소로 추가되며, 해당 설정 매개변수를 통해 프로젝트 전체의 모든 페이지에 풍부하고 다양한 스타일을 표시할 수 있어 매우 높은 유연성을 제공합니다.
+
+### 구성 요소 기능
+- 다양한 레이아웃과 세부 속성 제어 지원
+- 동적 흑백 테마 전환 지원
+- 사용자 정의 테마 스킨 지원
+- i18n(국제화) 지원
+- 브랜드 크기 및 색상 깊이 제어
+- 사용자 아바타 위치 세부 제어
+- 기본 제어까지 세부적인 아이콘 제어
+
+### 구성 요소 `CLI` 지원
+
+- [`adminui-cli`](https://github.com/zhouwenqi/adminui-cli) - 대규모 AI 모델 호출을 위한 웹 프런트엔드 스캐폴딩을 빠르게 구축할 수 있는 비대화형 `CLI`
+- [`create-antd-layout`](https://github.com/zhouwenqi/create-antd-layout) - 다양한 크기의 템플릿을 사용하여 웹 프런트엔드 스캐폴딩을 빠르게 구축하고 초기화
+- [`create-antd-skin`](https://github.com/zhouwenqi/create-antd-skin) - 풍부한 시스템 스킨 테마 제공 `adminui-dev/antd-layout`을 사용하여 구축된 웹 프로젝트
+
+## 기술 스택
+- Node.js (22+)
+- React (19.2+)
+- React Intl (8.0)
+- React Router (7.11)
+- Ant Design (6.1.1)
+- Vite (7.0+)
+
+## 적용 시나리오
+- 단일 페이지 레이아웃 백엔드 관리 시스템
+- 개인화된 UI를 갖춘 대시보드 프로젝트
+- SaaS 관리 시스템
+- Ant Design 제품군 기반 시스템
+
+## 부적합 시나리오
+- 서버 측 렌더링이 필요한 프로젝트
+- 전체 사이트 정적화가 필요한 프로젝트
+- 사용자 인터페이스 기반의 유연한 레이아웃 플랫폼
+
+---
+
+## 빠른 시작
+
+Source: /ko/docs/introduction/getting-started.html
+
+# 빠른 시작
+기본 개발 환경은 Node.js 버전 22 이상을 필요로 합니다.
+
+## 설치 방법 - 1 (권장)
+`create-antd-layout@latest` 명령어를 사용하여 직접 설치합니다. 편리하고 빠른 설치를 위해 다양한 사전 정의된 템플릿을 제공합니다. 예시:
+```bash
+npx create-antd-layout@latest your-project
+```
+
+## 설치 방법 - 2: 
+기존 프로젝트에 통합
+### 1. 프로젝트에 `@adminui-dev/antd-layout` 추가
+::: code-group
+```bash [npm]
+npm i @adminui-dev/antd-layout
+```
+
+```bash [pnpm]
+pnpm i @adminui-dev/antd-layout
+```
+
+```bash [yarn]
+yarn add @adminui-dev/antd-layout
+```
+
+```bash [bun]
+bun add @adminui-dev/antd-layout
+```
+
+### 2. 관련 종속성 추가
+```json [package.json]
+"dependencies": {
+  "@adminui-dev/antd-layout": "^1.12.0", // [!code highlight]
+  "@ant-design/colors": "^7.2.1",
+  "nprogress": "^0.2.0",
+  "antd": "^6.1.1",
+  "react": "^19.2.0",
+  "react-dom": "^19.2.0",
+  "react-intl": "^8.0.4",
+  "react-router": "^7.11.0"
+}
+```
+### 3. 전역 라우팅 구성
+::: code-group
+```tsx [App.tsx]
+// src/App.tsx
+
+import { Suspense } from 'react';
+import { PageLoading } from '@adminui-dev/antd-layout';
+import 'nprogress/nprogress.css';
+import { RouterProvider } from 'react-router';
+import { routers } from './routes';
+
+function App() {  
+  return (
+    <>
+      <Suspense fallback={<PageLoading />}>
+        <RouterProvider router={routers} />
+      </Suspense>
+    </>
+  )
+}
+
+export default App
+```
+
+```tsx [routes.ts]
+// src/routes.ts
+
+import { LazyPage } from "@adminui-dev/antd-layout"
+import { createBrowserRouter,redirect } from "react-router"
+
+const DashboardLayout = LazyPage(()=>import("@/layouts"))
+const LoginPage = LazyPage(()=>import("@/pages/login"))
+const ConfigPage = LazyPage(()=>import("@/pages/system/config"))
+const LogsPage = LazyPage(()=>import("@/pages/system/logs"))
+const OrderPage = LazyPage(()=>import("@/pages/transaction/order"))
+const ProductPage = LazyPage(()=>import("@/pages/transaction/product"))
+const WelcomePage = LazyPage(()=>import("@/pages/welcome"))
+
+const routers = createBrowserRouter(
+    [
+       {path:"/",Component:DashboardLayout, children:[
+        {index:true,loader:()=>redirect("/welcome")},
+        {path:"welcome",Component:WelcomePage},
+        {path:"system",children:[
+            {index:true,loader:()=>redirect("/system/config")},
+            {path:"config",Component:ConfigPage},
+            {path:"logs",Component:LogsPage}
+        ]},
+        {path:"transaction",children:[
+            {index:true,loader:()=>redirect("/transaction/order")},
+            {path:"order",Component:OrderPage},
+            {path:"product",Component:ProductPage}
+        ]}
+       ]},
+       { path:"/login",Component:LoginPage }
+    ]
+)
+export { routers }
+```
+
+### 4. 레이아웃 파일에서 컴포넌트 사용 및 구성
+
+::: code-group
+```tsx [index.tsx]
+// src/layout/index.tsx
+
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import menuData from "./menuData";
+
+export default function(){     
+    // layout config
+    const layoutConfig:LayoutConfig = {
+        disabledLocale:true,
+        largeBrand:true,    
+        brandInfo: {
+            logo:"/vite.svg",
+            name:"adminui.dev",
+            title:"@adminui-dev/antd-layout"
+        },
+        userInfo: {
+            uid:"AdminUI",
+            title:"zhouwenqi@me.com",
+            avatar:"https://api.dicebear.com/9.x/miniavs/svg?seed=8"
+        }
+    } 
+    return(
+        <>
+            <AntdLayout layoutConfig={layoutConfig} menuData={menuData} />
+        </>
+    )
+}
+
+```
+
+```tsx [menuData.tsx]
+// src/layout/menuData.tsx
+
+import type { MenuData }  from "@adminui-dev/antd-layout";
+import { DashboardOutlined, SmileOutlined,BlockOutlined,CarryOutOutlined,ProductOutlined,DesktopOutlined,CodeOutlined,SettingOutlined } from "@ant-design/icons";
+
+const menuData:MenuData = {
+    name:"",
+    path:"/",
+    label:"Dashboard",
+    icon:<DashboardOutlined />,
+    children:[
+        {name:"welcome",path:"welcome",label:"Welcome",icon:<SmileOutlined />},
+        {name:"transaction",path:"transaction",label:"Transaction",icon:<BlockOutlined />,children:[
+            {name:"order",path:"order",label:"Order",icon:<CarryOutOutlined />},
+            {name:"product",path:"product",label:"Product",icon:<ProductOutlined />},
+        ]},
+        {name:"system",path:"system",label:"System",icon:<DesktopOutlined />,children:[
+            {name:"config",path:"config",label:"Config",icon:<SettingOutlined />},
+            {name:"logs",path:"logs",label:"Logs",icon:<CodeOutlined />},
+        ]},
+    ]
+}
+
+export default menuData
+
+```
+
+
+> 참고:
+> 1. [`ant-design`](https://ant.design/), [`react`](https://reactjs.org/), [`react-router`](https://reactrouter.com/) 및 기타 환경과 같은 종속성이 필요합니다.
+> 2. 메뉴 데이터 `menuData.tsx`는 배열 `array`가 아닌 객체 `object`를 반환합니다.
+
+## 설치 방법 - 3 (adminui-cli)
+[`adminui-cli`](https://github.com/zhouwenqi/adminui-cli) 비대화형 설치 방식으로, 주로 대규모 AI 모델에 사용되는 `CLI`에 적합합니다. 자세한 내용은 [`https://github.com/zhouwenqi/adminui-cli`](https://github.com/zhouwenqi/adminui-cli)를 참조하십시오.
+
+---
+
+# 개발 가이드
+
+## 레이아웃 구성 요소
+
+Source: /ko/docs/guide/layout-component.html
+
+# 레이아웃 구성 요소
+핵심 구성 요소인 `<AntdLayout />`는 일반적으로 `src/layouts` 아래의 레이아웃에 배치되며, 여러 개의 구성 요소가 있을 수 있습니다. 각 구성 요소의 상태와 효과는 독립적으로 관리되며, 브라우저에 저장되는 설정도 포함됩니다. 레이아웃 구성 요소를 사용하면 모든 페이지에 설정된 메뉴, 툴바, 브랜드 정보가 표시됩니다. 레이아웃 구성 요소를 사용하기 전에 `routes`(./router-menu) 및 `menus`(./router-menu#configure menu) 속성 매개변수를 설정해야 합니다. 이 매개변수는 `attributes`와 `child element tags` 두 부분으로 나뉩니다.
+
+## 사용 예시
+```tsx [src/layouts/index.tsx]
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import type { LayoutConfig, MenuData } from "@adminui-dev/antd-layout"
+
+/** menu data */
+const menuData:MenuData = {
+    name:"",
+    path:"/",
+    label:"Dashboard",
+    children:[
+        {name:"welcome",path:"welcome",label:"Welcome"},
+        {name:"transaction",path:"transaction",label:"Transaction",children:[
+            {name:"order",path:"order",label:"Order"},
+            {name:"product",path:"product",label:"Product"},
+        ]}
+    ]
+}
+export default function(){  
+    // layout config
+    const layoutConfig:LayoutConfig = {
+        disabledLocale:true,
+        layoutType:"leftMenu",  
+        primaryColor:"#4dbae9"        
+    }
+    return(
+        <>
+            <AntdLayout layoutConfig={layoutConfig} menuData={menuData} />
+        </>
+    )
+}
+```
+
+## 레이아웃 스타일
+`<AntdLayout />` 컴포넌트를 사용하여 통합 레이아웃을 적용하면 페이지는 `상단 바`, `사이드 바`, `콘텐츠`의 세 부분으로 나뉩니다. 콘텐츠 영역은 가장 크며 주로 `pages/*` 디렉토리의 콘텐츠를 표시합니다. 상단 바와 사이드 바는 주로 메뉴를 표시합니다. 스타일은 각 설정 속성에 따라 변경됩니다. `스킨 테마`를 사용하는 경우, 스킨 요소는 전체 콘텐츠의 하위 슬롯에 로드됩니다. 이 세 콘텐츠 영역은 각 설정에 따라 투명하거나 흐릿하게 표시됩니다.
+
+### 레이아웃 패널
+- 상단 바: <HeaderToolbarExtra />, 브랜드 정보, 사용자 정보 및 [`메뉴`](./router-menu)를 표시합니다.
+- 사이드 바: <AsideHeader />, <AsideFooter />, 브랜드 정보, 사용자 정보 및 [`메뉴`](./router-menu)를 표시합니다. 사이드 바는 수동 또는 자동으로 반응형으로 접을 수 있습니다.
+- 콘텐츠: 브레드크럼 메뉴, 제목, 바닥글 및 페이지 콘텐츠를 표시합니다.
+
+### 레이아웃 메뉴
+- [`LayoutConfig`](./layout-config#layoutconfig).`splitMenu`를 활성화하면 메뉴가 두 곳에 표시됩니다. [`LayoutConfig`](./layout-config#layoutconfig).`layoutType`은 메인 메뉴가 상단 바(`headMenu`)에 표시될지 또는 사이드 바(`leftMenu`)에 표시될지를 결정합니다.
+- [`LayoutConfig`](./layout-config#layoutconfig).`noneHeader`가 활성화된 경우, 메뉴는 사이드 바에 강제로 표시되며, 분리된 하위 메뉴와 상단 바는 사라집니다. 따라서 이 경우에는 분리된 메뉴를 활성화하지 마십시오. 이 기능은 `shadcnui`의 `Sidebar` 효과와 같이 전체 레이아웃 높이를 조정하는 등 좌우 레이아웃 효과를 구체적으로 사용자 지정하는 데 사용됩니다. 예시 설정은 다음과 같습니다.
+
+```tsx [src/layouts/index.tsx]
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import type { LayoutConfig } from "@adminui-dev/antd-layout"
+
+export default function layout(){
+    const layoutConfig:LayoutConfig = {    
+        "layoutType":"leftMenu",
+        "collapsedPosition":"top",
+        "avatarPosition":"leftBottom",
+        "theme":"system",
+        "visibleBreadcrumbIcon":"none",
+        "asideMenuGroup":true,
+        "primaryColor":"#222222",
+        "asideMenuInline":true,
+        "splitMenu":false,
+        "disabledLocale":false,
+        "menuItemSelectColor":"invert",
+        "largeBrand":true,
+        "noneHeader":true,
+        "headerTransparent":true,
+        "asideTransparent":true,
+        "hideTitle":true,
+        "containerMargin":8
+    }
+    return(        
+        <AntdLayout layoutConfig={layoutConfig}></AntdLayout>        
+    )
+}
+```
+
+**사이드바 스타일 설명**
+- `"noneHeader":true` 상단 메뉴 바를 제거합니다.
+- `splitMenu:false`: 메뉴를 분할하지 않도록 설정합니다(분할하지 않으면 하위 메뉴가 사라집니다).
+- `layoutType:leftMenu`: 메인 메뉴를 왼쪽에 배치합니다.
+- `asideMenuGroup`:true: 메뉴가 많을 경우 그룹화합니다.
+- `asideMenuInline`:true: 스크롤바가 생기지 않도록 하위 메뉴를 플로팅합니다.
+- `containerMargin`:8`: 컨테이너 콘텐츠와 페이지 사이에 여백을 추가합니다.
+- `asideTransparent`:true: 사이드바를 투명하게 만듭니다.
+- 더욱 보기 좋은 디자인을 위해 스킨(테마)을 사용하여 배경 효과를 추가할 수 있습니다.
+
+### 내장 요소
+- `전체 화면 버튼`: 페이지의 전체 화면 효과를 제어합니다. 상단 툴바의 맨 오른쪽에 고정되어 있으며 숨길 수 없습니다. 아이콘은 `iconcomponents`를 통해 변경할 수 있습니다.
+- `접기 버튼`: 사이드바를 수동으로 접습니다. 위치는 [`LayoutConfig`](./layout-config#layoutconfig).collapsedPosition 를 사용하여 조정할 수 있습니다. 아이콘은 `iconcomponents`를 통해 변경할 수 있습니다.
+
+### 브랜드 정보
+브랜드 로고 및 정보（[`LayoutConfig`](./layout-config#layoutconfig).`brandInfo`） 표시 컴포넌트로, 위치는 레이아웃 스타일 [`LayoutConfig`](./layout-config#layoutconfig).`layoutType` 에 따라(상단 바 또는 사이드바) 자동으로 변경되지만 항상 좌측 상단에 고정됩니다.[`LayoutConfig`](./layout-config#layoutconfig).`largeBrand`를 설정하여 로고를 확대 표시할 수 있으며, 마우스를 올리면 마운트된 `<AntdLayout.BrandPopoverContent>` 콘텐츠를 펼칠 수 있습니다.
+
+### 사용자 정보
+로그인한 사용자의 아바타([`LayoutConfig`](./layout-config#layoutconfig).`userInfo`)를 표시하는 컴포넌트입니다. [`LayoutConfig`](./layout-config#layoutconfig).`avatarPosition`을 설정하여 표시 위치를 지정하거나 숨길 수 있습니다. 마우스 커서를 아바타 위에 올리면 마운트된 `<AntdLayout.AvatarPopoverContent>`의 내용이 펼쳐집니다.
+
+## 속성
+속성은 주로 초기화 매개변수를 구성하며, 대부분 동적으로 응답할 수 있습니다.
+| 매개변수 이름 | 유형 | 기본값 | 설명 |
+|-------|-------|-------|-------|
+|layoutConfig|[`LayoutConfig`](./layout-config#layoutconfig)|-|[레이아웃 구성](./layout-config)(테마 모드, 테마 색상, 레이아웃 유형, 메뉴 표시 스타일 등 포함)|
+|menuData|`메뉴데이터`|-|[메뉴](./router-menu#menudata) 설정 데이터|
+|themeSkins|[`테마스킨[]`](./theme-skin#themeskin)|-|[사용자 지정 스킨](./theme-skin#custom-skin-theme) 리소스|
+|localeMessages|[<string, LocaleMessage> 레코드](./locales#localeMessage)|-|[i18n 국제화](./locales)데이터|
+|locale|`string`|-|특정 로케일 사용 강제(예: `en-US`)|
+|theme|[`테마`](./layout-config#theme)|-|밝기 모드 강제(예: `light`)|
+|layoutIcons|[`IconComponents`]()|-|내장 요소 아이콘 설정|
+|disabledStorageConfig|`bool`|`false`|로컬 저장소 구성 비활성화|
+> 속성의 `forced` 매개변수는 `layoutConfig` 매개변수를 재정의하며, `setLayoutConfig`로 변경한 내용은 적용되지 않습니다.
+
+
+## 자식 요소 태그 
+자식 요소는 사용자 정보, 브랜드 정보, 확장 툴바 구성 요소 등과 같은 UI 구성 요소를 연결합니다.
+
+```tsx [src/layouts/index.tsx]
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import { 
+  CarryOutOutlined, 
+  ProductOutlined, 
+  DesktopOutlined 
+} from "@ant-design/icons"
+
+export default function layout(){
+    return(
+        <>
+            <AntdLayout layoutConfig={...} menuData={...}>                
+                <AntdLayout.HeaderToolbarExtra> 
+                    <Button icon={<CarryOutOutlined />}></Button>
+                    <Button icon={<ProductOutlined />}></Button>
+                    <Button icon={<DesktopOutlined />}></Button>
+                </AntdLayout.HeaderToolbarExtra>
+            </AntdLayout>
+        </>
+    )
+}
+```
+
+| 매개변수 이름 | 유형 | 기본값 | 설명 | 
+|-------|-------|-------|-------|
+|BrandPopoverContent|`ReactNode`|-|브랜드 팝오버 콘텐츠|
+|AvatarPopoverContent|`ReactNode`|-|사용자 팝오버 콘텐츠|
+|HeaderToolbarExtra|`ReactNode[]`|-|툴바 확장 콘텐츠|
+|AsideHeader|`ReactNode[]`|-|사이드바 헤더 콘텐츠|
+|AsideFooter|`ReactNode[]`|-|사이드바 푸터 콘텐츠|
+|Footer|`ReactNode`|-|본문 푸터 콘텐츠|
+|SlotContent|`ReactNode[]`|-|레이아웃에 영향을 주지 않는 슬롯 콘텐츠|
+> `SlotContent`로 후킹된 콘텐츠는 레이아웃 외부에 확장되므로 `<Drawer />` 또는 `<Modal />`과 같은 플로팅 컴포넌트만 사용할 수 있습니다. 전역 컴포넌트를 후킹할 때 훅과 함께 사용하기에 매우 적합합니다.
+
+## IconComponents
+매개변수는 상태 전환에 사용되는 길이가 2인 배열입니다. 필수 매개변수이며, 추가 매개변수는 무시됩니다.
+| 매개변수 이름 | 유형 | 기본값 | 설명 |
+|-------|-------|-------|-------|
+|전체화면아이콘|`ReactNode[]`|-|전체화면 버튼 아이콘|
+|접힌아이콘|`ReactNode[]`|-|사이드바 접기 버튼 아이콘|
+|모바일사이드아이콘|`ReactNode[]`|-|모바일 스와이프 버튼 아이콘|
+|확장아이콘|`ReactNode[]`|-|메뉴 확장 아이콘|
+|더보기아이콘|`ReactNode`|-|더보기 옵션 아이콘|
+
+---
+
+## 라우팅 및 메뉴
+
+Source: /ko/docs/guide/router-menu.html
+
+# 라우팅 및 메뉴
+메뉴는 레이아웃 컴포넌트의 핵심입니다. `antd-layout` 메뉴는 라우팅 구조에 따라 수동으로 구성해야 하며, [react-router](https://reactrouter.com/)를 사용하여 라우트를 제공해야 합니다.
+
+## 라우트 지연 로딩
+라우트를 지연 로딩해야 하는 경우, [데이터 모드](https://reactrouter.com/start/data/routing)를 사용하여 라우트를 구성하고, 동시에 `antd-layout`에서 제공하는 [`LazyPage`](./buildin-component#lazypage) 로딩 방식을 사용하여 라우트를 로드해야 합니다.
+
+```ts [src/routers.ts]
+import { LazyPage } from "@adminui-dev/antd-layout"
+import { createBrowserRouter, redirect } from "react-router"
+
+const DashboardLayout = LazyPage(()=>import("@/layouts"))
+const OrderPage = LazyPage(()=>import("@/pages/transaction/order"))
+const ProductPage = LazyPage(()=>import("@/pages/transaction/product"))
+const WelcomePage = LazyPage(()=>import("@/pages/welcome"))
+
+const routers = createBrowserRouter(
+    [
+       { path:"/", Component:DashboardLayout, children: [
+        { index:true, loader:()=>redirect("/welcome") },
+        { path:"welcome", Component:WelcomePage },     
+        { path:"transaction", children:[
+            { index:true, loader:()=>redirect("/transaction/order") },
+            { path:"order", Component:OrderPage },
+            { path:"product", Component:ProductPage }
+        ] }
+       ] }
+    ]
+)
+export { routers }
+```
+다음으로, 프로젝트 루트 노드에서 라우팅을 구성하고 `nprogress.css` 스타일을 포함해야 합니다. 지연 로딩을 위해 페이지 상단의 진행률 표시줄 효과를 사용하세요.
+
+```tsx [src/App.tsx]
+import { Suspense } from 'react';
+import './App.css';
+import 'nprogress/nprogress.css';
+import { RouterProvider } from 'react-router';
+import { routers } from './routes';
+
+function App() {  
+  return (
+    <>
+      <Suspense>
+        <RouterProvider router={routers} />
+      </Suspense>
+    </>
+  )
+}
+
+export default App
+```
+라우팅 설정에 대한 자세한 내용은 [react-router 공식 웹사이트](https://reactrouter.com/start/data/route-object)를 참조하세요.
+
+## 메뉴 설정
+메뉴는 라우팅 구조에 따라 설정한 후 `antd-layout` 레이아웃 컴포넌트에 로드해야 합니다.
+
+```tsx [src/layouts/index.tsx]
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import type { LayoutConfig, MenuData } from "@adminui-dev/antd-layout"
+
+const menuData:MenuData = {
+    name:"",
+    path:"/",
+    label:"Dashboard",
+    children:[
+        { name:"welcome", path:"welcome", label:"Welcome" },
+        { name:"transaction", path:"transaction", label:"Transaction", children:[
+            { name:"order", path:"order", label:"Order" },
+            { name:"product", path:"product", label:"Product" },
+        ]}
+    ]
+}
+
+export default function(){      
+    // layout config
+    const layoutConfig:LayoutConfig = {
+        disabledLocale:true,
+        largeBrand:true,    
+    }
+    return(
+        <>
+            <AntdLayout layoutConfig={layoutConfig} menuData={menuData} />
+        </>
+    )
+}
+
+```
+> 참고: 루트 메뉴 노드는 배열이 아닌 객체를 반환합니다.
+
+### 아이콘
+아이콘 매개변수 필드는 `icon`이며, 이는 `Component` 객체입니다. 아이콘은 수동으로 설치해야 합니다. 주요 아이콘 라이브러리는 모두 지원되며, 공식 `@ant-design/icons` 또는 `lucide-react`를 권장합니다. 네이티브 이미지 `img` 및 `svg` 객체도 지원됩니다. 일관된 스타일을 유지하기 위해 하나의 아이콘 세트만 사용하는 것이 좋습니다.
+
+- 아이콘 라이브러리 사용 예시:
+```tsx
+import type { MenuData } from "@adminui-dev/antd-layout"
+import { DashboardOutlined, SmileOutlined } from "@ant-design/icons"
+
+export const menuData:MenuData = {
+    name:"",
+    path:"/",
+    label:"Dashboard",
+    icon:<DashboardOutlined />
+    children:[
+        {name:"welcome", path:"welcome", label:"Welcome", icon:<SmileOutlined />}        
+    ]
+}
+```
+- `img` 또는 `svg` 사용 예시:
+```tsx
+import type { MenuData } from "@adminui-dev/antd-layout"
+import reactIcon from "@/assets/react.svg"
+
+export const menuData:MenuData = {
+    name:"",
+    path:"/",
+    label:"Dashboard",
+    icon:<img src={reactIcon} />
+    children:[
+        {name:"welcome", path:"welcome", label:"Welcome", icon:<img src="/smile.png">}        
+    ]
+}
+```
+또는
+```tsx
+{ icon:<svg /> }
+```
+> 참고: `icon`의 너비 또는 높이 스타일을 설정하지 마세요. [`LayoutConfig`](./layout-config#layoutconfig).`menuIconSize`를 통해 너비와 높이를 동적으로 제어하세요.
+
+❗잘못된 예시:
+
+```tsx
+{ icon:<img src="vite.svg" style="width:20px" />}
+// 또는
+{ icon:<SmileOutlined size={20} />}
+```
+
+### 메뉴 국제화
+메뉴 국제화 데이터는 `localeMessages`를 사용하여 레이아웃 구성 요소의 국제화와 동기적으로 활성화됩니다. 이는 `path`와 `name`을 기반으로 `key`가 자동으로 연결되는 방식입니다. 모든 메뉴 국제화 데이터 키는 `menu.`로 시작해야 하며, 루트 메뉴는 `menu.`로 표시되고, 이는 탐색 경로 메뉴에 나타납니다. 메뉴 국제화 데이터는 일반적으로 `menus.ts`라는 별도의 파일에 저장됩니다. 예시:
+
+::: 코드 그룹
+
+```ts [src/locales/en-US/menus.ts]
+export default {
+    "menu.":"Dashboard",  // [!code highlight]
+    "menu.login":"Login",    
+    "menu.welcome":"Welcome",  
+    "menu.workbench":"Workbench",
+    "menu.workbench.notifications":"Notifications",
+    "menu.workbench.monitoring":"Monitoring",
+    "menu.workbench.report":"Report",
+    "menu.workbench.report.visit":"Visit",
+    "menu.workbench.report.sales":"Sales",
+    "menu.workbench.logs":"Logs",
+    "menu.workbench.logs.login":"Login logs",
+    "menu.workbench.logs.operation":"Operation logs"
+}
+```
+
+```ts [src/locales/zn-CN/menus.ts]
+export default {
+    "menu.":"仪表盘",    // [!code highlight]
+    "menu.login":"登录",
+    "menu.welcome":"欢迎页",
+    "menu.workbench":"工作台",    
+    "menu.workbench.notifications":"我的消息",
+    "menu.workbench.monitoring":"数据监控",
+    "menu.workbench.report":"统计报表",
+    "menu.workbench.report.visit":"访问统计",
+    "menu.workbench.report.sales":"销售统计",
+    "menu.workbench.logs":"日志记录",
+    "menu.workbench.logs.login":"登录日志",
+    "menu.workbench.logs.operation":"操作日志"
+}
+```
+
+> 메뉴 국제화 비활성화: [레이아웃 구성](./layout-config)에서 `disabledLocale`을 `true`로 설정할 수 있습니다.
+> 국제화를 비활성화하면 메뉴 이름이 원래 레이블로 되돌아갑니다.
+
+## 메뉴 속성
+### 메뉴 데이터
+| 매개변수 이름 | 유형 | 기본값 | 설명 |
+|-------|-------|-------|-------|
+|name|`string`|-|**고유 이름**, 해당 경로 노드|
+|label|`string`|-|표시 이름|
+|path|`string`|-|탐색 경로|
+|layout|`boolean`|true|레이아웃 메뉴 사용|
+|background|`boolean`|true|스킨 배경 사용|
+|icon|`ReactNode`|-|아이콘 컴포넌트|
+|selectedIcon|`ReactNode`|-|선택된 아이콘 컴포넌트|
+|extra|`ReactNode`|-|확장 컴포넌트(예: `<Brage>`, `<Tag>`)|
+|params|`Record<string,string>`|-|라우트 매개변수|
+|children|`MenuData[]`|-|하위 메뉴|
+> - 메뉴 데이터는 3단계를 넘지 않아야 하며, 최대한 명확하고 직관적이며 논리적이어야 합니다.
+> - `layout`이 `false`인 경우, 현재 메뉴 경로에 해당하는 페이지의 레이아웃 스타일과 메뉴가 제거됩니다.
+> - `background`가 `false`인 경우, 현재 메뉴 경로에 해당하는 페이지에서 테마 스킨의 배경이 제거됩니다.
+
+---
+
+## 레이아웃 설정
+
+Source: /ko/docs/guide/layout-config.html
+
+# 레이아웃 설정
+레이아웃 설정 `LayoutConfig`는 레이아웃 컴포넌트 `<AntdLayout />`의 거의 모든 초기화 및 동적 매개변수를 다룹니다. 이러한 설정은 일반적으로 동적으로 수정할 수 있지만, 특정 상황에서는 일부 매개변수에 대한 접근이 의도적으로 제한됩니다. 설정 정보는 경로에 따라 로컬 브라우저 환경(`localStorage`)에 저장되며, 지정된 메서드(`setLayoutConfig`)를 사용하여 수정해야 합니다.
+
+또한, 관련 매개변수 정보는 `setLayoutConfig` 메서드를 사용하여 동적으로 수정할 수 있으며, 관련 매개변수 변경 사항은 `layoutConfig`를 통해 실시간으로 확인할 수 있습니다. 이 두 메서드는 각각 쓰기 전용(`setLayoutConfig`) 및 읽기 전용(`useConfigState`) 훅을 통해 접근해야 합니다.
+
+
+## 레이아웃 구성 초기화
+레이아웃 구성 요소에 처음으로 로드되는 구성 매개변수
+
+```tsx [src/layouts/index.tsx]
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import type { LayoutConfig } from "@adminui-dev/antd-layout"
+
+const layoutConfig:LayoutConfig = {
+    layoutType:"leftMenu",  
+    asideMenuInline:true,
+    hideAsideMenuDataEmpty:true,
+    skinName:"parkWavesLight",
+    collapsedPosition:"center",
+    menuIconSize:16,
+    disabledLocale:false,
+    menuItemSelectColor:"default",
+    largeBrand:true,
+}
+export default function(){    
+    return(
+      <AntdLayout layoutConfig={layoutConfig} menuData={...} />        
+    )
+}
+```
+
+## 레이아웃 구성 동적 수정
+두 가지 경우가 있습니다.
+
+1. 컴포넌트 외부의 상태 머신 사용 (권장하지 않음)
+```tsx [src/layouts/index.tsx]
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import { menuData } from "./menuData"
+
+export default function(){    
+    const [config,setConfig] = useState<LayoutConfig>(
+    {
+        layoutType:"leftMenu",  
+        asideMenuInline:true
+    })
+
+    useEffect(()=>{
+        setConfig({...config, layoutType:'headMenu' })
+    },[])
+    
+    return(
+      <AntdLayout layoutConfig={config} menuData={menuData} />        
+    )
+}
+```
+> 기본적으로는 가능하지만, 시나리오에 따라 구성 매개변수를 차단해야 하므로 전혀 권장하지 않습니다(#configure blocking).
+
+2. 훅을 사용하여 레이아웃 매개변수를 내부적으로 수정합니다(권장).
+```tsx [src/layouts/index.tsx]
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import { menuData } from "./menuData"
+
+export default function(){    
+    const config:LayoutConfig = {
+        layoutType:"leftMenu",  
+        asideMenuInline:true
+    }
+    return(
+      <AntdLayout layoutConfig={config} menuData={menuData} />        
+    )
+}
+```
+
+그런 다음, 훅 [`useConfigAction`](./layout-hook/#useconfigaction)과 전용 메서드 `setLayoutConfig`를 사용하여 페이지의 레이아웃 매개변수를 수정합니다.
+
+> `setLayoutConfig` 훅 함수가 실행될 때마다 레이아웃 구성 매개변수가 기본적으로 `localStorage`에 추가로 저장됩니다. 저장 키는 현재 레이아웃 루트 경로 `/` 또는 `/main`이며, `disabledStorageConfig`를 사용합니다. `disabledStorageConfig`가 `true`로 설정되면 이 저장 메커니즘이 비활성화됩니다.
+
+## 설정 차단
+일부 프로젝트는 초기 레이아웃 설정만 필요하지만, 특정 매개변수를 동적으로 수정해야 하는 프로젝트도 있고, 페이지를 새로 고치거나 다시 열 때 이전 설정이 유지되도록 이러한 매개변수를 저장해야 하는 프로젝트도 있습니다. 따라서 비즈니스 기능 수준에서 설정 차단이 필요할 수 있습니다. 예를 들면 다음과 같습니다.
+- 로컬 브라우저에 저장된 설정 매개변수
+- 국제화된 언어, 자동 밝기 전환
+- 사용자 지정 스킨 사전 로딩
+- 강제 국제화: 여러 언어를 제공하지만 하나만 사용하도록 제한
+
+> - 레이아웃 구성 요소에서 `disabledStorageConfig`를 `true`로 설정하면 새로 고침 시 브라우저 저장소의 설정이 손실됩니다.
+> - 디버깅을 시작할 때 `localStorage`에 저장된 설정을 사용하지 않으려면 수동으로 삭제해야 합니다. 각 레이아웃마다 `localStorage`에 하나의 복사본이 저장되므로 여러 개의 복사본이 존재할 수 있습니다.
+
+## 속성 및 유형
+
+### 레이아웃 설정
+| 매개변수 이름 | 유형 | 기본값 | 설명 |
+|-------|-------|-------|-------|
+|layoutType|[`LayoutType`](#layoutType)|leftMenu|레이아웃 유형|
+|primaryColor|`string`|rgb(65, 127, 251)|전역 테마 색상|
+|theme|`Theme`|system|레이아웃 테마|
+|locale|`string`|en-US|국제화 언어|
+|skinName|`string`|-|현재 스킨 이름|
+|headerHeight|`number`|56|레이아웃 헤더 높이|
+|asideWidth|`number`|260|슬라이딩 사이드바의 최대 너비|
+|colorLink|`string`|rgb(65, 127, 251) | 링크 색상 |
+| menuIconSize | `number` | 16 | 메뉴 아이콘 크기 |
+| menuFontSize | `number` | 14 | 메뉴 글꼴 크기 |
+| containerMargin | `number` | 0 | 컨테이너 여백 |
+| compact | `bool` | false | 컴팩트 레이아웃 |
+| splitMenu | `bool` | false | 상단 및 하단 분할 메뉴 |
+| flatted | `bool` | false | 플랫 모드 |
+| noneHeader | `bool` | false | 레이아웃 헤더 제거 |
+| largeBrand | `bool` | false | 브랜드 로고 확대 |
+| asideMenuInline | `bool` | false| 인라인 슬라이드 메뉴 |
+|asideMenuGroup|`bool` | false| 슬라이드 메뉴 그룹 |
+|disabledLocale|`bool`|false| 국제화 비활성화 |
+|hideBorder|`bool`|false| 테두리 숨기기 |
+|hideTitle|`bool`|false| 제목 숨기기 |
+|hideFooter|`bool`|false| 바닥글 숨기기 |
+|hideBreadcrumb|`bool`|false| 탐색 경로 숨기기 |
+|asideTransparent|`bool`|false| 슬라이드 메뉴 투명화 |
+|headerTransparent|`bool`|false| 상단 메뉴 투명화 | 
+|containerTransparent|`bool`|false| 컨테이너 투명화 |
+|asideBlur|`bool`|false| 상단 배경 흐림 효과 |
+|headerBlur|`bool`|false| 슬라이딩 배경 흐림 효과 |
+|containerBlur|`bool`|false| 컨테이너 배경 흐림 효과 |
+|hideAsideMenuDataEmpty|`bool`|false|슬라이딩 메뉴가 비어 있을 때 숨김|
+|menuItemSelectColor|[`MenuItemSelectColor`](#menuitemselectcolor)|default|선택된 메뉴 항목 효과|
+|collapsedPositive on|[`Position`](#position)|center|접기 버튼 위치|
+|avatarPosition|[`AvatarPosition`](#avatarPosition)|rightTop|사용자 아바타 위치|
+|visibleBreadcrumbIcon|[`BreadcrumbIconVisible`](#breadcrumbiconvisible)|none|브레드크럼 메뉴 아이콘 표시 효과|
+|userInfo|[`UserInfo`](#userinfo)|-|사용자 정보|
+|brandInfo|[`BrandInfo`](#brandinfo)|-|브랜드 정보|
+
+### 레이아웃 유형
+- leftMenu `string` - 왼쪽 메인 메뉴
+- headMenu `string` - 헤드 메인 메뉴
+
+### 테마
+- light `string` - 밝은 모드
+- dark `string` - 어두운 모드
+- system `string` - 시스템 설정 적용
+- 
+### 메뉴 항목 선택 색상
+- default `string` - 기본 색상
+- primary `string` - 테마 색상
+- invert `string` - 색상 반전
+
+### 위치
+- top `string` - 상단
+- center `string` - 중앙
+- bottom `string` - 하단
+
+### 아바타 위치
+- none `string` - 표시 안 함
+- rightTop `string` - 오른쪽 상단 모서리
+- leftBottom `string` - 왼쪽 하단 모서리
+
+### 탐색 경로 아이콘 표시 여부
+- none `string` - 표시 안 함
+- first `string` - 첫 번째 항목
+- all `string` - 모든 항목
+
+### 사용자 정보
+- `id` - 기본 키
+- `uid` - 사용자 이름
+- `title` - 직함
+- `permissions` - 권한
+- `avatar` - 아바타
+
+### 브랜드 정보
+- `id` - 기본 키
+- `name` - 이름
+- `title` - 직함
+- `url` - URL
+- `logo` - 로고
+
+---
+
+## 글로벌 훅
+
+Source: /ko/docs/guide/layout-hook.html
+
+# 글로벌 훅
+글로벌 훅은 `<AntdLayout>` 내에서 사용되는 `antd-layout`에서 제공하는 훅을 말하며, 전역 `layout` 및 `container`의 전역 메서드와 상태에 적용할 수 있습니다. 사용 방법:
+```tsx [src/pages/welcome.tsx]
+import { useConfigAction, useConfigState } from '@adminui-dev/antd-layout';
+
+export default function(){    
+    const { layoutConfig } = useConfigState() // [!code highlight] read-only 
+    const { setLayoutConfig } = useConfigAction() // [!code highlight] write
+
+    const onUpdateChange=()=>{
+      setLayoutConfig({
+        ...layoutConfig,
+        layoutType:'headMenu'
+      });
+    }
+    return(
+        <div>
+            <p>primaryColor: {layoutConfig.primaryColor}</p>
+            <p>layoutType: {layoutConfig.layoutType}</p>
+            <p>
+              <button onClick={()=>{onUpdateChange()}}>Update</button>
+            </p>
+        </div>
+    )
+}
+```
+
+## useConfigAction
+은 레이아웃 구성을 수정하는 메서드에 대한 훅을 가져옵니다. 예시:
+```tsx
+export default function() { 
+    const { setLayoutConfig, setLocale } = useConfigAction();
+    const onConfigChange=()=>{
+      setLayoutConfig({
+        ...layoutConfig,
+        primaryColor:'#ff6600'
+      })
+    }
+    return(
+        <div>
+            <button onClick={()=>{onConfigChange()}}>Config</button>
+            <button onClick={()=>{setLocale('en-US')}}>Locale</button>
+        </div>
+    )
+}
+```
+** 반환 매개변수 **
+- [`setLayoutConfig(config:LayoutConfig)=>void`](./layout-config#layoutconfig) - 레이아웃 설정 매개변수를 설정합니다.
+- `setLocale `(locale:string)=>void` - 국제화 언어를 설정합니다.
+
+## useConfigState
+는 레이아웃 설정, 스킨, 언어 등의 데이터를 가져오는 훅입니다. 예시:
+```tsx
+import { useConfigState } from '@adminui-dev/antd-layout';
+export default function() { 
+    const { layoutConfig,locale } = useConfigState(); // [!code highlight]
+    return(
+        <div>
+            <div>layoutType:{ layoutConfig.layoutType }</div>
+            <div>theme:{ layoutConfig.theme }</div>
+            <div>locale:{ locale }</div>
+        </div>
+    )
+}
+```
+** 반환 매개변수 **
+- layoutConfig [`LayoutConfig`](./layout-config#layoutconfig) - 레이아웃 구성 매개변수
+- locale `string` - 현재 국제화된 언어
+- originalConfig [`LayoutConfig`](./layout-config#layoutconfig) - 원래 레이아웃 구성 매개변수
+- themeSkin [`ThemeSkin`](./theme-skin#themeskin) - 현재 스킨 정보
+- themeSkinMap `Record<SkinType,ThemeSkin[]>` - 모든 스킨 정보
+- languages [`Language[]`](./locales#language) - 현재 로드된 언어 목록 언어
+- menuDataMap `Record<string,MenuData[]>` - 모든 스킨 정보
+
+## useContainerOutlet
+컨테이너 콘텐츠 관련 훅, 예시:
+
+```tsx
+import { useContainerOutlet } from '@adminui-dev/antd-layout';
+export default function() { 
+    const { ltitle, footer } = useContainerOutlet(); // [!code highlight]
+    return(
+        <div>
+            <h2>{ title }</h2>
+            { footer }
+        </div>
+    )
+}
+```
+** 반환 매개변수**
+- title `string` - 제목
+- breadcrumbData `any[]` - 브레드크럼 데이터
+- footer `ReactNode` - 컨테이너 페이지 콘텐츠
+- toolbar `ReactNode` - 컨테이너 툴바 콘텐츠
+
+## useMainCollapsed
+사이드 메뉴의 접힌 상태를 가져오는 훅입니다. `bool` 값을 반환합니다. 예시:
+```tsx
+import { useMainCollapsed } from '@adminui-dev/antd-layout';
+export default function() { 
+    const collapsed = useMainCollapsed(); // [!code highlight]
+    return(
+        <div>
+            { collapsed ? <label>submit</label> : <button>Submit</button> }
+        </div>
+    )
+}
+```
+
+## useBrandPopover
+브랜드 팝오버 훅, 예시:
+```tsx
+import { useBrandPopover } from '@adminui-dev/antd-layout';
+export default function() { 
+    const { close } = useBrandPopover(); // [!code highlight]   
+    return(
+        <div>
+            <button onClick={()=>{ close() }}>Close</button>
+        </div>
+    )
+}
+```
+
+** 반환 매개변수 **
+- close `()=>void` - 브랜드 팝오버를 닫습니다.
+
+## useAvatarPopover
+사용자 팝오버 훅, 예시:
+```tsx
+import { useAvatarPopover } from '@adminui-dev/antd-layout';
+export default function() { 
+    const { close } = useAvatarPopover();  // [!code highlight]  
+    return(
+        <div>
+            <button onClick={()=>{ close() }}>Close</button>
+        </div>
+    )
+}
+```
+** 반환 매개변수 **
+- close `()=>void` - 사용자 팝오버를 닫습니다.
+> 단, `useConfigAction` 및 `useConfigState`를 제외한 모든 훅은 `<Container />` [컨테이너 컴포넌트](./container)와 함께 사용할 때만 작동합니다.
+
+## 사용자 정의 글로벌 후크
+[`zustand`](https://zustand.docs.pmnd.rs/)를 사용하여 컴포넌트 상태 관리를 구현한 다음, 레이아웃 컴포넌트의 확장 슬롯 [`<SlotContent />`](./layout-component#자식-요소-태그)에 컴포넌트를 연결하여 전역적으로 사용할 수 있습니다.
+
+::: 코드 그룹
+```tsx [Drawers.tsx]
+// 컴포넌트 상태 정의
+import { AntdLayout } from "@adminui-dev/antd-layout";
+import { ProfileDrawer, UserDrawer } from "@/components/Drawers";
+
+export type User = {
+    id: number,
+    uid: string,
+    realName: string,
+    avatarUrl: string,
+    email?: string,
+    disabled?: boolean,
+    lastDate?: string,
+    createDate: string
+}
+type UserState = {
+  openDetails: boolean;
+  detailsRecord?: User;
+  showDetails: (user?: User) => void;
+  hideDetails: () => void;
+};
+const useUserStore = create<UserState>((set) => ({
+  openDetails: false,
+  detailsRecord: undefined,
+  showDetails: (user) => set({ detailsRecord: user, openDetails: true }),
+  hideDetails: () => set({ openDetails: false }),
+}));
+
+function UserDetailsDrawer(props:DrawerProps&{user?:User}){
+  return (
+    <>
+      <Drawer {...props} title="User details">
+          <Descriptions bordered items={...} />
+      </Drawer>
+    </>
+  )
+}
+
+function UserDrawer() {
+  const openDetails = useUserStore((s) => s.openDetails);
+  const detailsRecord = useUserStore((s) => s.detailsRecord);
+  const hideDetails = useUserStore((s) => s.hideDetails);
+  return <UserDetailsDrawer 
+    dept={detailsRecord} 
+    open={openDetails} 
+    onClose={hideDetails} size={500} />;
+}
+export { useUserStore, UserDrawer }
+```
+
+```tsx{10} [index.tsx]
+//컴포넌트에서 실행
+import { AntdLayout } from "@adminui-dev/antd-layout";
+import { UserDrawer } from "@/components/Drawers";
+
+export default function () {
+  ...
+  return(
+    <AntdLayout layoutConfig={...}  menuData={...}>                    
+        <AntdLayout.SlotContent> 
+            <UserDrawer />
+        </AntdLayout.SlotContent>
+    </AntdLayout>
+  )
+}
+
+```
+
+```tsx [welcome.tsx]
+//사용법 (다른 페이지와 동일)
+import { useUserStore, UserDrawer } from "@/components/Drawers";
+export default function () {  
+  const user = { 
+    id:7, 
+    uid:"Scapegoat", 
+    realName:"Scapegoat",
+    email:"zhouwenqi@me.com", 
+    avatarUrl:"https://api.dicebear.com/9.x/miniavs/svg?seed=8", 
+    lastDate:'2022/12/8 23:24',
+    createDate:'2022/12/8 23:24'
+  }
+  const showUserDetails=()=>{
+    useUserStore.getState().showDetails(user); // [!code highlight]
+  }
+  return(
+    <div>
+      <button onClick={()=>{showUserDetails()}}>User details</button>
+    </div>
+  )
+}
+```
+
+참고: `SlotContent`에 연결된 콘텐츠가 레이아웃의 불규칙성으로 인해 레이아웃을 확장하는 것을 방지하기 위해 여기에 플로팅 `div`가 사용되었습니다. 그룹이 레이아웃에 영향을 미치지 않거나 모든 그룹이 이 플로팅 레이어의 영향을 받는 경우 `hasChild`를 추가하여 압축을 해제할 수 있습니다. `<AntdLayout.SoltContent hasChild>`
+
+---
+
+## 컨테이너 컴포넌트
+
+Source: /ko/docs/guide/container.html
+
+# 컨테이너 컴포넌트
+`antd-layout`은 레이아웃과 완벽하게 통합되는 내부 래퍼 컴포넌트인 `컨테이너`를 제공합니다. 컨테이너 컴포넌트는 투명도 및 흐림 효과를 포함하여 전체 레이아웃과 일관된 UI 스타일을 유지합니다. 선택 사항이지만 (강력히 권장됨) 필요에 따라 페이지에 추가할 수 있습니다. 컨테이너 컴포넌트는 일관된 제목, 브레드크럼 메뉴, 푸터 및 해당 후크를 제공하며, 속성을 통해 개별적으로 설정할 수도 있어 뛰어난 유연성을 제공합니다.
+
+## 컨테이너 사용
+페이지의 루트 노드로 컨테이너가 필요합니다. 페이지당 하나의 컨테이너만 배치할 수 있습니다.
+
+```tsx{5,9} [src/pages/welcome.tsx]
+import { Container } from '@adminui-dev/antd-layout';
+
+export default function(){ 
+    return(
+        <Container mode="panel">
+            <div>
+                <h1>Welcome</h1>
+            </div>
+        </Container>
+    )
+}
+```
+
+## 컨테이너 속성
+컨테이너의 세부적인 모양을 제어합니다.
+| 매개변수 이름 | 유형 | 기본값 | 설명 |
+|-------|-------|-------|-------|
+|mode|`ContainerMode`|inline|컨테이너 모양: 주로 여백을 제어합니다.|
+|stretch|`ContainerStretch`|inline|컨테이너 높이 조절 모드|
+|hideBorder|`bool`|false|테두리에 영향을 줍니다.|
+|hideTitle|`bool`|false|제목에 영향을 줍니다|
+|hideBreadcrumb|`bool`|false|브레드크럼 메뉴를 숨깁니다|
+|hideFooter|`bool`|false|푸터를 숨깁니다|
+|title|`string`|-|제목을 초기화합니다|
+|transparent|`bool`|false|컨테이너 배경을 투명하게 합니다|
+> 컨테이너 컴포넌트의 `hideFooter`, `hideBreadcrumb`, `hideTitle` 메서드는 현재 페이지에만 적용됩니다.
+> 레이아웃 컴포넌트의 설정은 전역적으로 적용됩니다.
+```tsx [src/layouts/index.tsx]
+const layoutConfig: LayoutConfig = {
+    hideFooter: true,
+    hideBreadcrumb: true,
+    hideTitle: true
+}
+```
+
+### 컨테이너 모드
+- inline `string` - 컨테이너에 여백이 없습니다.
+- box `string` - 컨테이너에 Ant Design 패딩이 적용됩니다.
+- panel `string` - 박스 상단에 내부 테두리가 추가됩니다.
+> 패널에는 테두리와 배경이 적용되지만, 제목, 브레드크럼, 푸터는 패널 외부에 표시됩니다.
+
+### 컨테이너 높이 조정
+- inline `string` - 컨테이너와 패널의 높이가 자동으로 조정됩니다.
+- auto `string` - 패널의 높이가 자동으로 조정됩니다.
+- fill `string` - 컨테이너와 패널의 높이가 전체 높이를 채웁니다.
+> 패널 모드에서 푸터를 보면 각 모드의 효과를 확인할 수 있습니다.
+
+```tsx [src/pages/container.tsx]
+import { Container, useConfigState } from "@adminui-dev/antd-layout";
+import type {ContainerStretch,ContainerMode} from "@adminui-dev/antd-layout";
+import { Checkbox, Result, Segmented, Space } from 'antd';
+import { useState } from 'react';
+
+export default function(){    
+  const {layoutConfig} = useConfigState();
+  const [mode,setMode]= useState<ContainerMode>()
+  const [stretch,setStretch] = useState<ContainerStretch>()
+
+  const [hideTitle,setHideTitle]= useState(layoutConfig.hideTitle)
+  const [hideBreadcrumb,setHideBreadcrumb] = useState(layoutConfig.hideBreadcrumb)
+  const [hideFooter,setHideFooter] = useState(layoutConfig.hideFooter)
+    return (
+        <Container mode={mode} stretch={stretch} hideTitle={hideTitle} hideBreadcrumb={hideBreadcrumb} hideFooter={hideFooter}>
+            <Result
+                status="info"
+                title="Set container style!"
+                subTitle="Each<Container/>component can have three basic styles and can display the title bar and breadcrumb navigation separately."
+                extra={[
+                    <Segmented key="mode_segmented" defaultValue={mode} options={["inline","box","panel"]} onChange={(e)=>{setMode(e as ContainerMode)}} />
+                ]} />
+                <div style={{textAlign:"center",padding:"0px 0px 12px 0px"}}>
+                <h4>Set container stretch for height</h4>
+                    <div>
+                        <Space>
+                            <Segmented disabled={mode!="panel"} key="stretch_segmented" defaultValue={stretch} options={["inline","auto","fill"]} onChange={(e)=>{setStretch(e as ContainerStretch)}} />
+                        </Space>
+                    </div> 
+                    <h4>Set the display of breadcrumbs, title, and footer for the current page separately</h4>
+                    <div style={{display:"flex",justifyContent:"center"}}>
+                        <Space>              
+                            <Checkbox defaultChecked={!hideFooter} checked={!hideFooter} onClick={()=>{setHideFooter(!hideFooter)}}>Footer</Checkbox>
+                            <Checkbox defaultChecked={!hideBreadcrumb} checked={!hideBreadcrumb} onClick={()=>{setHideBreadcrumb(!hideBreadcrumb)}}>Breadcrumb</Checkbox>
+                            <Checkbox defaultChecked={!hideTitle} checked={!hideTitle} onClick={()=>{setHideTitle(!hideTitle)}}>Title</Checkbox>                    
+                        </Space>                 
+                    </div>                    
+                </div>
+        </Container>
+    )
+}
+```
+
+## 컨테이너 훅
+컨테이너에는 다음 기능도 있습니다. [Global Hooks](./layout-hook#usemaincollapsed)에 언급된 여러 개의 상응하는 후크가 있습니다.
+
+---
+
+## 국제화
+
+Source: /ko/docs/guide/locales.html
+
+# 국제화
+`antd-layout`의 국제화는 `react-intl`을 사용하여 구현되었으며, `ant-design` 구조와의 일관성을 최대한 유지합니다.
+
+## 국제화 데이터
+데이터는 공통 언어 이름으로 구분하여 `src/locales` 아래에 균일하게 배치됩니다. 데이터 양이 많을 경우, 페이지 및 비즈니스 로직별로 분류할 수 있습니다. 예를 들어, `menus.ts`에는 [메뉴 국제화](./router-menu#메뉴-국제화) 데이터가, `pages.ts`에는 페이지 국제화 데이터가, `components.ts`에는 컴포넌트 국제화 데이터가 저장됩니다. 이러한 규칙은 필수 사항은 아니지만, 더 명확하고 쉬운 관리를 위한 것입니다. 핵심은 레이아웃 구성 요소에 배치된 구조가 올바르다는 것입니다. 또한 Ant Design의 구성 요소 국제화 데이터는 다음과 같이 동일한 디렉터리에 병합되어야 합니다.
+
+::: 코드 그룹
+```ts [zh-CN.ts]
+// src/locales/zh-CN.ts
+
+import components from "./zh-CN/components";
+import menus from "./zh-CN/menus";
+import pages from "./zh-CN/pages";
+    
+export default {
+    ...menus,
+    ...pages,
+    ...components,
+    "skin.blue.label":"蔚蓝天空"
+}
+```
+
+```ts [en-US.ts]
+// src/locales/en-US.ts
+
+import components from "./en-US/components";
+import menus from "./en-US/menus";
+import pages from "./en-US/pages";
+    
+export default {
+    ...menus,
+    ...pages,
+    ...components,
+    "skin.blue.label":"Azure sky"
+}
+```
+
+레이아웃에서 국제화된 데이터 사용
+```tsx [src/layouts/index.tsx]
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import type { LayoutConfig, LocaleMessage } from "@adminui-dev/antd-layout"
+import menuData from "./menuData"
+import antdZhCN from 'antd/locale/zh_CN'
+import antdEnUS from 'antd/locale/en_US'
+import zhCN from "@/locales/zh-CN"
+import enUS from "@/locales/en-US"
+
+const localeMessages:Record<string,LocaleMessage> = {   
+    "zh-CN":{
+        locale:antdZhCN.locale,
+        name:"简体中文",
+        flag:"🇨🇳",
+        messages:zhCN, // [!code highlight]         
+        antdLocale:antdZhCN  // [!code highlight]  
+    },
+    "en-US":{
+        locale:antdEnUS.locale,
+        name:"English",
+        flag:"🇺🇸",
+        messages:enUS, // [!code highlight]
+        antdLocale:antdEnUS // [!code highlight]  
+    },
+}
+const layoutConfig:LayoutConfig = {
+    layoutType:"leftMenu",  
+    asideMenuInline:true,        
+}
+
+export default function(){
+    return(
+        <AntdLayout 
+          layoutConfig={...} 
+          menuData={...} 
+          localeMessages={localeMessages} />
+    )
+}
+```
+
+> `key`에 유의하세요 `localeMessages`는 정확해야 합니다. 해당 언어의 명명 규칙을 참조하십시오.
+>
+> 또한, `ant-design` 자체도 컴포넌트 국제화를 위한 `import antdZhCN from 'antd/locale/zh_CN'`을 필요로 하므로, 이 부분이 여기에 직접 병합되었습니다.
+
+## 콘텐츠 국제화
+일반적인 방법을 직접 사용하십시오.
+
+::: 코드 그룹
+```tsx [useIntl]
+import { useIntl } from 'react-intl'
+
+export default function(){
+    const intl = useIntl()
+    const skinName = intl.formatMessage({id:`skin.blue.label`})   // [!code highlight]  
+    return(
+        <span>{skinName}</span>
+    )
+}
+```
+
+```tsx [FormattedMessage]
+import { FormattedMessage } from 'react-intl'
+
+export default function(){
+    return(
+        <FormattedMessage
+            id='skin.blue.label'
+            description='skin name'
+            defaultMessage='blue'
+            />
+    )
+}
+
+```
+
+## 국제화 전환
+위 코드는 프로젝트에서 지원하는 국제화 언어만 설정합니다. [`레이아웃 컴포넌트`](./layout-component)의 기본 언어는 `en-US`이며, 이는 브라우저 클라이언트에 저장된 국제화 값을 읽어옵니다. `setLocale` 훅(`./layout-hook#useconfigaction`)을 사용하여 언어를 변경할 수 있습니다.
+```tsx [src/pages/welcome.tsx]
+setLocale("zh-CN")
+```
+
+## 언어 목록 가져오기
+현재 로드된 언어 목록인 `languages`는 [useConfigState](./layout-hook#useconfigstate)을 통해 가져올 수 있으며, 이를 사용하여 언어를 표시하고 전환할 수 있습니다.
+
+### 언어
+- name `string` - 표시 이름
+- locale `string` - 국제 언어 이름
+- flag `string` - 플래그 식별자
+
+### LocaleMessageData
+
+- locale `string` - 로케일 언어
+
+- name `string` - 이름
+
+- flag `string` - 플래그 식별자
+
+- messages `Record<string, string>` - 지역화된 데이터
+
+### LocaleMessage
+
+- antdLocale `Locale` - Ant Design 국제화 데이터
+
+- locale `string` - 로케일 언어
+
+- name `string` - 이름
+
+- flag `string` - 플래그 식별자
+
+- messages `Record<string, string>` - 지역화된 데이터
+
+---
+
+## 테마 및 스킨
+
+Source: /ko/docs/guide/theme-skin.html
+
+# 테마 및 스킨
+antd-layout은 기본 밝기 및 흑백 테마 외에도 이미지와 애니메이션을 통해 고도로 맞춤화된 외관 테마를 지원하며, 전체적인 모양을 shadcn-ui 스타일로 변경할 수도 있습니다.
+
+- `테마`: 테마 색상 `primaryColor`, 레이아웃 설정 파일 [`LayoutConfig`](./layout-config#layoutconfig), 그리고 ant-design의 `Design Token`을 통해 구성되는 전체 레이아웃 효과입니다.
+- `스킨`: 이미지, SVG, 애니메이션 등을 사용하여 만든 맞춤형 캔버스 구성 요소를 슬롯을 통해 전체 레이아웃의 최하단 레이어에 삽입하고, 테마의 색상, 투명도, 흐림 효과 등을 조합하여 더욱 풍부하고 미적으로 만족스러운 UI 상호 작용 환경을 만듭니다.
+> 참고: 이 장에서는 `스킨`에 대해 설명합니다.
+
+## 시스템 스킨
+공식 시스템 스킨은 `npx create-antd-skin@latest` 명령어를 사용하여 프로젝트에 설치할 수 있습니다. 새로운 시스템 스킨은 주기적으로 추가될 예정입니다.
+
+### 시스템 스킨 설치
+1. `npx create-antd-skin@latest <skin-name>` 명령어를 실행합니다.
+2. `<skin-name>`을 모르는 경우 비워 두세요. 스킨 이름이 자동으로 목록에 표시되어 선택할 수 있습니다(설치 완료).
+3. `LayoutConfig` 파일(./layout-config#layoutconfig)에서 `skinName`을 설정하여 스킨 테마를 공식적으로 활성화합니다.
+
+## 스킨 테마 사용자 정의
+`antd-layout`에서 제공하는 `ThemeSkin` 제약 조건 매개변수를 기반으로 키 속성을 더욱 세밀하게 구성하고 이미지 배경과 조합할 수 있습니다. 이러한 속성을 스킨 구성 요소로 구성한 다음 `menu` 및 `internationalization` 데이터처럼 구성 요소에 로드합니다. 마지막으로 `layoutConfig`에서 `skinName`을 설정하여 스킨 테마를 활성화합니다.
+
+### 디자인 원칙
+`스킨` 디자인의 목적은 시각적 테마를 강조하는 것입니다. 제품의 테마 색상을 중심으로 디자인해야 하며, 디자인 요소는 제품의 전체적인 콘셉트를 반영해야 합니다. 구체적으로 다음과 같습니다.
+- 먼저 `layoutConfig`에서 `theme` 유형을 명확하게 정의합니다. 이미지나 그림을 사용하는 스킨은 거의 대부분 `light`와 `dark` 테마를 동시에 지원하지 않으므로(필요한 경우 두 가지 테마를 디자인하세요), 이 경우 둘 중 하나만 선택할 수 있습니다. 따라서 99%의 경우 `system` 값을 사용할 수 없습니다.
+- 전체적인 디자인은 단순해야 하며, 단순히 장식적인 요소로만 사용되어야 합니다. 시각적 콘텐츠는 UI/UX에 영향을 주어서는 안 됩니다.
+- 가능한 한 `CSS`, `SVG`, `canvas` 스타일을 사용하고 이미지는 피하세요.
+- 이미지 파일 크기는 가능한 한 작게 유지하고, 가능한 경우 `webp` 압축을 사용하며, 지연 로딩(예: `LazyImage`(./buildin-component#lazyimage))을 활용하세요.
+- 머티리얼 요소는 이후 페이지 및 컴포넌트에서 사용하도록 예약해 두세요. 예를 들어, 로그인 및 회원가입 페이지에는 이러한 머티리얼 요소가 필요할 수 있습니다.
+- 일반적으로 `LayoutConfig`(`./layout-config#layoutconfig`)에서 `containerBlur`, `asideBlur`, `headerBlur`, `asideTransparent`와 같은 설정을 사용하여 계층 구조를 만드세요.
+
+### 사용자 정의 스킨
+```tsx [src/components/skins/blueSkyDark.tsx]
+import type { ThemeSkin } from "@adminui-dev/antd-layout"
+
+const BackgroundElement = (<div>
+  <img style={{width:"100%"}} src="/images/skins/blue-sky/bg.webp" alt="bg.webp" />
+</div>)
+
+const blueSkyDark:ThemeSkin = {
+    "name":"blueSkyDark",    
+    "skinType":"custom",
+    "backgroundColor":"#090a0b",
+    "layoutConfig":{
+        "theme":"dark",
+        "primaryColor":"#4dbae9",        
+        "noneHeader":false,
+        "hideBorder":false,
+        "asideBlur":true,
+        "headerBlur":true,
+        "largeBrand":true,
+        "containerBlur":true,
+        "menuItemSelectColor":"primary",
+    },        
+    "logo":"/images/skins/blue-sky/app-logo-light.webp",
+    "icon":"/images/skins/blue-sky/skin-icon-dark.webp",
+    "backgroundContent":{ BackgroundElement }
+}
+export { blueSkyDark }
+```
+
+테마 스킨의 핵심은 `backgroundContent`이며, 이는 `JSX` 요소 또는 함수형 컴포넌트 `Component`를 사용하여 더욱 풍부한 효과를 구현할 수 있습니다.
+```tsx [src/components/skins/blueSkyDark.tsx]
+import { LazyImage } from "@adminui-dev/antd-layout"
+import type { ThemeSkin } from "@adminui-dev/antd-layout"
+import { Grid } from "antd"
+const { useBreakpoint } = Grid
+
+const ImageBackground=()=>{  
+    const { xs } = useBreakpoint()
+    const leftStyle = xs ? {"height":"100%"} : {"width:":"260px"}    
+    return (
+       <div style={skinBgStyles}>
+            <LazyImage 
+              style={{...leftStyle,...imgStyles,top:"0px"}} 
+              src="/images/skins/park-waves-dark/aside-bg-dark.webp" 
+              alt="aisde-bg.webp" />
+            <LazyImage 
+              style={{...imgStyles,width:"90%",top:"0px",right:"0px"}} 
+              src="/images/skins/park-waves-dark/header-bg-dark.webp" 
+              alt="header-bg.webp" />
+            <LazyImage 
+              style={{...imgStyles,height:"80px",bottom:"0px",right:"0px"}} 
+              src="/images/skins/park-waves-dark/footer-bg-dark.webp" 
+              alt="footer-bg-dark.webp" />
+        </div>
+    )
+}
+
+const blueSkyDark:ThemeSkin = {
+    "name":"blueSkyDark",    
+    "skinType":"custom",
+    "backgroundColor":"#090a0b",
+    "layoutConfig":{
+        "theme":"dark",
+        "primaryColor":"#4dbae9",        
+        "noneHeader":false,
+        "hideBorder":false,
+        "asideBlur":true,
+        "headerBlur":true,
+        "largeBrand":true,
+        "containerBlur":true,
+        "menuItemSelectColor":"primary",
+    },        
+    "logo":"/images/skins/blue-sky/app-logo-light.webp",
+    "icon":"/images/skins/blue-sky/skin-icon-dark.webp",
+    "backgroundContent":<ImageBackground />
+}
+export { blueSkyDark }
+````
+
+위 예제는 템플릿 예제로 여러 이미지, 반응형 브레이크포인트(`useBreakpoint`), 그리고 지연 이미지 로딩[`LazyImage`](./buildin-component#lazyimage)을 사용합니다.
+> 1. `defineThemeSkin` 메서드는 더 편리한 설정 옵션을 제공합니다.
+> `const blueSkyDark = defineThemeSkin({...})`
+> 2. `ThemeSkin`의 `logo` 매개변수는 `LayoutConfig`(./layout-config/#brandinfo)의 `BrandInfo`에 있는 `logo` 매개변수를 재정의합니다.
+
+
+### 스킨 사용
+```tsx [src/layouts/index.tsx]
+import { blueSkyDark } from "@components/skins/blueSkyDark"
+import { AntdLayout } from "@adminui-dev/antd-layout"
+...
+export default function(){   
+    // layout config
+    const layoutConfig:LayoutConfig = {
+        disabledLocale:true,
+        largeBrand:true,    
+        skinName:"blueSkyDark",  // [!code highlight] 스킨 사용
+    }
+    return(
+        <AntdLayout 
+          layoutConfig={layoutConfig} 
+          menuData={...} 
+          themeSkins={[blueSkyDark]} />        
+    )
+}
+```
+> 스킨을 활성화하면 `Theme`과 `primaryColor`를 더 이상 변경할 수 없습니다. 관련 상호 작용 및 구성 요소를 제거해야 합니다.
+> `themeSkins`는 여러 스킨을 지정할 수 있으므로 배열을 허용합니다.
+
+### 스킨 전환
+- 개발 모드 또는 정적 전환의 경우 다음과 같이 설정합니다.
+```tsx
+const layoutConfig:LayoutConfig = {
+    skinName:"blueSkyLight",
+}
+```
+- 동적으로 전환해야 하는 경우 [`setLayoutConfig`](./layout-config#레이아웃-구성-동적-수정)를 사용합니다.(레이아웃 설정을 동적으로 수정)는 스킨을 전환하는 데 사용됩니다.
+```tsx [src/pages/welcome.tsx]
+import { 
+  setSkinConfig, 
+  useConfigAction, 
+  useConfigState 
+} from '@adminui-dev/antd-layout';
+
+export default function(){
+    const { setLayoutConfig } = useConfigAction();
+    const { layoutConfig } = useConfigState();
+    const onChangeSkin=()=>{
+        const config = setSkinConfig(layoutConfig,"blueSkyLight") // [!code highlight]  
+        setLayoutConfig({
+            ...config,
+            skinName:"blueSkyLight"
+        })
+    }
+    return(
+        <button onClick={()=>{onChangeSkin()}>Change</button>
+    )
+}
+```
+
+### 스킨 제거
+스킨을 비활성화하는 방법입니다. 설정 파일에서 `skinName:"blueSkyDark"`를 제거하면 됩니다. 동적으로 비활성화하려면 훅을 사용하여 `skinName`을 `''`로 설정하세요.
+```tsx [src/pages/welcome.tsx]
+import { 
+  setSkinConfig, 
+  useConfigAction, 
+  useConfigState 
+} from '@adminui-dev/antd-layout';
+
+export default function(){
+    const { setLayoutConfig } = useConfigAction();
+    const { layoutConfig } = useConfigState();
+
+    const onCleanSkin=()=>{         
+        setLayoutConfig({
+            ...layoutConfig,
+            skinName:'' // [!code highlight]  
+        })
+    }
+    return(
+        <button onClick={()=>{onCleanSkin()}>Change</button>
+    )
+}
+```
+
+## 스킨 리소스 구조
+이 구조는 시스템에 설치된 스킨 테마가 사용자가 정의한 스킨 테마와 일관된 표준을 유지하도록 합니다.
+```
+your-project/
+├── public/                            # 전역 리소스 디렉토리
+│ └── images/                          # 이미지 디렉토리
+│ └── skins/                           # 스킨 리소스 디렉토리
+│ ├── blue-sky-dark/                   # 스킨 리소스 디렉토리 중 하나
+│ │ ├── aside-bg-dark.webp             # 이미지 리소스
+│ │ ├── header-bg-dark.webp            # 이미지 리소스
+│ │ └── footer-bg-dark.webp            # 이미지 리소스
+│ └── blue-sky-light/                  # 또 다른 스킨 리소스 디렉토리
+│ ├── aside-bg-light.webp              # 이미지 리소스
+│ ├── header-bg-light.webp             # 이미지 리소스
+│ └── footer-bg-light.webp             # 이미지 리소스
+├── src/                               # 프로젝트 코드 디렉토리
+│ ├── components/                      # 프로젝트 컴포넌트 디렉토리
+│ │ └── warden-skins/                  # 스킨/테마 디렉토리
+│ │ ├── blue-sky-dark/                 # 스킨 테마 중 하나
+│ │ │ └── index.tsx                    # 스킨 컴포넌트
+│ │ ├── blue-sky-light/                # 다른 스킨 테마
+│ │ │ └── index.tsx                    # 스킨 컴포넌트
+│ │ └── index.tsx                      # 모든 스킨 컴포넌트 내보내기
+│ ├── layouts/                         # 레이아웃 디렉토리
+│ │ ├── index.tsx                      # 메인 레이아웃 그룹 (스킨이 로드되고 사용되는 곳)
+│ │ └── menuData.tsx
+│ ├── locales/                         # 디렉토리 구조 (스킨과 무관)
+│ └── pages/                           # 페이지 디렉토리 (스킨과 무관)
+├── tsconfig.json                      # 스킨과 무관
+└── package.json                       # 스킨과 무관
+```
+> 스킨 `로드` 및 `사용` 설명:
+> `themeSkins={[blueSkyDark,blueSkyLight]}` 이 코드는 레이아웃 구성 요소에 두 개의 스킨을 로드하지만 아직 적용되지는 않습니다. 스킨은 구성 파일 `LayoutConfig`에 `skinName:"blueSkyDark"`와 같이 지정해야만 실제로 활성화됩니다.
+
+## 스킨 속성
+### 테마 스킨
+| 매개변수 이름 | 유형 | 기본값 | 설명 |
+|-------|-------|-------|-------|
+|name|`string`|-|**고유 이름**|
+|label|`string`|-|표시 이름|
+|author|`string`|-|제작자|
+|설명|`문자열`|-|설명|
+|게시일|`문자열`|-|게시일|
+|스킨 유형|[`스킨 유형`](#skinType)|사용자 지정|스킨 유형|
+|레이아웃 설정|[`레이아웃 설정`](./layout-config#layoutconfig)|-|레이아웃 유형|
+|antd토큰|`json`|-|ant-design 공식 토큰 설정|
+|로고|`문자열 / ReactNode`|-|브랜드 로고|
+|아이콘|`문자열`|-|스킨 썸네일(300×300)|
+|헤더 스타일|`문자열`|-|레이아웃 헤더 스타일|
+|사이드 스타일|`문자열`|-|레이아웃 사이드 스타일|
+> 참고: 썸네일은 정사각형입니다. 둥근 이미지나 둥근 모서리를 사용하지 마세요.
+
+### 스킨 유형
+- system `string` - 시스템 스킨 (예약됨)
+- custom `string` - 사용자 지정 스킨
+
+---
+
+## 라우팅 및 인증
+
+Source: /ko/docs/guide/router-permission.html
+
+# 라우팅 및 인증
+이 장에서는 `라우팅 인증`에 중점을 둡니다. 
+자세한 라우팅 규칙은 [react-router](https://reactrouter.com/)의 [데이터 모드](https://reactrouter.com/start/data/routing)를 참조하십시오. `<AntdLayout />` 컴포넌트 자체는 인증과 분리되어 있으며, 메뉴 데이터만 허용합니다. 따라서 `<AntdLayout />`을 사용하기 전에 `라우팅`, `인증`, `메뉴` 관련 작업을 모두 완료해야 합니다. 인증 로직은 매우 다양합니다(서버 측 처리, 프런트엔드와 백엔드 협업 필요, 특정 경로 인증만 필요한 경우 등). 따라서 이 섹션에서는 권장 인증 솔루션만 설명합니다. 실제 사용 환경에 맞는 솔루션을 적용하십시오. ## 사용자 지정 인증 프런트엔드 인증을 가정할 때, 권장 인증 프로세스는 다음과 같습니다.
+
+1. 사용자가 로그인하여 자격 증명(토큰)을 획득합니다.
+2. 레이아웃 페이지에 진입하기 전에, 해당 경로는 미들웨어(authMiddleware)를 통해 기본 신원 인증(auth)을 수행합니다. 처음 접속 시에는 API를 요청하여 사용자 정보(소유 권한 포함)를 획득하고 이를 컨텍스트에 캐시합니다.
+3. 그 후, 미들웨어(permissionMiddleware)는 사용자 권한 리소스(user:{permissions:[...]})를 사용하여 해당 경로에 설정된 권한(handle:[permissions:[...]})을 인증합니다. 인증에 성공하면 사용자의 컨텍스트 정보가 전송됩니다.
+4. 인증에 성공하면, 해당 경로는 `로더`를 사용하여 사용자의 컨텍스트 정보를 전송하고 `메뉴 데이터`와 페이지 수준의 인증 도구를 구성합니다.
+5. 인증과 관련된 메뉴 항목을 숨겨야 하는 경우, 원래 경로 데이터와 사용자 권한 정보를 사용하여 외부 레이어에서 메뉴를 필터링하거나 다시 생성해야 합니다.
+6. 마지막으로 사용자는 통합 레이아웃 페이지(`<AntdLayout />`)로 이동합니다.
+
+## `AntdRouterProvider` 컴포넌트를 사용한 인증: 
+`@adminui-dev/antd-layout` 버전이 `` 이상인 경우, `@adminui-dev/antd-router`의 `<AntdRouterProvider />` 컴포넌트를 사용하여 자동 인증 및 메뉴 생성을 수행할 수 있으며, 이는 더욱 편리하고 빠릅니다. 이 컴포넌트를 사용하면 경로와 메뉴를 함께 선언할 수 있으며, 사용자 정보 검색 방법만 구성하면 됩니다. 별도의 미들웨어 인증은 필요하지 않습니다. 사용하려면 먼저 `@adminui-dev/antd-router`를 설치해야 합니다.
+::: code-group
+```bash [npm]
+npm i @adminui-dev/antd-router
+```
+
+```bash [pnpm]
+pnpm i @adminui-dev/antd-router
+```
+
+```bash [yarn]
+yarn add @adminui-dev/antd-router
+```
+
+```bash [bun]
+bun add @adminui-dev/antd-router
+```
+
+**사용 예시:**
+### 1. `사용자 정보` 및 `토큰` 조회 방법을 구성합니다.
+```ts [src/router/auth.ts]
+// src/router/auth.ts
+import type { UserInfo } from "@adminui-dev/antd-layout";
+import { createAuthStore } from "@adminui-dev/antd-router";
+
+export interface AppUser extends UserInfo {
+  username?: string;
+}
+
+/** One store per browser application/router instance. */
+export const authStore = createAuthStore<AppUser>({
+  getUser: async () => {
+    const token = localStorage.getItem("access_token");
+    const response = await fetch("http://localhost:3001/api/auth/me", {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
+
+    if (response.status === 401) return null;
+    if (!response.ok) throw new Error(`Failed to load current user: ${response.status}`);
+    return (await response.json()) as AppUser;
+  },
+});
+
+export function getAccessToken(): string | null {
+  return localStorage.getItem("access_token");
+}
+```
+> 사용자 정보 `AppUser`는 `UserInfo`를 상속해야 하며, `UserInfo`에는 `permissions:string[]` 필드가 있습니다.
+::: 세부 정보 사용자 정보 검색 예시
+```json{7}
+{
+  id: "10001",
+  uid: "apple",
+  username: "apple",
+  nickname: "red apple",
+  email: "apple@me.com",
+  permissions: [
+    "dashboard:view",
+    "system:user:list",
+    "system:user:create",
+    "system:role:list",
+  ],
+}
+```
+
+### 2. 경로 및 메뉴 구성
+메뉴의 `name`, `path`, `label`은 기본적으로 경로로 설정됩니다. 다른 메뉴 매개변수 및 특수 매개변수는 `handle`에서 구성합니다. `<AntdLayout />` 레이아웃을 사용하는 경로는 메뉴를 효과적으로 생성하고 미들웨어를 삽입하기 위해 `antd-layout:true` 매개변수를 추가해야 합니다.
+::: code-group
+```tsx{27} [src/router/routes.tsx]
+// src/router/routes.tsx
+import { LazyPage} from "@adminui-dev/antd-layout"
+import {createAntdBrowserRouter, type AdminRouteObject} from "@adminui-dev/antd-router"
+import { redirect } from "react-router"
+import { BrickWallShield } from "lucide-react"
+import { authStore, getAccessToken, type AppUser } from "./auth.js";
+
+const DashboardLayout = LazyPage(()=>import("@/layouts"))
+const LoginPage = LazyPage(()=>import("@/pages/login"))
+const OrderPage = LazyPage(()=>import("@/pages/transaction/order"))
+const ProductPage = LazyPage(()=>import("@/pages/transaction/product"))
+const WelcomePage = LazyPage(()=>import("@/pages/welcome"))
+const NotificationsPage = LazyPage(()=>import("@/pages/workbench/notifications"))
+const MonitoringPage = LazyPage(()=>import("@/pages/workbench/monitoring"))
+const NotFound = LazyPage(()=>import("@/pages/404"))
+const AccessFound = LazyPage(()=>import("@/pages/403"))
+/**
+ * global router data
+ * standard react-router solution
+ * reference: https://reactrouter.com/start/data/routing  
+ */
+const routers:AdminRouteObject[]=
+[
+    { 
+      path:"/",
+      Component:DashboardLayout,
+      handle:{ "antd-layout":true, label:"Dashboard" },   
+      children:[
+          {index:true,loader:()=>redirect("./welcome")},  
+          {path:"welcome",Component:WelcomePage},    
+          {path:"workbench",children:[
+              {index:true,loader:()=>redirect("./monitoring")},            
+              {path:"notifications",Component:NotificationsPage},
+              {path:"monitoring",Component:MonitoringPage,handle:{"permissions":["monitoring:view"]}}
+          ]},
+          {path:"transaction",children:[
+              {index:true,loader:()=>redirect("./order")},
+              {path:"order",Component:OrderPage,handle:{permissions:["amdin-order"]}},
+              {path:"product",Component:ProductPage,handle:{icon:<BrickWallShield />}}
+          ]}
+      ]
+    },  
+    { path:"/login",Component:LoginPage },   
+    { path:"/403",Component:AccessFound},   
+    { path:"*",Component:NotFound}
+]
+
+export const router = createAntdBrowserRouter<AppUser>(routers, {
+  auth: {
+    authStore,
+    getToken: () => getAccessToken(),
+    loginPath: "/login",
+    forbiddenPath: "/403",
+  },
+  basename: "/",
+});
+```
+```tsx{17} [src/layouts/index.tsx]
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import type { LayoutConfig } from "@adminui-dev/antd-layout"
+
+const layoutConfig:LayoutConfig = {
+    layoutType:"leftMenu",  
+    asideMenuInline:true,
+    hideAsideMenuDataEmpty:true,
+    skinName:"parkWavesLight",
+    collapsedPosition:"center",
+    menuIconSize:16,
+    disabledLocale:false,
+    menuItemSelectColor:"default",
+    largeBrand:true,
+}
+export default function Dashboard(){    
+    return(
+      <AntdLayout layoutConfig={layoutConfig} />
+    )
+}
+```
+
+참고
+- 주의: `<AntdLayout />`을 사용하는 라우트 레이아웃의 `handle`에 `antdLayout:true`를 추가해야 합니다.
+- `AdminRouteObject`는 원래 `RouteObject`의 구조를 그대로 유지하면서 제약 조건만 추가합니다. 따라서 `RouteObject`를 직접 사용할 수도 있습니다.
+- `<AntdLayout />` 레이아웃을 사용하는 경로는 루트 경로에서 `label` 값을 생성할 수 없으므로 `handle`에 `label` 매개변수를 설정해야 합니다.
+- 경로에 인증이 필요하지 않은 경우 `handle`에 `public:true`를 설정하십시오.
+- 경로 페이지에 레이아웃 메뉴가 필요하지 않은 경우 `handle`에 `layout:false`를 설정하십시오.
+- 경로 페이지에 배경 스킨이 필요하지 않은 경우 `handle`에 `background:false`를 설정하십시오.
+
+### 3. `AntdRouterProvider`에 라우트 데이터 바인딩
+`App.tsx` 파일에서 `<RouterProvider />`를 `<AntdRouterProvider />`로 교체
+```tsx{11} [src/App.tsx]
+// src/App.tsx
+import './App.css'
+import { PageLoading } from '@adminui-dev/antd-layout'
+import { AntdRouterProvider } from '@adminui-dev/antd-router'
+import { router } from "./router/routes"
+import "nprogress/nprogress.css"
+
+function App() {  
+  return (
+    <>      
+      <AntdRouterProvider router={router} fallback={<PageLoading />} />
+    </>
+  )
+}
+export default App
+````
+
+### 4. 레이아웃 컴포넌트 `AntdLayout` 처리
+기본적으로 `<AntdLayout />`는 컨텍스트에서 메뉴 데이터를 자동으로 가져옵니다. 메뉴 데이터 `menuData`가 구성된 경우, `<AntdLayout />`는 메뉴 데이터에 대해 속성 구성을 우선시하므로 해당 구성을 삭제해야 합니다.
+```ts
+export default function layout(){
+    return(
+        <>
+          <AntdLayout layoutConfig={layoutConfig} menuData={menuData} /> // [!code --]
+          <AntdLayout layoutConfig={layoutConfig} /> // [!code ++]
+        </>
+    )
+}
+```
+
+### 5. 페이지 내 인증
+`@adminui-dev/antd-router`는 페이지 UI 로직을 보다 자세하게 처리할 수 있도록 미리 패키지된 페이지 내 인증 후크를 제공합니다. 사용 예시:
+```tsx [src/pages/user.tsx]
+// src/pages/user.tsx
+import { usePermission } from "@adminui-dev/antd-router";
+export default function UserPage(){
+  const {
+      hasPermission,
+      hasAnyPermission,
+      hasAllPermissions,
+  } = usePermission();
+  return(
+    <div>
+      {hasPermission("user:create") && (
+        <Button>Create user</Button>
+      )}
+
+      {hasAnyPermission(["user:edit", "user:delete"]) && (
+        <Button>Manager user</Button>
+      )}
+
+      {hasAllPermissions(["user:read", "user:export"]) && (
+        <Button>Export user</Button>
+      )}      
+    </div>
+  )
+}
+```
+
+## 관련 속성
+### AntdRouterProviderProps
+전역 Antd 라우터 구성 요소 속성
+| 매개변수 이름 | 유형 | 기본값 | 설명 |
+|-------|-------|-------|-------|
+|라우터|[`DataRouter`](https://reactrouter.com/api/data-routers/RouterProvider#router)|-|변환된 경로 데이터|
+|대체|`ReactNode`|-|페이지 로딩 효과 컴포넌트|
+
+### 인증 상태
+사용자 인증
+| 매개변수 이름 | 유형 | 기본값 | 설명 |
+|-------|-------|-------|-------|
+|user|[`User`](#user)|-|현재 로그인한 사용자 정보|
+
+|status|[`AuthStatus`](#authstatus)|-|상태|
+|error|`알 수 없음 \| null`|-|사용자 정보 상태 가져오기|
+
+### 인증 저장소
+사용자 인증 저장소 객체
+| 매개변수 이름 | 유형 | 기본값 | 설명 |
+|-------|-------|-------|-------|
+|getSnapshot|`() => AuthState<User>`|-|인증된 사용자 스냅샷 정보|
+|getUser|`() => User \| null`|-|인증된 사용자 정보|
+|subscribe|`(listener: () => void) => () => void`|-|인증 상태 구독|
+|refreshUser|`(request?: Request) => Promise<User \| null>`|-|인증된 사용자 정보 갱신|
+|setUser|`(user: User) => void`|-|인증된 사용자 설정|
+|clear|`() => void`|-|인증 상태 초기화|
+|reset|`() => void`|-|인증 상태 초기화|
+
+### AuthStoreOptions
+인증된 사용자 저장소 매개변수 생성
+| 매개변수 이름 | 유형 | 기본값 | 설명 |
+|-------|-------|-------|-------|
+|getUser|` (request?: Request) => User \| null \| Promise<User \| null>`|-|사용자 정보 조회 요청|
+
+### AntdAuthOptions
+Antd 라우트 생성에 필요한 사용자 인증 매개변수
+| 매개변수 이름 | 유형 | 기본값 | 설명 | 
+|-------|-------|-------|-------|
+|authStore|[`AuthStore<User>`](#authstore)|-|사용자 자격 증명 저장소 객체|
+|getToken|`(request: Request) => 문자열 \| null \| undefined \| Promise<string \| null \| undefined>`|-|토큰 자격 증명을 가져오는 메서드|
+|loginPath|`string`|/login|자격 증명이 없는 경우 로그인 페이지 주소로 리디렉션|
+|forbiddenPath|`string`|/403|권한이 거부된 경우 페이지 주소로 리디렉션|
+|redirectParam|`string`|-|리디렉션 매개변수|
+
+### AntdRouterOptions Antd 라우트 생성에 필요한 매개변수 [`createBrowserRouter`](https://reactrouter.com/api/data-routers/createBrowserRouter#createbrowserrouter) 메서드를 확장하는 데 필요한 매개변수
+
+| 매개변수 이름 | 유형 | 기본값 | 설명 |
+|-------|-------|-------|-------|
+|auth|[`AntdAuthOptions<User>`](#antdauthoptions)|-|사용자 자격 증명 저장소|
+
+### AntdRouteHandle
+Antd 라우트 핸들 유형
+| 매개변수 이름 | 유형 | 기본값 | 설명 |
+|-------|-------|-------|-------|
+|antdLayout|boolean|-|라우트가 [`AntdLayout`](./layout-component) 컴포넌트 레이아웃을 사용하도록 표시합니다|
+|public|boolean|-|인증 필요 없음|
+|permissions|string[]|-|경로 접근 권한 요구 사항|
+|label|string|-|표시 레이블|
+|[key: string](./router-menu#menudata)|unknown|-|메뉴 `MenuData` 데이터|
+> 레이아웃 컴포넌트에 이미 경로가 있지만 인증을 사용하지 않으려면 `public`을 `true`로 설정할 수 있습니다.
+> 예를 들어 로그인 및 회원가입 페이지에 인증이 필요하지 않고 레이아웃 메뉴를 사용하지 않으면서도 테마 스킨 배경 효과를 유지하려면 다음과 같이 구체적으로 설정할 수 있습니다. `{ public: true, layout: false, background: true }`
+
+## 관련 메서드
+### createAntdBrowserRouter
+AntdRouterProvider 레이아웃 경로를 생성합니다.
+
+입력 매개변수:
+| 매개변수 이름 | 유형 | 기본값 | 설명 |
+|-------|-------|-------|-------|
+|routes|[`RouteObject[]`](https://reactrouter.com/start/data/route-object)|-|원본 경로 데이터|
+|options|[`AntdRouterOptions<User>`](#antdrouteroptions)|-|AntdRouter 경로 매개변수|
+
+반환 매개변수:
+| 매개변수 이름 | 유형 | 기본값 | 설명 |
+|-------|-------|-------|-------|
+|-|[`DataRouter`](https://reactrouter.com/api/data-routers/RouterProvider#router)|-|변환된 경로 데이터|
+
+### createAuthStore 
+인증된 사용자 저장소 객체를 생성합니다.
+
+입력 매개변수:
+| 매개변수 이름 | 유형 | 기본값 | 설명 |
+|-------|-------|-------|-------|
+|옵션|[`AuthStoreOptions<User>`](#antdrouteroptions)|-|AntdRouter 경로 매개변수|
+
+반환 매개변수:
+| 매개변수 이름 | 유형 | 기본값 | 설명 |
+|-------|-------|-------|-------|
+|-|[`AuthStore<User>`](#authstore)|-|사용자 자격 증명 저장소 객체|
+
+## 관련 유형
+### User [`UserInfo`](./layout-config#userinfo)를 상속하는 사용자 정의 사용자: `<User extends UserInfo>`
+
+### AuthStatus 사용자 인증 상태
+- idle `string` - 대기
+- loading `string` - 로딩 중
+- authenticated `string` - 인증됨
+- unauthenticated `string` - 인증되지 않음
+- error `string` - 오류
+
+---
+
+## 기타 내장 컴포넌트
+
+Source: /ko/docs/guide/buildin-component.html
+
+# 기타 내장 컴포넌트
+다음은 실제 프로젝트에서 유용하게 사용될 수 있는 몇 가지 내장 컴포넌트입니다. 필수적인 것은 아니지만 매우 유용할 수 있습니다. `@adminui-dev/antd-layout`을 사용하여 모두 가져올 수 있습니다. 예를 들면 다음과 같습니다.
+
+```tsx
+import { LazyImage } from "@adminui-dev/antd-layout"
+```
+
+## LazyImage 
+지연 로딩되는 이미지 컴포넌트입니다. 플레이스홀더가 없으며 로딩 후 페이드인 애니메이션이 표시됩니다. `img`에서 `React.ImgHTMLAttributes<HTMLImageElement>` 속성을 상속받습니다. 사용법:
+
+```tsx
+import { LazyImage } from "@adminui-dev/antd-layout"
+
+const imgStyles:React.CSSProperties = {
+    position:"absolute",
+    transition:"width 0.3s, height 0.3s, opaticy 0.3s"
+}
+export default(){
+    return(
+        <div>
+            <LazyImage style={imgStyles} 
+              src="/images/skins/park-waves-dark/aside-bg-dark.webp" 
+              alt="aisde-bg.webp" />
+        </div>
+    )
+}
+```
+
+추가 속성:
+| 매개변수 이름 | 유형 | 기본값 | 설명 |
+|-------|-------|-------|-------|
+|hasChild|`boolean`|-|언패킹용|
+
+## SpinImage 
+`Spin` 효과가 있는 지연 로딩 이미지 컴포넌트입니다. 플레이스홀더가 있습니다. 예시:
+```tsx
+import { SpinImage } from "@adminui-dev/antd-layout"
+
+export default(){
+    return(
+        <div>
+            <SpinImage src="/images/welcome.webp" alt="welcome.webp" />
+        </div>
+    )
+}
+```
+
+추가 속성:
+| 매개변수 이름 | 유형 | 기본값 | 설명 |
+|-------|-------|-------|-------|
+|hasChild|`boolean`|-|언패킹용|
+
+## LazyAvatar
+`Avatar` 컴포넌트를 지연 로딩합니다. `return` 및 `receive` 매개변수는 `ant-design`의 `Avatar` 컴포넌트(https://ant.design/components/avatar-cn#avatar)의 기본 매개변수입니다. 예시:
+```tsx
+import { LazyAvatar } from "@adminui-dev/antd-layout"
+
+export default(){
+    return(
+        <div>
+            <LazyAvatar 
+              shape="square" 
+              size={32} 
+              src="/images/user.webp"
+              alt="user.webp" />
+        </div>
+    )
+}
+```
+
+## LazyPage
+페이지 지연 로딩을 위한 컴포넌트로, `react.lazy`를 재캡슐화하고 `nprogress` 진행률 표시줄을 추가했습니다. 진행률 표시줄은 일반적으로 경로를 설정할 때 사용됩니다. 사용 예시:
+
+```ts [src/routes.ts]
+import { LazyPage } from "@adminui-dev/antd-layout"
+import { createBrowserRouter,redirect } from "react-router"
+
+const DashboardLayout = LazyPage(()=>import("@/layouts"))
+const WelcomePage = LazyPage(()=>import("@/pages/welcome"))
+
+const routers = createBrowserRouter(
+    [
+       {path:"/",Component:DashboardLayout,children:[
+            {path:"/welcome",Component:WelcomePage}
+       ]}
+    ]
+)
+export { routers }
+
+---
+
+# Docs
+
+## AI 스킨
+
+Source: /ko/skins/ai.html
+
+::: v-pre
+<div class="skins-page VPContent">
+    <div class="skins-toolbar">
+        <h2>AI 스킨</h2>
+        <article>이건 제가 AI 개발 과정 중에 직접 디자인한 스킨들이에요, 😂 진짜예요!!! 👉<a href="https://example.adminui.dev/system/skins">더</a></article>
+    </div> 
+    <div class="skins-grid">    
+        <a href="https://example.adminui.dev/welcome?skinName=crimsonOrbit">
+            <img src="/images/skins-icon/crimson-orbit-dark.svg" alt="crimson-orbit-dark" />  
+            <span>
+                <span class="name">CrimsonOrbit</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/7 17:00</span>            
+            </span>
+        </a>
+        <a href="https://example.adminui.dev/welcome?skinName=midnightOwl">
+            <img src="/images/skins-icon/midnight-owl-dark.svg" alt="midnight-owl-dark" />  
+            <span>
+                <span class="name">MidnightOwl</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/7 16:02</span>            
+            </span>
+        </a>
+        <a href="https://example.adminui.dev/welcome?skinName=smokyPurple">
+            <img src="/images/skins-icon/smoky-purple-light.svg" alt="smoky-purple-light" />  
+            <span>
+                <span class="name">SmokyPurple</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/7 15:02</span>            
+            </span>
+        </a>
+        <a href="https://example.adminui.dev/welcome?skinName=winterFrost">
+            <img src="/images/skins-icon/winter-frost-light.svg" alt="winter-frost-light" />  
+            <span>
+                <span class="name">WinterFrost</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/7 02:48</span>            
+            </span>
+        </a>
+        <a href="https://example.adminui.dev/welcome?skinName=autumnMaple">
+            <img src="/images/skins-icon/autumn-maple-light.svg" alt="autumn-maple-light" />  
+            <span>
+                <span class="name">AutumnMaple</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/7 02:32</span>            
+            </span>
+        </a> 
+        <a href="https://example.adminui.dev/welcome?skinName=coolSummer">
+            <img src="/images/skins-icon/cool-summer-light.svg" alt="cool-summer-light" />  
+            <span>
+                <span class="name">CoolSummer</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/7 02:04</span>            
+            </span>
+        </a>         
+        <a href="https://example.adminui.dev/welcome?skinName=pinkRomance">
+            <img src="/images/skins-icon/pink-romance-light.svg" alt="pink-romance-light" />  
+            <span>
+                <span class="name">PinkRomance</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/6 03:12</span>            
+            </span>
+        </a> 
+        <a href="https://example.adminui.dev/welcome?skinName=springVitality">
+            <img src="/images/skins-icon/spring-vitality-light.svg" alt="spring-vitality-light" />  
+            <span>
+                <span class="name">SpringVitality</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/6 01:43</span>            
+            </span>
+        </a> 
+        <a href="https://example.adminui.dev/welcome?skinName=vintageBrown">
+            <img src="/images/skins-icon/vintage-brown-light.svg" alt="vintage-brown-light.svg" />  
+            <span>
+                <span class="name">VintageBrown</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/4 05:32</span>            
+            </span>
+        </a>
+        <a href="https://example.adminui.dev/welcome?skinName=pinkBlossomLight">
+            <img src="/images/skins-icon/pink-blossom-light.svg" alt="pink-blossom-light" />  
+            <span>
+                <span class="name">PinkBlossomLight</span>
+                <span class="author">Copilot</span>
+                <span class="date">2026/12/3 02:28</span>            
+            </span>
+        </a>   
+    </div>
+</div>
+
+---
+
+## 시스템 스킨
+
+Source: /ko/skins/system.html
+
+::: v-pre
+<div class="skins-page VPContent">
+    <div class="skins-toolbar">
+        <h2>시스템 스킨</h2>
+        <article>adminui.dev에서 제공하는 시스템 스킨입니다. 설치 방법: `npx create-antd-skin skinName`; 자세한 내용은 [링크/참고 자료 필요]를 참조하십시오.👉<a href="/zh/docs/guide/theme-skin">테마 스킨 문서</a></article>
+    </div> 
+    <div class="skins-grid">
+        <a href="https://example.adminui.dev/welcome?skinName=redWavesLight">
+            <img src="/images/skins-icon/red-waves-icon-light.webp" alt="webp" />  
+            <span>
+                <span class="name">RedWavesLight</span>
+                <span class="author">zhouwenqi</span>
+                <span class="date">2026/12/2 17:22</span>            
+            </span>
+        </a>
+        <a href="https://example.adminui.dev/welcome?skinName=greenWoodsLight">
+            <img src="/images/skins-icon/green-skin-icon-light.webp" alt="webp" />  
+            <span>
+                <span class="name">GreenWoodsLight</span>
+                <span class="author">zhouwenqi</span>
+                <span class="date">2026/12/1 14:26</span>            
+            </span>
+        </a>
+        <a href="https://example.adminui.dev/welcome?skinName=parkWavesDark">
+            <img src="/images/skins-icon/park-waves-icon-dark.webp" alt="webp" />  
+            <span>
+                <span class="name">ParkWavesDark</span>
+                <span class="author">zhouwenqi</span>
+                <span class="date">2026/10/2 12:18</span>               
+            </span>
+        </a>
+        <a href="https://example.adminui.dev/welcome?skinName=parkWavesLight">
+            <img src="/images/skins-icon/park-waves-icon-light.webp" alt="webp" />  
+            <span>
+                <span class="name">ParkWavesLight</span>
+                <span class="author">zhouwenqi</span>
+                <span class="date">2025/9/12 14:19</span>              
+            </span>
+        </a>       
+        <a href="https://example.adminui.dev/welcome?skinName=parkWavesSider">
+            <img src="/images/skins-icon/park-waves-icon-sider.webp" alt="webp" />            
+            <span>
+                <span class="name">ParkWavesSider</span>
+                <span class="author">zhouwenqi</span>
+                <span class="date">2026/8/22 19:34</span>              
+            </span>
+        </a>
+        <a href="https://example.adminui.dev/welcome?skinName=blueSkyDark">
+            <img src="/images/skins-icon/sky-icon-dark.webp" alt="webp" />            
+            <span>
+                <span class="name">BlueSkyDark</span>
+                <span class="author">zhouwenqi</span>
+                <span class="date">2026/8/21 21:28</span>              
+            </span>
+        </a>
+        <a href="https://example.adminui.dev/welcome?skinName=blueSkyLight">
+            <img src="/images/skins-icon/sky-icon-light.webp" alt="webp" />            
+            <span>
+                <span class="name">BlueSkyLight</span>
+                <span class="author">zhouwenqi</span>
+                <span class="date">2026/8/20 15:39</span>              
+            </span>
+        </a>       
+    </div>
+</div>
+
+---
+
+===
+
+# adminui.dev (ja) - Full Context
+
+> Intelligent scaffolding for back-end, middle-end, and SaaS systems
+
+# 概要
+
+## antd-layout とは
+
+Source: /ja/docs/introduction/what-is-antd-layout.html
+
+# AntdLayout とは？
+AntdLayout（`@adminui-dev/antd-layout`）は、[Ant Design](https://ant.design/) および [React Router](https://reactrouter.com/) をベースに構築されたフロントエンド・レイアウト・コンポーネントです。完全オープンソースであり、柔軟かつ豊富なレイアウト構成やスタイルを備えています。また、テーマ（スキン）のカスタマイズにも対応しており、独自の要件が求められる管理画面（バックオフィス）やWebダッシュボードのプロジェクトに最適です。以下、`antd-layout` と呼びます。
+
+🎉 [デモを見る](https://demo.adminui.dev)
+
+## レイアウト・コンポーネント
+フロントエンド・フレームワークにおいて、ページ（またはレイアウト用コンポーネント）は通常 `src/layouts` ディレクトリに配置されます。`antd-layout` はコンポーネントとしてレイアウト・ファイルに追加して使用します。設定パラメータを調整することで、プロジェクト全体の各ページに多彩なスタイルを適用でき、非常に高い柔軟性を実現します。 ### コンポーネントの特長
+- 多様なレイアウトおよび詳細な属性制御に対応
+- 動的なモノクローム・テーマの切り替えに対応
+- カスタム・テーマ（スキン）に対応
+- i18n（国際化）に対応
+- ブランドロゴのサイズや色調（色深度）の制御
+- ユーザーアイコン（アバター）の配置に関する詳細な制御
+- 基本コントロールに至るまでのきめ細かなアイコン制御
+### サポートする `CLI` ツール
+- [`adminui-cli`](https://github.com/zhouwenqi/adminui-cli) - Webフロントエンドの雛形（スキャフォールド）を迅速に構築するためのツール。AI大規模モデル（LLM）からの呼び出しを想定した、非対話型 `CLI` です。
+- [`create-antd-layout`](https://github.com/zhouwenqi/create-antd-layout) - 様々な規模のテンプレートを使用して、Webフロントエンドの雛形を迅速に構築・初期化します。
+- [`create-antd-skin`](https://github.com/zhouwenqi/create-antd-skin) - `adminui-dev/antd-layout` を使用して構築されたWebプロジェクト向けに、豊富なシステム・スキン（テーマ）を提供します。
+
+## 技術スタック
+- Node.js (22+)
+- React (19.2+)
+- react-intl (8.0)
+- React Router (7.11)
+- Ant Design (6.1.1)
+- Vite (7.0+)
+
+## 適したユースケース
+- シングルページ・レイアウトの管理画面（バックオフィス・システム）
+- 独自UIを備えたダッシュボード・プロジェクト
+- SaaS管理システム
+- [Ant Design](https://ant.design/) をベースに開発されるシステム
+
+## 適さないユースケース
+- サーバーサイドレンダリング（SSR）が必要なプロジェクト
+- サイト全体を静的化（SSG）する必要があるプロジェクト
+- エンドユーザーが自由にレイアウトを構成できるプラットフォーム
+
+---
+
+## クイックスタート
+
+Source: /ja/docs/introduction/getting-started.html
+
+# クイックスタート
+基本的な開発環境として、[`Node.js`](https://nodejs.org) バージョン 22 以上が必要です。
+
+## インストール方法 1（推奨）
+`create-antd-layout@latest` を使用して直接インストールします。あらかじめ設定されたテンプレートが豊富に用意されており、迅速かつ簡単にセットアップを行えます。例:
+```bash
+npx create-antd-layout@latest your-project
+```
+
+## インストール方法 2
+既存のプロジェクトへの統合
+### 1. プロジェクトに `@adminui-dev/antd-layout` を追加する
+::: code-group
+```bash [npm]
+npm i @adminui-dev/antd-layout
+```
+
+```bash [pnpm]
+pnpm i @adminui-dev/antd-layout
+```
+
+```bash [yarn]
+yarn add @adminui-dev/antd-layout
+```
+
+```bash [bun]
+bun add @adminui-dev/antd-layout
+```
+
+### 2. 必要な依存関係を追加する
+```json [package.json]
+"dependencies": {
+  "@adminui-dev/antd-layout": "^1.12.0", // [!code highlight]
+  "@ant-design/colors": "^7.2.1",
+  "nprogress": "^0.2.0",
+  "antd": "^6.1.1",
+  "react": "^19.2.0",
+  "react-dom": "^19.2.0",
+  "react-intl": "^8.0.4",
+  "react-router": "^7.11.0"
+}
+```
+### 3. グローバルルーティングを設定する
+::: code-group
+```tsx [App.tsx]
+// src/App.tsx
+
+import { Suspense } from 'react';
+import { PageLoading } from '@adminui-dev/antd-layout';
+import 'nprogress/nprogress.css';
+import { RouterProvider } from 'react-router';
+import { routers } from './routes';
+
+function App() {  
+  return (
+    <>
+      <Suspense fallback={<PageLoading />}>
+        <RouterProvider router={routers} />
+      </Suspense>
+    </>
+  )
+}
+
+export default App
+```
+
+```tsx [routes.ts]
+// src/routes.ts
+
+import { LazyPage } from "@adminui-dev/antd-layout"
+import { createBrowserRouter,redirect } from "react-router"
+
+const DashboardLayout = LazyPage(()=>import("@/layouts"))
+const LoginPage = LazyPage(()=>import("@/pages/login"))
+const ConfigPage = LazyPage(()=>import("@/pages/system/config"))
+const LogsPage = LazyPage(()=>import("@/pages/system/logs"))
+const OrderPage = LazyPage(()=>import("@/pages/transaction/order"))
+const ProductPage = LazyPage(()=>import("@/pages/transaction/product"))
+const WelcomePage = LazyPage(()=>import("@/pages/welcome"))
+
+const routers = createBrowserRouter(
+    [
+       {path:"/",Component:DashboardLayout, children:[
+        {index:true,loader:()=>redirect("/welcome")},
+        {path:"welcome",Component:WelcomePage},
+        {path:"system",children:[
+            {index:true,loader:()=>redirect("/system/config")},
+            {path:"config",Component:ConfigPage},
+            {path:"logs",Component:LogsPage}
+        ]},
+        {path:"transaction",children:[
+            {index:true,loader:()=>redirect("/transaction/order")},
+            {path:"order",Component:OrderPage},
+            {path:"product",Component:ProductPage}
+        ]}
+       ]},
+       { path:"/login",Component:LoginPage }
+    ]
+)
+export { routers }
+```
+
+### 4. レイアウトファイルでのコンポーネントの使用と設定
+
+::: code-group
+```tsx [index.tsx]
+// src/layout/index.tsx
+
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import import menuData from "./menuData";
+
+export default function(){
+  // レイアウト設定
+  const layoutConfig:LayoutConfig = {
+    disabledLocale: true,
+      largeBrand: true,
+      brandInfo: {
+      logo: "/vite.svg",
+      name: "adminui.dev",
+      title: "@adminui-dev/antd-layout"
+    },
+    userInfo: {
+      uid: "AdminUI",
+      title: "zhouwenqi@me.com",
+      avatar: "https://api.dicebear.com/9.x/miniavs/svg?seed=8"
+    }
+  }
+  return(
+    <>
+      <AntdLayout layoutConfig={layoutConfig} menuData={menuData} />
+    </>
+  )
+}
+
+```
+
+```tsx [menuData.tsx]
+// src/layout/menuData.tsx
+
+import type { MenuData } from "@adminui-dev/antd-layout";
+import { DashboardOutlined, 
+  SmileOutlined, BlockOutlined,
+  CarryOutOutlined,
+  ProductOutlined, 
+  DesktopOutlined, 
+  CodeOutlined,
+  SettingOutlined
+} from "@ant-design/icons"; 
+const menuData:MenuData = {
+  name:"",
+  path:"/",
+  label:"Dashboard",
+  icon:<DashboardOutlined />,
+  children:[
+    {name:"welcome",path:"welcome",label:"Welcome",icon:<SmileOutlined />},
+    {name:"transaction",path:"transaction",label:"Transaction",icon:<BlockOutlined />,children:[
+      {name:"order",path:"order",label:"Order",icon:<CarryOutOutlined />},
+      {name:"product",path:"product",label:"Product",icon:<ProductOutlined />},
+    ]},
+    {name:"system",path:"system",label:"System",icon:<DesktopOutlined />,children:[
+      {name:"config",path:"config",label:"Config",icon:<SettingOutlined />},
+      {name:"logs",path:"logs",label:"Logs",icon:<CodeOutlined />},
+    ]},
+  ]
+}
+
+export default menuData
+```
+
+> 注記:
+> 1. [`ant-design`](https://ant.design/)、[`react`](https://reactjs.org/)、[`react-router`](https://reactrouter.com/) などの依存ライブラリや環境が必要です。
+> 2. メニューデータ `menuData.tsx` は、配列ではなく `オブジェクト` を返します。
+
+## インストール方法 3 (adminui-cli)
+[`adminui-cli`](https://github.com/zhouwenqi/adminui-cli) は、主にAI大規模言語モデル（LLM）での利用を想定した、非対話型のインストールプロセスを提供します。詳細については、こちらのドキュメントを参照してください: [`https://github.com/zhouwenqi/adminui-cli`](https://github.com/zhouwenqi/adminui-cli)
+
+---
+
+# 開発ガイド
+
+## レイアウトコンポーネント
+
+Source: /ja/docs/guide/layout-component.html
+
+# レイアウトコンポーネント
+中核となるコンポーネント `<AntdLayout />` は、レイアウト（通常 `src/layouts` 配下）に配置されます。複数設置することも可能ですが、それぞれの状態やエフェクトは互いに独立しています（ブラウザに保存される設定情報なども含まれます）。レイアウトコンポーネントを使用すると、すべてのページに設定済みのメニュー、ツールバー、およびブランド情報が適用されます。使用する前に、あらかじめ [`ルーティング`](./router-menu) および [`メニュー`](./router-menu#配置菜单) に関するプロパティやパラメータを設定しておく必要があります。設定項目は、「プロパティ」と「子要素タグ」の2種類に分かれています。
+
+## 使用例
+```tsx [src/layouts/index.tsx]
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import type { LayoutConfig, MenuData } from "@adminui-dev/antd-layout"
+
+/** menu data */
+const menuData:MenuData = {
+    name:"",
+    path:"/",
+    label:"Dashboard",
+    children:[
+        {name:"welcome",path:"welcome",label:"Welcome"},
+        {name:"transaction",path:"transaction",label:"Transaction",children:[
+            {name:"order",path:"order",label:"Order"},
+            {name:"product",path:"product",label:"Product"},
+        ]}
+    ]
+}
+export default function(){  
+    // layout config
+    const layoutConfig:LayoutConfig = {
+        disabledLocale:true,
+        layoutType:"leftMenu",  
+        primaryColor:"#4dbae9"        
+    }
+    return(
+        <>
+            <AntdLayout layoutConfig={layoutConfig} menuData={menuData} />
+        </>
+    )
+}
+```
+
+## レイアウト構成
+`<AntdLayout />` コンポーネントを使用すると、ページは「トップバー」、「サイドバー」、「コンテンツ」という3つのセクションに分割されます。コンテンツエリアが最も広く、主に `pages/*` 内のページコンテンツが表示されます。トップバーとサイドバーには主にメニューが表示され、設定プロパティに応じてスタイルが変化します。「スキンテーマ」を使用している場合は、コンテンツ全体の最下層スロットにスキン要素が読み込まれます。また、これらの3つのセクションは、設定に応じて透過やぼかし（ブラー）を適用することが可能です。 
+### レイアウトパネル
+- `トップバー`：`<HeaderToolbarExtra />`、ブランド情報、ユーザー情報、[`メニュー`](./router-menu) を表示します。
+- `サイドバー`：`<AsideHeader />`、`<AsideFooter />`、ブランド情報、ユーザー情報、[`メニュー`](./router-menu) を表示します。サイドバーは、手動または自動（レスポンシブ）で折りたたむことが可能です。
+- `コンテンツ`：パンくずリスト、タイトル、フッター、ページコンテンツを表示します。
+### レイアウトメニュー
+- [`LayoutConfig`](./layout-config#layoutconfig).`splitMenu` を有効にすると、メニューが両方の場所に表示されます。また、[`LayoutConfig`](./layout-config#layoutconfig).`layoutType` の設定に応じて、メインメニューがトップバー（`headMenu`）またはサイドバー（`leftMenu`）のどちらに表示されるかが決まります。 - [`LayoutConfig`](./layout-config#layoutconfig).`noneHeader` を有効にすると、メニューは強制的にサイドバーに表示され、分割されたサブメニューやトップバーは表示されなくなります。そのため、この設定を使用する際はメニューの分割（`splitMenu`）を有効にしないでください。この機能は、左右レイアウトを高度にカスタマイズするためのものです。例えば、全体的なレイアウトを `shadcn/ui` の「Sidebar」のようなスタイルにカスタマイズする場合、設定例は以下のようになります。
+
+```tsx [src/layouts/index.tsx]
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import type { LayoutConfig } from "@adminui-dev/antd-layout"
+
+export default function layout(){
+    const layoutConfig:LayoutConfig = {    
+        "layoutType":"leftMenu",
+        "collapsedPosition":"top",
+        "avatarPosition":"leftBottom",
+        "theme":"system",
+        "visibleBreadcrumbIcon":"none",
+        "asideMenuGroup":true,
+        "primaryColor":"#222222",
+        "asideMenuInline":true,
+        "splitMenu":false,
+        "disabledLocale":false,
+        "menuItemSelectColor":"invert",
+        "largeBrand":true,
+        "noneHeader":true,
+        "headerTransparent":true,
+        "asideTransparent":true,
+        "hideTitle":true,
+        "containerMargin":8
+    }
+    return(        
+        <AntdLayout layoutConfig={layoutConfig}></AntdLayout>        
+    )
+}
+```
+**Sidebarスタイルに関する説明**
+- `"noneHeader":true`：トップメニューバーを非表示にします。
+- `"splitMenu":false`：メニューを分割しないように強制します（分割を有効にするとサブメニューが表示されなくなります）。
+- `"layoutType":"leftMenu"`：メインメニューを強制的に左側に配置します。
+- `"asideMenuGroup":true`：メニュー項目が多い場合にグループ化します。
+- `"asideMenuInline":true`：メニューにスクロールバーを表示させたくない場合、サブメニューをフローティング（浮動）表示にします。
+- `"containerMargin":8`：コンテナ内のコンテンツとページ端の間に余白（マージン）を設けます。
+- `"asideTransparent":true`：サイドバーを透過（透明）にします。
+-より見栄えを良くしたい場合は、[`スキンテーマ`](./theme-skin)を使用して背景エフェクトを追加できます。
+
+### 固有要素
+- `全画面表示ボタン`：ページを全画面表示にするためのコンポーネントです。トップバーのツールバー最右端に固定されており、非表示にすることはできませんが、[`アイコンの変更`](#iconcomponents)は可能です。
+- `折りたたみボタン`：サイドバーを手動で折りたたむためのコンポーネントです。[`LayoutConfig`](./layout-config#layoutconfig).collapsedPosition を通じて表示位置を調整でき、[`アイコンの変更`](#iconcomponents)も可能です。
+### ブランド情報
+ブランドロゴおよび情報（[`LayoutConfig`](./layout-config#layoutconfig).`brandInfo`）を表示するコンポーネントです。レイアウトスタイル（[`LayoutConfig`](./layout-config#layoutconfig).`layoutType`）に応じて表示位置（トップバーまたはサイドバー）が自動的に切り替わりますが、常に左上に配置されます。[`LayoutConfig`](./layout-config#layoutconfig).`largeBrand` を設定することでロゴを大きく表示できるほか、マウスホバー時に `<AntdLayout.BrandPopoverContent>` の内容を表示することも可能です。
+### ユーザー情報
+ログインユーザーのアイコン（[`LayoutConfig`](./layout-config#layoutconfig).`userInfo`）を表示するコンポーネントです。[`LayoutConfig`](./layout-config#layoutconfig).`avatarPosition` を設定して表示位置を変更したり、非表示にしたりできます。マウスホバー時には `<AntdLayout.AvatarPopoverContent>` の内容が表示されます。
+
+## プロパティ
+プロパティは主に初期化パラメータを設定するためのものであり、その大部分は動的な変更に対応しています。 | パラメータ名 | 型 | デフォルト値 | 説明 |
+|-------|-------|-------|-------|
+|layoutConfig|[`LayoutConfig`](./layout-config#layoutconfig)|-|[レイアウト設定](./layout-config)（テーマモード、テーマカラー、レイアウトタイプ、メニュー表示形式などを含む）|
+|menuData|`MenuData`|-|[メニュー](./router-menu#menudata)設定データ|
+|themeSkins|[`ThemeSkin[]`](./theme-skin#themeskin)|-|[カスタムスキン](./theme-skin#自定义皮肤主题)リソース|
+|localeMessages|[`Record<string, LocaleMessage>`](./locales#localeMessage)|-|[i18n（国際化）](./locales)データ|
+|locale|`string`|-|ロケールを強制指定（例: `en-US`）|
+|theme|[`Theme`](./layout-config#theme)|-|テーマモード（明暗）を強制指定（例: `light`）|
+|layoutIcons|[`IconComponents`]()|-|組み込み要素のアイコン設定|
+|disabledStorageConfig|`bool`|`false`|ローカルストレージへの設定保存を無効化|
+> プロパティとして直接指定された値は `layoutConfig` パラメータの設定よりも優先され、`setLayoutConfig` を使用した変更は反映されません。
+
+## 子要素タグ
+子要素として、ユーザー情報、ブランド情報、拡張ツールバーコンポーネントなど、UIコンポーネントを含む要素を配置できます。
+
+```tsx [src/layouts/index.tsx]
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import { 
+  CarryOutOutlined, 
+  ProductOutlined, 
+  DesktopOutlined 
+} from "@ant-design/icons"
+
+export default function layout(){
+    return(
+        <>
+            <AntdLayout layoutConfig={...} menuData={...}>                
+                <AntdLayout.HeaderToolbarExtra> 
+                    <Button icon={<CarryOutOutlined />}></Button>
+                    <Button icon={<ProductOutlined />}></Button>
+                    <Button icon={<DesktopOutlined />}></Button>
+                </AntdLayout.HeaderToolbarExtra>
+            </AntdLayout>
+        </>
+    )
+}
+```
+  
+| パラメータ名 | 型 | デフォルト値 | 説明 |
+|-------|-------|-------|-------|
+|BrandPopoverContent|`ReactNode`|-|ブランドPopoverのコンテンツ|
+|AvatarPopoverContent|`ReactNode`|-|ユーザーPopoverのコンテンツ|
+|HeaderToolbarExtra|`ReactNode[]`|-|ツールバーの拡張コンテンツ|
+|AsideHeader|`ReactNode[]`|-|サイドバーヘッダーのコンテンツ|
+|AsideFooter|`ReactNode[]`|-|サイドバーフッターのコンテンツ|
+|Footer|`ReactNode`|-|メインコンテンツのフッター|
+|SlotContent|`ReactNode[]`|-|レイアウトに影響を与えないスロットコンテンツ|
+> 注意: `SlotContent` に配置されるコンテンツはレイアウトの外側に位置するため、`<Drawer />` や `<Modal />` のようなフローティング（浮動）するコンポーネントのみ使用可能です。フック（Hooks）と組み合わせてグローバルなコンポーネントを配置するのに適しています。
+
+## IconComponents
+パラメータは要素数2の配列である必要があります（状態の切り替えに使用）。要素数が足りない場合は機能せず、多すぎる場合は余分な要素は無視されます。
+
+| パラメータ名 | 型 | デフォルト値 | 説明 |
+|-------|-------|-------|-------|
+|fullScreenIcons|`ReactNode[]`|-|全画面表示ボタンのアイコン|
+|collapsedIcons|`ReactNode[]`|-|サイドバー折りたたみボタンのアイコン|
+|mobileAsideIcons|`ReactNode[]`|-|モバイル用サイドバー開閉ボタンのアイコン|
+|expandIcon|`ReactNode[]`|-|メニュー展開アイコン|
+|itemMoreIcon|`ReactNode`|-|「その他」オプションアイコン|
+
+---
+
+## ルーティングとメニュー
+
+Source: /ja/docs/guide/router-menu.html
+
+# ルーティングとメニュー
+メニューはレイアウトコンポーネントの中核です。`antd-layout` のメニューはルーティング構造に基づいて手動で設定する必要があり、ルーティングには [react-router](https://reactrouter.com/) を使用します。
+
+## ルートの遅延読み込み（Lazy Loading）
+ルートを遅延読み込み（Lazy Loading）したい場合は、[Data Mode](https://reactrouter.com/start/data/routing) を使用してルーティングを設定し、`antd-layout` が提供する [`LazyPage`](./buildin-component#lazypage) ローディングメソッドを組み合わせてルートを構成します。
+
+```ts [src/routers.ts]
+import { LazyPage } from "@adminui-dev/antd-layout"
+import { createBrowserRouter, redirect } from "react-router"
+
+const DashboardLayout = LazyPage(()=>import("@/layouts"))
+const OrderPage = LazyPage(()=>import("@/pages/transaction/order"))
+const ProductPage = LazyPage(()=>import("@/pages/transaction/product"))
+const WelcomePage = LazyPage(()=>import("@/pages/welcome"))
+
+const routers = createBrowserRouter(
+    [
+       { path:"/", Component:DashboardLayout, children: [
+        { index:true, loader:()=>redirect("/welcome") },
+        { path:"welcome", Component:WelcomePage },     
+        { path:"transaction", children:[
+            { index:true, loader:()=>redirect("/transaction/order") },
+            { path:"order", Component:OrderPage },
+            { path:"product", Component:ProductPage }
+        ] }
+       ] }
+    ]
+)
+export { routers }
+```
+次に、このルーティング設定をプロジェクトのルートノードに適用します。その際、`nprogress.css` スタイルを含めるようにしてください。遅延読み込み中は、ページ上部にプログレスバーが表示されるようになります。 
+```tsx [src/App.tsx]
+import { Suspense } from 'react';
+import './App.css';
+import 'nprogress/nprogress.css';
+import { RouterProvider } from 'react-router';
+import { routers } from './routes';
+
+function App() {  
+  return (
+    <>
+      <Suspense>
+        <RouterProvider router={routers} />
+      </Suspense>
+    </>
+  )
+}
+
+export default App
+```
+ルーティング設定の詳細については、[react-router公式サイト](https://reactrouter.com/start/data/route-object) を参照してください。
+
+## メニューの設定
+メニューはルーティング構造に基づいて設定し、`antd-layout` レイアウトコンポーネントに組み込みます。
+```tsx [src/layouts/index.tsx]
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import type { LayoutConfig, MenuData } from "@adminui-dev/antd-layout"
+
+const menuData:MenuData = {
+    name:"",
+    path:"/",
+    label:"Dashboard",
+    children:[
+        { name:"welcome", path:"welcome", label:"Welcome" },
+        { name:"transaction", path:"transaction", label:"Transaction", children:[
+            { name:"order", path:"order", label:"Order" },
+            { name:"product", path:"product", label:"Product" },
+        ]}
+    ]
+}
+
+export default function(){      
+    // layout config
+    const layoutConfig:LayoutConfig = {
+        disabledLocale:true,
+        largeBrand:true,    
+    }
+    return(
+        <>
+            <AntdLayout layoutConfig={layoutConfig} menuData={menuData} />
+        </>
+    )
+}
+
+```
+> 注意：メニューのルートノードは、配列（array）ではなくオブジェクト（object）として返す必要があります。
+
+### アイコン
+アイコンを指定するプロパティは `icon` であり、`Component` オブジェクトとして渡します。アイコンは別途インストールする必要があります。主要なアイコンライブラリはすべてサポートされていますが、公式の `@ant-design/icons` または `lucide-react` の使用を推奨します。また、ネイティブの `img` 要素や `svg` オブジェクトも使用可能です。デザインの一貫性を保つため、アイコンのセットは1種類に統一することをお勧めします。
+- アイコンライブラリを使用する例：
+```tsx
+import type { MenuData } from "@adminui-dev/antd-layout"
+import { DashboardOutlined, SmileOutlined } from "@ant-design/icons"
+
+export const menuData:MenuData = {
+    name:"",
+    path:"/",
+    label:"Dashboard",
+    icon:<DashboardOutlined />
+    children:[
+        {name:"welcome", path:"welcome", label:"Welcome", icon:<SmileOutlined />}        
+    ]
+}
+```
+- `img` や `svg` を使用する例：
+```tsx
+import type { MenuData } from "@adminui-dev/antd-layout"
+import reactIcon from "@/assets/react.svg"
+
+export const menuData:MenuData = {
+    name:"",
+    path:"/",
+    label:"Dashboard",
+    icon:<img src={reactIcon} />
+    children:[
+        {name:"welcome", path:"welcome", label:"Welcome", icon:<img src="/smile.png">}        
+    ]
+}
+```
+以下のように記述することも可能です。
+```tsx
+{ icon:<svg /> }
+```
+> 注意：`icon` に幅（width）や高さ（height）のスタイルを直接指定しないでください。幅と高さは、[`LayoutConfig`](./layout-config#layoutconfig).`menuIconSize` によって動的に制御されるようにしてください。 ❗誤った例：
+```tsx
+{ icon:<img src="vite.svg" style="width:20px" />}
+// または
+{ icon:<SmileOutlined size={20} />}
+```
+
+### メニューの国際化
+メニューの国際化データは、レイアウトコンポーネントの国際化設定である `localeMessages` と連動して有効になります。キー（`key`）は `path` と `name` を組み合わせて自動的に生成されます。すべてのメニュー国際化データのキーは `menu.` で始まるというルールがあり、ルートメニューは `menu.` となります（これはパンくずリストにも表示されます）。メニューの国際化データは、通常 `menus.ts` という独立したファイルにまとめます。例：
+::: code-group
+```ts [src/locales/en-US/menus.ts]
+export default {
+    "menu.":"Dashboard",  // [!code highlight]
+    "menu.login":"Login",    
+    "menu.welcome":"Welcome",  
+    "menu.workbench":"Workbench",
+    "menu.workbench.notifications":"Notifications",
+    "menu.workbench.monitoring":"Monitoring",
+    "menu.workbench.report":"Report",
+    "menu.workbench.report.visit":"Visit",
+    "menu.workbench.report.sales":"Sales",
+    "menu.workbench.logs":"Logs",
+    "menu.workbench.logs.login":"Login logs",
+    "menu.workbench.logs.operation":"Operation logs"
+}
+```
+
+```ts [src/locales/zn-CN/menus.ts]
+export default {
+    "menu.":"仪表盘",    // [!code highlight]
+    "menu.login":"登录",
+    "menu.welcome":"欢迎页",
+    "menu.workbench":"工作台",    
+    "menu.workbench.notifications":"我的消息",
+    "menu.workbench.monitoring":"数据监控",
+    "menu.workbench.report":"统计报表",
+    "menu.workbench.report.visit":"访问统计",
+    "menu.workbench.report.sales":"销售统计",
+    "menu.workbench.logs":"日志记录",
+    "menu.workbench.logs.login":"登录日志",
+    "menu.workbench.logs.operation":"操作日志"
+}
+```
+
+> メニューの国際化を無効にする：[レイアウト設定](./layout-config)にて `disabledLocale` を `true` に設定します。
+> 国際化を無効にした場合、メニュー名は `label` の値が表示されます。
+
+## メニュープロパティ
+### MenuData
+| パラメータ名 | 型 | デフォルト値 | 説明 |
+|-------|-------|-------|-------|
+|name|`string`|-|**一意の名称**。ルートノードに対応します。|
+|label|`string`|-|表示名|
+|path|`string`|-|ナビゲーションルート（パス）|
+|layout|`boolean`|true|レイアウトメニューを適用するかどうか|
+|background|`boolean`|true|スキン背景を適用するかどうか|
+|icon|`ReactNode`|-|アイコンコンポーネント|
+|selectedIcon|`ReactNode`|-|選択時のアイコンコンポーネント|
+|extra|`ReactNode`|-|拡張コンポーネント（例: ``、`<Tag>` など）|
+|params|`Record<string,string>`|-|ルートパラメータ|
+|children|`MenuData[]`|-|サブメニュー|
+> - メニュー構造は3階層を超えないようにすることをお勧めします。可能な限り明確かつ直感的で、合理的な構成にしてください。
+> - `layout` が `false` の場合、そのメニューパスに対応するページでは、レイアウトスタイルとメニューが非表示（適用外）になります。
+> - `background` が `false` の場合、そのメニューパスに対応するページでは、テーマスキン（背景）が非表示（適用外）になります。
+
+---
+
+## レイアウト設定
+
+Source: /ja/docs/guide/layout-config.html
+
+# レイアウト設定
+レイアウト設定 `LayoutConfig` は、レイアウトコンポーネント `<AntdLayout />` の初期化および動的なパラメータのほぼすべてを網羅しています。これらの設定は基本的に後から動的に変更可能ですが、特定のシナリオにおいては意図的に変更が制限されるパラメータも存在します。設定情報は、ルーティングに基づいてブラウザのローカルストレージ (`localStorage`) に保存することが可能です。設定を変更する際は、専用のメソッド (`setLayoutConfig`) を使用する必要があります。
+
+また、`setLayoutConfig` メソッドを通じて関連パラメータを動的に変更できるほか、`layoutConfig` を介してパラメータの変更をリアルタイムで取得することも可能です。これらを利用するには、それぞれ設定更新用のメソッド (`setLayoutConfig`) と、読み取り専用のフック (`useConfigState`) を使用します。 
+
+## レイアウト設定の初期化
+レイアウトコンポーネントに最初に読み込まれる設定パラメータ
+
+```tsx [src/layouts/index.tsx]
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import type { LayoutConfig } from "@adminui-dev/antd-layout"
+
+const layoutConfig:LayoutConfig = {
+    layoutType:"leftMenu",  
+    asideMenuInline:true,
+    hideAsideMenuDataEmpty:true,
+    skinName:"parkWavesLight",
+    collapsedPosition:"center",
+    menuIconSize:16,
+    disabledLocale:false,
+    menuItemSelectColor:"default",
+    largeBrand:true,
+}
+export default function(){    
+    return(
+      <AntdLayout layoutConfig={layoutConfig} menuData={...} />        
+    )
+}
+```
+
+## レイアウト設定の動的な変更
+これには以下の2つのパターンがあります：
+1. コンポーネントの外部でステート管理（非推奨）
+```tsx [src/layouts/index.tsx]
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import { menuData } from "./menuData"
+
+export default function(){    
+    const [config,setConfig] = useState<LayoutConfig>(
+    {
+        layoutType:"leftMenu",  
+        asideMenuInline:true
+    })
+
+    useEffect(()=>{
+        setConfig({...config, layoutType:'headMenu' })
+    },[])
+    
+    return(
+      <AntdLayout layoutConfig={config} menuData={menuData} />        
+    )
+}
+```
+> 技術的には可能ですが、全く推奨されません。なぜなら、シナリオによっては設定パラメータを[ブロック（無効化/固定）](#配置阻断)する必要があるためです。 2. コンポーネント内部でフックを使用してレイアウトパラメータを変更する（推奨）
+```tsx [src/layouts/index.tsx]
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import { menuData } from "./menuData"
+
+export default function(){    
+    const config:LayoutConfig = {
+        layoutType:"leftMenu",  
+        asideMenuInline:true
+    }
+    return(
+      <AntdLayout layoutConfig={config} menuData={menuData} />        
+    )
+}
+```
+
+その後、ページ内でフック [`useConfigAction`](./layout-hook/#useconfigaction) と専用メソッド `setLayoutConfig` を使用して変更を行います。
+
+> `setLayoutConfig` フック関数を実行するたびに、レイアウト設定パラメータはデフォルトで `localStorage` に保存されます。保存時のキーは、現在のレイアウトのルートパス（`/` または `/main`）となります。`disabledStorageConfig` を `true` に設定すると、この保存メカニズムを無効化できます。
+
+## 設定の制御（上書き・固定）
+プロジェクトの要件によっては、初期レイアウト設定だけで十分な場合もあれば、特定のパラメータを動的に変更する必要がある場合、あるいは変更したパラメータを保存しておき、ページのリロードや次回アクセス時に前回の状態を維持したい場合などがあります。こうしたケースでは、設定の自動保存や適用を制御（ブロック）する必要があります。例：
+- ブラウザのローカルストレージに保存される設定パラメータ
+- 多言語対応（国際化）や、明るさ（ライト/ダークモード）の自動切り替え
+- カスタムテーマ（スキン）のプリロード
+- 強制的な国際化設定（複数の言語が利用可能であっても、特定の1言語のみの使用を許可する場合など）
+
+> - レイアウトコンポーネントで `disabledStorageConfig` を `true` に設定してブラウザへの保存を無効にすると、ページをリロードした際に変更した設定情報は失われます。
+> - デバッグ時に `localStorage` 内の設定を使用したくない場合は、手動で削除する必要があります。レイアウトごとに設定が保存されるため、複数存在している可能性がある点に注意してください。 
+
+## プロパティと型
+### LayoutConfig
+| パラメータ名 | 型 | デフォルト値 | 説明 |
+|-------|-------|-------|-------|
+|layoutType|[`LayoutType`](#layoutType)|leftMenu|レイアウトタイプ|
+|primaryColor|`string`|rgb(65, 127, 251)|グローバルテーマカラー|
+|theme|`Theme`|system|レイアウトテーマ|
+|locale|`string`|en-US|ロケール（言語）|
+|skinName|`string`|-|現在のスキン名|
+|headerHeight|`number`|56|ヘッダーの高さ|
+|asideWidth|`number`|260|サイドバーの最大幅|
+|colorLink|`string`|rgb(65, 127, 251)|リンクの色|
+|menuIconSize|`number`|16|メニューアイコンのサイズ|
+|menuFontSize|`number`|14|メニューのフォントサイズ|
+|containerMargin|`number`|0|コンテナの外側の余白|
+|compact|`bool`|false|コンパクトレイアウト|
+|splitMenu|`bool`|false|メニューの上下分割|
+|flated|`bool`|false|フラットモード|
+|noneHeader|`bool`|false|ヘッダーの非表示|
+|largeBrand|`bool`|false|ブランドロゴの拡大|
+|asideMenuInline|`bool`|false|サイドメニューのインライン表示|
+|asideMenuGroup|`bool`|false|サイドメニューのグループ化|
+|disabledLocale|`bool`|false|国際化（i18n）の無効化|
+|hideBorder|`bool`|false|境界線の非表示|
+|hideTitle|`bool`|false|タイトルの非表示|
+|hideFooter|`bool`|false|フッターの非表示|
+|hideBreadcrumb|`bool`|false|パンくずリストの非表示|
+|asideTransparent|`bool`|false|サイドメニューの透過|
+|headerTransparent|`bool`|false|ヘッダーの透過|
+|containerTransparent|`bool`|false|コンテナの透明化|
+|asideBlur|`bool`|false|サイドメニュー背景のぼかし|
+|headerBlur|`bool`|false|ヘッダー背景のぼかし|
+|containerBlur|`bool`|false|コンテナ背景のぼかし|
+|hideAsideMenuDataEmpty|`bool`|false|サイドメニューが空の場合に非表示|
+|menuItemSelectColor|[`MenuItemSelectColor`](#menuitemselectcolor)|default|メニュー選択時のスタイル|
+|collapsedPosition|[`Position`](#position)|center|折りたたみボタンの位置|
+|avatarPosition|[`AvatarPosition`](#avatarPosition)|rightTop|アバターの位置|
+|visibleBreadcrumbIcon|[`BreadcrumbIconVisible`](#breadcrumbiconvisible)|none|パンくずリストのアイコン表示設定|
+|userInfo|[`UserInfo`](#userinfo)|-|ユーザー情報|
+|brandInfo|[`BrandInfo`](#brandinfo)|-|ブランド情報|
+
+### LayoutType
+- leftMenu `string` - 左側メインメニュー
+- headMenu `string` - ヘッダーメインメニュー
+
+### Theme
+- light `string` - ライトモード
+- dark `string` - ダークモード
+- system `string` - システム設定に準拠
+
+### MenuItemSelectColor
+- default `string` - デフォルト
+- primary `string` - テーマカラー
+- invert `string` - 反転色
+
+### Position
+- top `string` - 上部
+- center `string` - 中央
+- bottom `string` - 下部
+
+### AvatarPosition
+- none `string` - 非表示
+- rightTop `string` - 右上
+- leftBottom `string` - 左下
+
+### BreadcrumbIconVisible
+- none `string` - 非表示
+- first `string` - 最初の項目のみ
+- all `string` - すべての項目
+
+### UserInfo
+- id `number` - 主キー
+- uid `string` - ユーザー名
+- title `string` - タイトル
+- permissions `string[]` - 権限リソース
+- avatar `string/ReactNode` - アバター
+
+### BrandInfo
+- id `number` - 主キー
+- name `string` - 名称
+- title `string` - タイトル
+- url `string` - URL
+- logo `string | ReactNode` - ロゴ
+
+---
+
+## グローバル・フック
+
+Source: /ja/docs/guide/layout-hook.html
+
+# グローバル・フック
+グローバル・フックとは、`<AntdLayout>` 内で使用される `antd-layout` 提供のフックを指します。これらは、グローバルなレイアウトやコンテナに関するメソッドおよび状態を扱うために使用されます。取得方法：
+```tsx [src/pages/welcome.tsx]
+import { useConfigAction, useConfigState } from '@adminui-dev/antd-layout';
+
+export default function(){    
+    const { layoutConfig } = useConfigState() // [!code highlight] read-only 
+    const { setLayoutConfig } = useConfigAction() // [!code highlight] write
+
+    const onUpdateChange=()=>{
+      setLayoutConfig({
+        ...layoutConfig,
+        layoutType:'headMenu'
+      });
+    }
+    return(
+        <div>
+            <p>primaryColor: {layoutConfig.primaryColor}</p>
+            <p>layoutType: {layoutConfig.layoutType}</p>
+            <p>
+              <button onClick={()=>{onUpdateChange()}}>Update</button>
+            </p>
+        </div>
+    )
+}
+```
+## useConfigAction
+レイアウト設定を変更するためのメソッドを取得するフックです。例：
+```tsx
+export default function() { 
+    const { setLayoutConfig, setLocale } = useConfigAction();
+    const onConfigChange=()=>{
+      setLayoutConfig({
+        ...layoutConfig,
+        primaryColor:'#ff6600'
+      })
+    }
+    return(
+        <div>
+            <button onClick={()=>{onConfigChange()}}>Config</button>
+            <button onClick={()=>{setLocale('en-US')}}>Locale</button>
+        </div>
+    )
+}
+```
+
+** 戻り値 **
+- setLayoutConfig [`(config:LayoutConfig)=>void`](./layout-config#layoutconfig) - レイアウト設定パラメータを更新します
+- setLocale `(locale:string)=>void` - ロケール（言語設定）を更新します
+
+## useConfigState
+レイアウト設定、テーマ、言語設定などのデータを取得するフックです。例：
+```tsx
+import { useConfigState } from '@adminui-dev/antd-layout';
+export default function() { 
+    const { layoutConfig,locale } = useConfigState(); // [!code highlight]
+    return(
+        <div>
+            <div>layoutType:{ layoutConfig.layoutType }</div>
+            <div>theme:{ layoutConfig.theme }</div>
+            <div>locale:{ locale }</div>
+        </div>
+    )
+}
+```
+** 戻り値 **
+- layoutConfig [`LayoutConfig`](./layout-config#layoutconfig) - レイアウト設定パラメータ
+- locale `string` - 現在のロケール（言語）
+- originalConfig [`LayoutConfig`](./layout-config#layoutconfig) - 元のレイアウト設定パラメータ
+- themeSkin [`ThemeSkin`](./theme-skin#themeskin) - 現在のスキン情報
+- themeSkinMap `Record<SkinType,ThemeSkin[]>` - すべてのスキン情報
+- languages [`Language[]`](./locales#language) - 現在読み込まれている言語のリスト
+- menuDataMap `Record<string,MenuData[]>` - すべてのスキン情報
+
+## useContainerOutlet
+コンテナコンテンツに関連するフック。使用例：
+```tsx
+import { useContainerOutlet } from '@adminui-dev/antd-layout';
+export default function() { 
+    const { ltitle, footer } = useContainerOutlet(); // [!code highlight]
+    return(
+        <div>
+            <h2>{ title }</h2>
+            { footer }
+        </div>
+    )
+}
+```
+** 戻り値 **
+- title `string` - タイトル
+- breadcrumbData `any[]` - パンくずリストのデータ
+- footer `ReactNode` - コンテナページ内のフッターコンテンツ
+- toolbar `ReactNode` - コンテナ内のツールバーコンテンツ
+
+## useMainCollapsed
+サイドメニューの折りたたみ状態を取得するフック。`boolean` 値を返します。使用例：
+```tsx
+import { useMainCollapsed } from '@adminui-dev/antd-layout';
+export default function() { 
+    const collapsed = useMainCollapsed(); // [!code highlight]
+    return(
+        <div>
+            { collapsed ? <label>submit</label> : <button>Submit</button> }
+        </div>
+    )
+}
+```
+
+## useBrandPopover
+ブランドPopover（ポップオーバー）用フック。使用例：
+```tsx
+import { useBrandPopover } from '@adminui-dev/antd-layout';
+export default function() { 
+    const { close } = useBrandPopover(); // [!code highlight]   
+    return(
+        <div>
+            <button onClick={()=>{ close() }}>Close</button>
+        </div>
+    )
+}
+```
+** 戻り値 **
+- close `()=>void`- ブランドPopoverを閉じる
+
+## useAvatarPopover
+ユーザーPopover用フック。使用例：
+```tsx
+import { useAvatarPopover } from '@adminui-dev/antd-layout';
+export default function() { 
+    const { close } = useAvatarPopover();  // [!code highlight]  
+    return(
+        <div>
+            <button onClick={()=>{ close() }}>Close</button>
+        </div>
+    )
+}
+```
+** 戻り値 **
+- close `()=>void`- ユーザーPopoverを閉じる
+
+> `useConfigAction` および `useConfigState` を除く他のフックは、`<Container />` [コンテナコンポーネント](./container) の内部で使用した場合にのみ有効です。
+
+## グローバルフックのカスタマイズ
+[`zustand`](https://zustand.docs.pmnd.rs/) を使用してコンポーネントの状態管理を作成し、そのコンポーネントをレイアウトコンポーネント [`<SlotContent />`](./layout-component#子要素タグ) の拡張スロットに配置することで、アプリケーション全体で利用できるようになります。
+
+::: code-group
+```tsx [Drawers.tsx]
+// コンポーネントの状態を定義する
+import { AntdLayout } from "@adminui-dev/antd-layout";
+import { ProfileDrawer, UserDrawer } from "@/components/Drawers";
+
+export type User = {
+    id: number,
+    uid: string,
+    realName: string,
+    avatarUrl: string,
+    email?: string,
+    disabled?: boolean,
+    lastDate?: string,
+    createDate: string
+}
+type UserState = {
+  openDetails: boolean;
+  detailsRecord?: User;
+  showDetails: (user?: User) => void;
+  hideDetails: () => void;
+};
+const useUserStore = create<UserState>((set) => ({
+  openDetails: false,
+  detailsRecord: undefined,
+  showDetails: (user) => set({ detailsRecord: user, openDetails: true }),
+  hideDetails: () => set({ openDetails: false }),
+}));
+
+function UserDetailsDrawer(props:DrawerProps&{user?:User}){
+  return (
+    <>
+      <Drawer {...props} title="User details">
+          <Descriptions bordered items={...} />
+      </Drawer>
+    </>
+  )
+}
+
+function UserDrawer() {
+  const openDetails = useUserStore((s) => s.openDetails);
+  const detailsRecord = useUserStore((s) => s.detailsRecord);
+  const hideDetails = useUserStore((s) => s.hideDetails);
+  return <UserDetailsDrawer 
+    dept={detailsRecord} 
+    open={openDetails} 
+    onClose={hideDetails} size={500} />;
+}
+export { useUserStore, UserDrawer }
+```
+
+```tsx{10} [index.tsx]
+// コンポーネントの組み込み
+import { AntdLayout } from "@adminui-dev/antd-layout";
+import { UserDrawer } from "@/components/Drawers";
+
+export default function () {
+  ...
+  return(
+    <AntdLayout layoutConfig={...}  menuData={...}>                    
+        <AntdLayout.SlotContent> 
+            <UserDrawer />
+        </AntdLayout.SlotContent>
+    </AntdLayout>
+  )
+}
+
+```
+
+```tsx [welcome.tsx]
+// 使用（他のページと同様）
+import { useUserStore, UserDrawer } from "@/components/Drawers";
+export default function () {  
+  const user = { 
+    id:7, 
+    uid:"Scapegoat", 
+    realName:"Scapegoat",
+    email:"zhouwenqi@me.com", 
+    avatarUrl:"https://api.dicebear.com/9.x/miniavs/svg?seed=8", 
+    lastDate:'2022/12/8 23:24',
+    createDate:'2022/12/8 23:24'
+  }
+  const showUserDetails=()=>{
+    useUserStore.getState().showDetails(user); // [!code highlight]
+  }
+  return(
+    <div>
+      <button onClick={()=>{showUserDetails()}}>User details</button>
+    </div>
+  )
+}
+```
+
+> 注意：`SlotContent` に組み込まれたコンテンツが意図せずレイアウトを押し広げてしまうのを防ぐため、ここではフローティング（浮動）状態の `div` でラップしています。もし、コンポーネントがレイアウトに悪影響を与えないと確信している場合、あるいはこのフローティング層が逆にレイアウトに悪影響を及ぼすような場合は、`hasChild` プロパティを追加することで、このラッパー（外側の層）を取り除くことができます：`<AntdLayout.SlotContent hasChild>`
+
+---
+
+## Container コンポーネント
+
+Source: /ja/docs/guide/container.html
+
+# Container コンポーネント
+`antd-layout` が提供する `Container` コンポーネントは、全体的なレイアウトにシームレスに統合されるよう設​​計されたラッパーコンポーネントです。これを使用することで、透過処理やぼかし（ブラー）効果を含め、一貫した UI スタイルを確保できます。利用を強く推奨しており、必要に応じて任意のページに追加可能です。Container には、標準化されたタイトル、パンくずリスト、フッター、および組み込みフックが含まれています。また、プロパティを通じて個別に設定できるため、非常に柔軟性が高いコンポーネントです。
+## Container の使用方法
+Container はページ内のルートノードとして使用してください。1 ページにつき 1 つのみ配置可能です。 
+
+```tsx{5,9} [src/pages/welcome.tsx]
+import { Container } from '@adminui-dev/antd-layout';
+
+export default function(){ 
+    return(
+        <Container mode="panel">
+            <div>
+                <h1>Welcome</h1>
+            </div>
+        </Container>
+    )
+}
+```
+
+## Container のプロパティ
+Container の外観を制御するために使用します。
+| プロパティ | 型 | デフォルト値 | 説明 |
+|-------|-------|-------|-------|
+|mode|`ContainerMode`|inline|Container の外観。主にマージンを制御します。|
+|stretch|`ContainerStretch`|inline|Container の高さの伸縮モード。|
+|hideBorder|`bool`|false|境界線（ボーダー）の表示・非表示を制御します。|
+|hideTitle|`bool`|false|タイトルの表示・非表示を制御します。|
+|hideBreadcrumb|`bool`|false|パンくずリストを非表示にします。|
+|hideFooter|`bool`|false|フッターを非表示にします。| |title|`string`|-|タイトルを上書きします。|
+|transparent|`bool`|false|コンテナの背景を透明にします。|
+> `Container` コンポーネントにおける `hideFooter`、`hideBreadcrumb`、および `hideTitle` プロパティは、現在のページにのみ適用されます。
+> レイアウトコンポーネント内での設定は、グローバルに適用されます。
+```tsx [src/layouts/index.tsx]
+const layoutConfig: LayoutConfig = {
+    hideFooter: true,
+    hideBreadcrumb: true,
+    hideTitle: true
+}
+```
+
+### ContainerMode
+- inline `string` - コンテナにマージンが設定されません。
+- box `string` - コンテナに Ant Design 標準のパディングが適用されます。
+- panel `string` - `box` モードを拡張し、内側に境界線（ボーダー）を追加します。
+> `panel` モードには境界線と背景が含まれますが、タイトル、パンくずリスト、フッターは、その境界線の外側に配置されます。
+
+### ContainerStretch
+- inline `string` - コンテナおよびパネルの高さが `auto` に設定されます。
+- auto `string` - パネルの高さが `auto` に設定されます。
+- fill `string` - コンテナとパネルの両方の高さが、利用可能なスペースいっぱいに拡張されます。
+> `panel` モードの状態でフッターを確認すると、それぞれの違いがわかります。 
+
+```tsx [src/pages/container.tsx]
+import { Container, useConfigState } from "@adminui-dev/antd-layout";
+import type {ContainerStretch,ContainerMode} from "@adminui-dev/antd-layout";
+import { Checkbox, Result, Segmented, Space } from 'antd';
+import { useState } from 'react';
+
+export default function(){    
+  const {layoutConfig} = useConfigState();
+  const [mode,setMode]= useState<ContainerMode>()
+  const [stretch,setStretch] = useState<ContainerStretch>()
+
+  const [hideTitle,setHideTitle]= useState(layoutConfig.hideTitle)
+  const [hideBreadcrumb,setHideBreadcrumb] = useState(layoutConfig.hideBreadcrumb)
+  const [hideFooter,setHideFooter] = useState(layoutConfig.hideFooter)
+    return (
+        <Container mode={mode} stretch={stretch} hideTitle={hideTitle} hideBreadcrumb={hideBreadcrumb} hideFooter={hideFooter}>
+            <Result
+                status="info"
+                title="Set container style!"
+                subTitle="Each<Container/>component can have three basic styles and can display the title bar and breadcrumb navigation separately."
+                extra={[
+                    <Segmented key="mode_segmented" defaultValue={mode} options={["inline","box","panel"]} onChange={(e)=>{setMode(e as ContainerMode)}} />
+                ]} />
+                <div style={{textAlign:"center",padding:"0px 0px 12px 0px"}}>
+                <h4>Set container stretch for height</h4>
+                    <div>
+                        <Space>
+                            <Segmented disabled={mode!="panel"} key="stretch_segmented" defaultValue={stretch} options={["inline","auto","fill"]} onChange={(e)=>{setStretch(e as ContainerStretch)}} />
+                        </Space>
+                    </div> 
+                    <h4>Set the display of breadcrumbs, title, and footer for the current page separately</h4>
+                    <div style={{display:"flex",justifyContent:"center"}}>
+                        <Space>              
+                            <Checkbox defaultChecked={!hideFooter} checked={!hideFooter} onClick={()=>{setHideFooter(!hideFooter)}}>Footer</Checkbox>
+                            <Checkbox defaultChecked={!hideBreadcrumb} checked={!hideBreadcrumb} onClick={()=>{setHideBreadcrumb(!hideBreadcrumb)}}>Breadcrumb</Checkbox>
+                            <Checkbox defaultChecked={!hideTitle} checked={!hideTitle} onClick={()=>{setHideTitle(!hideTitle)}}>Title</Checkbox>                    
+                        </Space>                 
+                    </div>                    
+                </div>
+        </Container>
+    )
+}
+```
+
+## コンテナ用フック
+このコンテナには、それに対応するフックもいくつか用意されています。これらについては、「[グローバルなフック](./layout-hook#usemaincollapsed)」のセクションで説明しています。
+
+---
+
+## 国際化
+
+Source: /ja/docs/guide/locales.html
+
+# 国際化
+`antd-layout` の国際化は `react-intl` を使用して実装されており、`ant-design` の構造と可能な限り整合性を保つように設計されています。 ## 国際化データ
+データは一箇所にまとめて `src/locales` ディレクトリに配置し、言語名（ロケール名）ごとにファイルを分けて管理します。データ量が多い場合は、ページや業務機能ごとにさらに細分化しても構いません。例えば、`menus.ts` には[メニューの国際化](./router-menu#メニューの国際化)データを、`pages.ts` にはページ関連の国際化データを、`components.ts` にはコンポーネント関連の国際化データを格納するといった具合です。ただし、これらのルールは必須ではなく、あくまで管理を明確にしやすくするためのものです。最終的にレイアウトコンポーネントへ渡す際のデータ構造が正しければ問題ありません。また、Ant Design コンポーネントの国際化データも統合して含める必要があります。以下に例を示します。
+
+::: code-group
+```ts [zh-CN.ts]
+// src/locales/zh-CN.ts
+
+import components from "./zh-CN/components";
+import menus from "./zh-CN/menus";
+import pages from "./zh-CN/pages";
+    
+export default {
+    ...menus,
+    ...pages,
+    ...components,
+    "skin.blue.label":"蔚蓝天空"
+}
+```
+
+```ts [en-US.ts]
+// src/locales/en-US.ts
+
+import components from "./en-US/components";
+import menus from "./en-US/menus";
+import pages from "./en-US/pages";
+    
+export default {
+    ...menus,
+    ...pages,
+    ...components,
+    "skin.blue.label":"Azure sky"
+}
+```
+
+レイアウトでの国際化データの使用
+```tsx [src/layouts/index.tsx]
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import type { LayoutConfig, LocaleMessage } from "@adminui-dev/antd-layout"
+import menuData from "./menuData"
+import antdZhCN from 'antd/locale/zh_CN'
+import antdEnUS from 'antd/locale/en_US'
+import zhCN from "@/locales/zh-CN"
+import enUS from "@/locales/en-US"
+
+const localeMessages:Record<string,LocaleMessage> = {   
+    "zh-CN":{
+        locale:antdZhCN.locale,
+        name:"简体中文",
+        flag:"🇨🇳",
+        messages:zhCN, // [!code highlight]         
+        antdLocale:antdZhCN  // [!code highlight]  
+    },
+    "en-US":{
+        locale:antdEnUS.locale,
+        name:"English",
+        flag:"🇺🇸",
+        messages:enUS, // [!code highlight]
+        antdLocale:antdEnUS // [!code highlight]  
+    },
+}
+const layoutConfig:LayoutConfig = {
+    layoutType:"leftMenu",  
+    asideMenuInline:true,        
+}
+
+export default function(){
+    return(
+        <AntdLayout 
+          layoutConfig={...} 
+          menuData={...} 
+          localeMessages={localeMessages} />
+    )
+}
+```
+
+> 注意：`localeMessages` の `key` を間違えないようにしてください。言語名の命名規則については、適宜確認をお願いします。
+>
+> また、`ant-design` 自体もコンポーネントの国際化設定（`import antdZhCN from 'antd/locale/zh_CN'` など）をインポートする必要があるため、ここではそれらをまとめて統合しています。
+
+## コンテンツの国際化
+一般的な手法をそのまま使用します。
+
+::: code-group
+```tsx [useIntl]
+import { useIntl } from 'react-intl'
+
+export default function(){
+    const intl = useIntl()
+    const skinName = intl.formatMessage({id:`skin.blue.label`})   // [!code highlight]  
+    return(
+        <span>{skinName}</span>
+    )
+}
+```
+
+```tsx [FormattedMessage]
+import { FormattedMessage } from 'react-intl'
+
+export default function(){
+    return(
+        <FormattedMessage
+            id='skin.blue.label'
+            description='skin name'
+            defaultMessage='blue'
+            />
+    )
+}
+
+```
+
+## 国際化（i18n）の切り替え
+上記の設定は、プロジェクトがサポートする言語を定義したものです。[`レイアウトコンポーネント`](./layout-component) はデフォルトで `en-US` を使用するか、ブラウザのクライアントストレージに保存された言語設定を読み込みます。また、共通フック内の [`setLocale`](./layout-hook#useconfigaction) を使用して言語を切り替えることができます。
+
+```tsx [src/pages/welcome.tsx]
+setLocale("zh-CN")
+```
+
+## 言語リストの取得
+[useConfigState](./layout-hook#useconfigstate) を通じて、現在読み込まれている言語リスト（`languages`）を取得できます。これは言語切り替えUIの表示などに利用可能です。
+### Language
+- name `string` - 表示名
+- locale `string` - ロケール名（言語コード）
+- flag `string` - 国旗アイコン
+
+### LocaleMessageData
+- locale `string` - ロケール（言語コード）
+- name `string` - 名称
+- flag `string` - 国旗アイコン
+- messages `Record<string, string>` - ローカライズデータ
+
+### LocaleMessage
+- antdLocale `Locale` - Ant Design用国際化データ
+- locale `string` - ロケール（言語コード）
+- name `string` - 名称
+- flag `string` - 国旗アイコン
+- messages `Record<string, string>` - ローカライズデータ
+
+---
+
+## テーマとスキン
+
+Source: /ja/docs/guide/theme-skin.html
+
+# テーマとスキン
+`antd-layout`は、標準的なライトモード／ダークモードや単色テーマのサポートに加え、画像やアニメーションを活用することで、見た目を高度にカスタマイズできます。`shadcn-ui`風のスタイルに完全に変更することも可能です。
+- **テーマ (Theme)**: レイアウト全体の見た目を指します。`primaryColor`、`LayoutConfig`の設定、およびAnt Designの「デザイン・トークン (Design Tokens)」によって定義されます。
+- **スキン (Skin)**: レイアウトのベース層に、画像、SVG、アニメーションなどを含むカスタム・キャンバス・コンポーネントを組み込むことを指します。テーマの色設定、透過度、ぼかし（ブラー）などのエフェクトと組み合わせることで、よりリッチで魅力的なUI体験を実現できます。
+> 注: 本セクションでは「スキン」に焦点を当てて解説します。
+
+## システムスキン (System Skins)
+公式チームが提供する、あらかじめ用意されたスキンです。`npx create-antd-skin@latest`コマンドを使用して、プロジェクトに追加できます。新しいシステムスキンは定期的に追加されます。
+### システムスキンのインストール方法
+1. `npx create-antd-skin@latest <skin-name>` を実行します。
+2. `<skin-name>` が不明な場合は、省略して実行してください。利用可能なスキンの一覧が表示され、そこから選択できます。
+3. `LayoutConfig` 内の `skinName` プロパティにスキン名を指定することで、そのスキンを有効化できます。
+
+## カスタムスキン (Custom Skins)
+`antd-layout`が提供する `ThemeSkin` パラメータを活用して、独自のスキンを作成できます。特定のプロパティを設定し、画像ベースの背景などを組み込むことで、「スキン・コンポーネント」を構築可能です。作成したコンポーネントは、メニュー設定や国際化（i18n）データと同様にレイアウトへ統合でき、`LayoutConfig` 内の `skinName` プロパティに指定することで有効化されます。 ### デザインガイドライン
+「スキン」のデザインは、核となるビジュアルテーマを際立たせるものであるべきです。製品の主要なカラーパレットを軸とし、製品全体のコンセプトに沿ったデザイン要素で構成してください。主な検討事項は以下の通りです。
+- `layoutConfig` 内で `theme` タイプを定義します。ほとんどの場合（99%）、これを `system` に設定すべきではありません。独自にデザインされたスキン（画像ベースか描画ベースかを問わず）は、`light` モードと `dark` モードの両方に同時に対応することは難しいため、どちらか一方を選択する（あるいは、それぞれ専用のバージョンを2つ作成する）必要があります。
+- デザインはすっきりとさせ、純粋に装飾的なものに留めてください。ビジュアル要素が、UIのインタラクティブなコンポーネントの操作を妨げるようなことがあってはなりません。
+- 可能であれば、ラスター画像ではなく、CSS、SVG、またはCanvasを使用してください。
+- 画像ファイルサイズは最小限に抑えてください。`WebP` 形式を使用し、（`LazyImage` を介して）遅延読み込みを実装してください。
+- デザインアセットを他のページやコンポーネントで再利用できる可能性を考慮してください。例えば、スキンで使用した要素が、ログインページや登録ページでも必要になる場合があります。
+- `LayoutConfig` 内のプロパティ（`containerBlur`、`asideBlur`、`headerBlur`、`asideTransparent` など）を活用し、視覚的な奥行きやレイヤー感を演出してください。 ### カスタムスキン
+```tsx [src/components/skins/blueSkyDark.tsx]
+import type { ThemeSkin } from "@adminui-dev/antd-layout"
+
+const BackgroundElement = (<div>
+  <img style={{width:"100%"}} src="/images/skins/blue-sky/bg.webp" alt="bg.webp" />
+</div>)
+
+const blueSkyDark:ThemeSkin = {
+    "name":"blueSkyDark",    
+    "skinType":"custom",
+    "backgroundColor":"#090a0b",
+    "layoutConfig":{
+        "theme":"dark",
+        "primaryColor":"#4dbae9",        
+        "noneHeader":false,
+        "hideBorder":false,
+        "asideBlur":true,
+        "headerBlur":true,
+        "largeBrand":true,
+        "containerBlur":true,
+        "menuItemSelectColor":"primary",
+    },        
+    "logo":"/images/skins/blue-sky/app-logo-light.webp",
+    "icon":"/images/skins/blue-sky/skin-icon-dark.webp",
+    "backgroundContent":{ BackgroundElement }
+}
+export { blueSkyDark }
+```
+
+テーマスキンの中心となるコンポーネントは `backgroundContent` です。これには `JSX` 要素を指定できるほか、関数コンポーネントを使用して、より複雑で動的なエフェクトを実現することも可能です。
+```tsx [src/components/skins/blueSkyDark.tsx]
+import { LazyImage } from "@adminui-dev/antd-layout"
+import type { ThemeSkin } from "@adminui-dev/antd-layout"
+import { Grid } from "antd"
+const { useBreakpoint } = Grid
+
+const ImageBackground=()=>{  
+    const { xs } = useBreakpoint()
+    const leftStyle = xs ? {"height":"100%"} : {"width:":"260px"}    
+    return (
+       <div style={skinBgStyles}>
+            <LazyImage 
+              style={{...leftStyle,...imgStyles,top:"0px"}} 
+              src="/images/skins/park-waves-dark/aside-bg-dark.webp" 
+              alt="aisde-bg.webp" />
+            <LazyImage 
+              style={{...imgStyles,width:"90%",top:"0px",right:"0px"}} 
+              src="/images/skins/park-waves-dark/header-bg-dark.webp" 
+              alt="header-bg.webp" />
+            <LazyImage 
+              style={{...imgStyles,height:"80px",bottom:"0px",right:"0px"}} 
+              src="/images/skins/park-waves-dark/footer-bg-dark.webp" 
+              alt="footer-bg-dark.webp" />
+        </div>
+    )
+}
+
+const blueSkyDark:ThemeSkin = {
+    "name":"blueSkyDark",    
+    "skinType":"custom",
+    "backgroundColor":"#090a0b",
+    "layoutConfig":{
+        "theme":"dark",
+        "primaryColor":"#4dbae9",        
+        "noneHeader":false,
+        "hideBorder":false,
+        "asideBlur":true,
+        "headerBlur":true,
+        "largeBrand":true,
+        "containerBlur":true,
+        "menuItemSelectColor":"primary",
+    },        
+    "logo":"/images/skins/blue-sky/app-logo-light.webp",
+    "icon":"/images/skins/blue-sky/skin-icon-dark.webp",
+    "backgroundContent":<ImageBackground />
+}
+export { blueSkyDark }
+```
+上記の例では、サンプルとして、複数の画像の使用、レスポンシブ・ブレークポイント（`useBreakpoint`）、および画像の遅延読み込み（`LazyImage`）機能を取り入れています。
+> 1. `defineThemeSkin` メソッドを使用すると、設定がより簡単になります。
+> `const blueSkyDark  = defineThemeSkin({...})`
+> 2. `ThemeSkin` 内の `logo` パラメータは、[`LayoutConfig`](./layout-config/#layoutconfig) 内の [`BrandInfo`](./layout-config/#brandinfo) にある `logo` パラメータを上書きします。
+### スキンの使用
+```tsx [src/layouts/index.tsx]
+import { blueSkyDark } from "@components/skins/blueSkyDark"
+import { AntdLayout } from "@adminui-dev/antd-layout"
+...
+export default function(){   
+    // layout config
+    const layoutConfig:LayoutConfig = {
+        disabledLocale:true,
+        largeBrand:true,    
+        skinName:"blueSkyDark",  // [!code highlight] 使用皮肤
+    }
+    return(
+        <AntdLayout 
+          layoutConfig={layoutConfig} 
+          menuData={...} 
+          themeSkins={[blueSkyDark]} />        
+    )
+}
+```
+> スキンを有効にすると、`Theme` や `primaryColor` の切り替えはできなくなります。そのため、それらに関連する操作やコンポーネントは削除してください。
+> `themeSkins` は配列を受け取ります。これは、複数のスキンを定義できる可能性があるためです。 ### スキンの切り替え
+- 開発時や静的な切り替えを行う場合は、設定を行うだけで十分です：
+```tsx
+const layoutConfig:LayoutConfig = {
+    skinName:"blueSkyLight",
+}
+```
+- 動的に切り替える必要がある場合は、[`setLayoutConfig`](./layout-config#レイアウト設定の動的な変更) メソッドを使用します。
+```tsx [src/pages/welcome.tsx]
+import { 
+  setSkinConfig, 
+  useConfigAction, 
+  useConfigState 
+} from '@adminui-dev/antd-layout';
+
+export default function(){
+    const { setLayoutConfig } = useConfigAction();
+    const { layoutConfig } = useConfigState();
+    const onChangeSkin=()=>{
+        const config = setSkinConfig(layoutConfig,"blueSkyLight") // [!code highlight]  
+        setLayoutConfig({
+            ...config,
+            skinName:"blueSkyLight"
+        })
+    }
+    return(
+        <button onClick={()=>{onChangeSkin()}>Change</button>
+    )
+}
+```
+
+### スキンの解除
+スキンの無効化や解除を行うには、設定ファイルから `skinName:"blueSkyDark"` を削除します。動的に無効化したい場合は、フックを使用して `skinName` を `''`（空文字）に設定します：
+
+```tsx [src/pages/welcome.tsx]
+import { 
+  setSkinConfig, 
+  useConfigAction, 
+  useConfigState 
+} from '@adminui-dev/antd-layout';
+
+export default function(){
+    const { setLayoutConfig } = useConfigAction();
+    const { layoutConfig } = useConfigState();
+
+    const onCleanSkin=()=>{         
+        setLayoutConfig({
+            ...layoutConfig,
+            skinName:'' // [!code highlight]  
+        })
+    }
+    return(
+        <button onClick={()=>{onCleanSkin()}>Change</button>
+    )
+}
+```
+
+## スキンリソースの構造
+この構造により、システムにインストールされたスキンテーマと、独自に定義したスキンテーマの間で、一貫した仕様を保つことができます。
+```
+your-project/
+├── public/                                    # グローバルリソースディレクトリ
+│   └── images/                                #画像ディレクトリ
+│       └── skins/                             # スキンリソースディレクトリ
+│           ├── blue-sky-dark/                 # スキンリソースディレクトリの一つ
+│           │   ├── aside-bg-dark.webp         # 画像リソース
+│           │   ├── header-bg-dark.webp        # 画像リソース
+│           │   └── footer-bg-dark.webp        # 画像リソース
+│           └── blue-sky-light/                # 別のスキンリソースディレクトリ
+│               ├── aside-bg-light.webp        # 画像リソース
+│               ├── header-bg-light.webp       # 画像リソース
+│               └── footer-bg-light.webp       # 画像リソース
+├── src/                                       # プロジェクトコードディレクトリ
+│   ├── components/                            # プロジェクトコンポーネントディレクトリ
+│   │   └── warden-skins/                      # スキンテーマディレクトリ
+│   │       ├── blue-sky-dark/                 # スキンテーマの一つ
+│   │       │   └── index.tsx                  # スキンコンポーネント
+│   │       ├── blue-sky-light/                # 別のスキンテーマ
+│   │       │   └── index.tsx                  # スキンコンポーネント
+│   │       └── index.tsx                      # すべてのスキンコンポーネントをまとめてエクスポート
+│   ├── layouts/                               # レイアウトディレクトリ
+│   │   ├── index.tsx                          # レイアウトのメインコンポーネント（ここでスキンが読み込まれ、使用される）
+│   │   └── menuData.tsx
+│   ├── locales/                               # ローカライズ用ディレクトリ（スキンとは無関係）
+│   └── pages/                                 # ページディレクトリ（スキンとは無関係）
+├── tsconfig.json                              # スキンとは無関係
+└── package.json                               # スキンとは無関係
+```
+> スキンの「読み込み」と「使用」に関する説明：
+> `themeSkins={[blueSkyDark,blueSkyLight]}` は、レイアウトコンポーネントに2つのスキンを読み込んでいる状態ですが、まだ適用はされていません。設定ファイル `LayoutConfig` 内で特定のスキン（例: `skinName:"blueSkyDark"`）を指定して初めて、正式に有効化されます。 ## スキン属性
+### ThemeSkin
+| パラメータ名 | 型 | デフォルト値 | 説明 |
+|-------|-------|-------|-------|
+|name|`string`|-|**一意の名称**|
+|label|`string`|-|表示名|
+|author|`string`|-|作者|
+|description|`string`|-|説明|
+|publishDate|`string`|-|公開日|
+|skinType|[`SkinType`](#skinType)|custom|スキンの種類|
+|layoutConfig|[`LayoutConfig`](./layout-config#layoutconfig)|-|レイアウト設定|
+|antdToken|`json`|-|Ant Design公式トークン設定|
+|logo|`string / ReactNode`|-|ブランドロゴ|
+|icon|`string`|-|スキンのサムネイル（300×300）|
+|headerStyle|`string`|-|レイアウトヘッダーのスタイル|
+|asideStyle|`string`|-|レイアウトサイドバーのスタイル|
+
+> 注意：サムネイルは正方形である必要があります。円形に切り抜いたり、角を丸くしたりしないでください。
+
+### SkinType
+- system `string` - システムスキン（予約済み）
+- custom `string` - カスタムスキン
+
+---
+
+## ルーティングと認証
+
+Source: /ja/docs/guide/router-permission.html
+
+# ルーティングと認証
+本章では「ルーティングと認証」について解説します。ルーティングの詳細なルールについては、[react-router](https://reactrouter.com/) の [Data Mode](https://reactrouter.com/start/data/routing) を参照してください。`<AntdLayout />` コンポーネント自体は認証機能とは切り離されており（疎結合）、メニューデータを受け取るだけの役割を担います。そのため、「ルーティング」、「認証」、「メニュー」の設定は、`<AntdLayout />` に渡す前に完了させておく必要があります。認証ロジックは多岐にわたるため（サーバーサイドでの処理、フロントエンドとバックエンドの連携、あるいはルート単位の認証のみなど）、ここでは推奨される認証アプローチを提示します。実際のプロジェクトでは、それぞれの要件に応じて柔軟に適用してください。 ## カスタム認証
+フロントエンド側で認証を行う場合、以下のような認証フローを推奨します。
+1. ユーザーがログインし、認証情報（`token`）を取得します。
+2. レイアウトページへ遷移する前に、ルーティングのミドルウェア（`authMiddleware`）を通じて基本的な認証（`auth`）を行います。初回アクセス時にはAPIを呼び出してユーザー情報（保有する権限リソースを含む）を取得し、コンテキストにキャッシュとして保存します。
+3. 次に、別のミドルウェア（`permissionMiddleware`）を使用し、ユーザーの権限リソース（`user:{permissions:[...]`）と、ルート設定で定義された権限（`handle:[permissions:[...]`）を照合して検証を行います。検証を通過すると、ユーザーコンテキスト情報が提供されます。
+4. 検証通過後、ルートの`loader`を通じてユーザーコンテキスト情報が渡され、`メニューデータ`やページ単位の認証用ユーティリティが準備されます。
+5. 認証に基づいてメニュー項目を非表示にする必要がある場合は、元のルートデータとユーザー権限情報を用いて、メニューのフィルタリングや再生成を別途行う必要があります。
+6. 最後に、共通レイアウトページ（`<AntdLayout />`）へ遷移します。
+
+## `AntdRouterProvider` コンポーネントによる認証
+`@adminui-dev/antd-layout` のバージョンが  以上の場合は、`@adminui-dev/antd-router` の `<AntdRouterProvider />` コンポーネントを併用することで、認証とメニュー生成を自動化でき、より効率的かつ便利になります。このコンポーネントを使用すると、ルートとメニューを一箇所で定義できるほか、ユーザー情報の取得方法を設定するだけで済みます。別途ミドルウェアによる認証処理を記述する必要はありません。利用するには、まず `@adminui-dev/antd-router` をインストールしてください。
+::: code-group
+```bash [npm]
+npm i @adminui-dev/antd-router
+```
+
+```bash [pnpm]
+pnpm i @adminui-dev/antd-router
+```
+
+```bash [yarn]
+yarn add @adminui-dev/antd-router
+```
+
+```bash [bun]
+bun add @adminui-dev/antd-router
+```
+
+**使用例：**
+### 1. `ユーザー情報`および`トークン`の取得方法の設定：
+```ts [src/router/auth.ts]
+// src/router/auth.ts
+import type { UserInfo } from "@adminui-dev/antd-layout";
+import { createAuthStore } from "@adminui-dev/antd-router";
+
+export interface AppUser extends UserInfo {
+  username?: string;
+}
+
+/** One store per browser application/router instance. */
+export const authStore = createAuthStore<AppUser>({
+  getUser: async () => {
+    const token = localStorage.getItem("access_token");
+    const response = await fetch("http://localhost:3001/api/auth/me", {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    });
+
+    if (response.status === 401) return null;
+    if (!response.ok) throw new Error(`Failed to load current user: ${response.status}`);
+    return (await response.json()) as AppUser;
+  },
+});
+
+export function getAccessToken(): string | null {
+  return localStorage.getItem("access_token");
+}
+```
+> ユーザー情報である`AppUser`は、`permissions: string[]`フィールドを含む`UserInfo`を継承する必要があります。
+
+```json{7}
+{
+  id: "10001",
+  uid: "apple",
+  username: "apple",
+  nickname: "red apple",
+  email: "apple@me.com",
+  permissions: [
+    "dashboard:view",
+    "system:user:list",
+    "system:user:create",
+    "system:role:list",
+  ],
+}
+```
+
+### 2. ルートとメニューの設定
+`name`、`path`、`label` といったメニューのプロパティは、ルート設定から自動的に生成されます。メニューに関連するその他のパラメータや、特殊なパラメータは `handle` オブジェクト内で定義してください。なお、`<AntdLayout />` コンポーネントを使用するルートには、必ず `antd-layout: true` フラグを含める必要があります。これは、メニューツリーを正しく生成し、必要なミドルウェアを注入するために不可欠です。
+::: code-group
+```tsx{27} [src/router/routes.tsx]
+// src/router/routes.tsx
+import { LazyPage} from "@adminui-dev/antd-layout"
+import {createAntdBrowserRouter, type AdminRouteObject} from "@adminui-dev/antd-router"
+import { redirect } from "react-router"
+import { BrickWallShield } from "lucide-react"
+import { authStore, getAccessToken, type AppUser } from "./auth.js";
+
+const DashboardLayout = LazyPage(()=>import("@/layouts"))
+const LoginPage = LazyPage(()=>import("@/pages/login"))
+const OrderPage = LazyPage(()=>import("@/pages/transaction/order"))
+const ProductPage = LazyPage(()=>import("@/pages/transaction/product"))
+const WelcomePage = LazyPage(()=>import("@/pages/welcome"))
+const NotificationsPage = LazyPage(()=>import("@/pages/workbench/notifications"))
+const MonitoringPage = LazyPage(()=>import("@/pages/workbench/monitoring"))
+const NotFound = LazyPage(()=>import("@/pages/404"))
+const AccessFound = LazyPage(()=>import("@/pages/403"))
+/**
+ * global router data
+ * standard react-router solution
+ * reference: https://reactrouter.com/start/data/routing  
+ */
+const routers:AdminRouteObject[]=
+[
+    { 
+      path:"/",
+      Component:DashboardLayout,
+      handle:{ "antd-layout":true, label:"Dashboard" },   
+      children:[
+          {index:true,loader:()=>redirect("./welcome")},  
+          {path:"welcome",Component:WelcomePage},    
+          {path:"workbench",children:[
+              {index:true,loader:()=>redirect("./monitoring")},            
+              {path:"notifications",Component:NotificationsPage},
+              {path:"monitoring",Component:MonitoringPage,handle:{"permissions":["monitoring:view"]}}
+          ]},
+          {path:"transaction",children:[
+              {index:true,loader:()=>redirect("./order")},
+              {path:"order",Component:OrderPage,handle:{permissions:["amdin-order"]}},
+              {path:"product",Component:ProductPage,handle:{icon:<BrickWallShield />}}
+          ]}
+      ]
+    },  
+    { path:"/login",Component:LoginPage },   
+    { path:"/403",Component:AccessFound},   
+    { path:"*",Component:NotFound}
+]
+
+export const router = createAntdBrowserRouter<AppUser>(routers, {
+  auth: {
+    authStore,
+    getToken: () => getAccessToken(),
+    loginPath: "/login",
+    forbiddenPath: "/403",
+  },
+  basename: "/",
+});
+```
+```tsx{17} [src/layouts/index.tsx]
+import { AntdLayout } from "@adminui-dev/antd-layout"
+import type { LayoutConfig } from "@adminui-dev/antd-layout"
+
+const layoutConfig:LayoutConfig = {
+    layoutType:"leftMenu",  
+    asideMenuInline:true,
+    hideAsideMenuDataEmpty:true,
+    skinName:"parkWavesLight",
+    collapsedPosition:"center",
+    menuIconSize:16,
+    disabledLocale:false,
+    menuItemSelectColor:"default",
+    largeBrand:true,
+}
+export default function Dashboard(){    
+    return(
+      <AntdLayout layoutConfig={layoutConfig} />
+    )
+}
+```
+
+以下の点にご注意ください。
+- `<AntdLayout />` レイアウトを使用するルーターでは、`handle` プロパティ内に `antdLayout: true` を追加する必要があります。
+- `AdminRouteObject` は、元の `RouteObject` 構造を維持しつつ制約を加えたものです。標準の `RouteObject` をそのまま使用しても問題ありません。
+- `<AntdLayout />` コンポーネントを使用するルートでは、`handle` プロパティ内に `label` パラメータを指定する必要があります（ルートパスからは自動的にラベル値を生成できないため）。
+- 認証が不要なルートの場合は、`handle` プロパティ内に `public: true` を設定してください。
+- レイアウトメニューが不要なルートページの場合は、`handle` プロパティ内に `layout: false` を設定してください。
+- 背景テーマ（スキン）が不要なルートページの場合は、`handle` プロパティ内に `background: false` を設定してください。
+
+### 3. ルートデータを `AntdRouterProvider` にバインドする
+`App.tsx` にて、`<RouterProvider />` を `<AntdRouterProvider />` に置き換えてください。
+```tsx{11} [src/App.tsx]
+// src/App.tsx
+import './App.css'
+import { PageLoading } from '@adminui-dev/antd-layout'
+import { AntdRouterProvider } from '@adminui-dev/antd-router'
+import { router } from "./router/routes"
+import "nprogress/nprogress.css"
+
+function App() {  
+  return (
+    <>      
+      <AntdRouterProvider router={router} fallback={<PageLoading />} />
+    </>
+  )
+}
+export default App
+````
+### 4. `AntdLayout` コンポーネントの取り扱い
+デフォルトでは、`<AntdLayout />` はコンテキストからメニューデータを自動的に取得します。以前に `menuData` を明示的に設定していた場合は、その設定を削除してください。`<AntdLayout />` は、props を通じて提供されるメニューデータを常に優先するためです。 
+```ts
+export default function layout(){
+  return(
+    <>
+      <AntdLayout layoutConfig={layoutConfig} menuData={menuData} /> // [!code --]
+      <AntdLayout layoutConfig={layoutConfig} /> // [!code ++]
+    </>
+  )
+}
+```
+### 5. ページ内での認可（Authorization）
+`@adminui-dev/antd-router` には、ページ内での認可を行うためのフックが用意されており、UI ロジックをより細かく制御できます。使用例は以下の通りです。
+```tsx [src/pages/user.tsx]
+// src/pages/user.tsx
+import { usePermission } from "@adminui-dev/antd-router";
+export default function UserPage(){
+  const {
+    hasPermission,
+    hasAnyPermission,
+    hasAllPermissions,
+  } = usePermission();
+  return(
+    <div>
+      {hasPermission("user:create") && (
+        <Button>ユーザー作成</Button>
+      )}
+      
+      {hasAnyPermission(["user:edit", "user:delete"]) && (
+        <Button>ユーザー管理</Button>
+      )}
+      
+      {hasAllPermissions(["user:read", "user:export"]) && (
+        <Button>ユーザーエクスポート</Button>
+      )}
+    </div>
+  )
+}
+```
+
+## 関連プロパティ
+### AntdRouterProviderProps
+グローバルな Antd ルーターコンポーネントのプロパティ
+| プロパティ名 | 型 | デフォルト値 | 説明 |
+|-------|-------|-------|-------|
+|router|[`DataRouter`](https://reactrouter.com/api/data-routers/RouterProvider#router)|-|変換済みのルーティングデータ|
+|fallback|`ReactNode`|-|ページ読み込み中の表示用コンポーネント|
+
+### AuthState
+ユーザー認証
+| パラメータ名 | 型 | デフォルト値 | 説明 |
+|-------|-------|-------|-------|
+|user|[`User`](#user)|-|現在ログインしているユーザー情報|
+|status|[`AuthStatus`](#authstatus)|-|状態|
+|error|`unknown \| null`|-|ユーザー情報取得時の状態|
+
+### AuthStore
+ユーザー認証ストアオブジェクト
+| パラメータ名 | 型 | デフォルト値 | 説明 |
+|-------|-------|-------|-------|
+|getSnapshot|`() => AuthState<User>`|-|認証ユーザーのスナップショット情報|
+|getUser|`() => User \| null`|-|認証ユーザー情報|
+|subscribe|`(listener: () => void) => () => void`|-|認証状態の購読|
+|refreshUser|`(request?: Request) => Promise<User \| null>`|-|認証ユーザーの更新|
+|setUser|`(user: User) => void`|-|認証ユーザーの設定|
+|clear|`() => void`|-|認証状態のクリア|
+|reset|`() => void`|-|認証状態のリセット|
+
+### AuthStoreOptions
+ユーザー認証ストア作成用パラメータ
+| パラメータ名 | 型 | デフォルト値 | 説明 |
+|-------|-------|-------|-------|
+|getUser|` (request?: Request) => User \| null \| Promise<User \| null>`|-|ユーザー情報取得リクエスト|
+
+### AntdAuthOptions
+Antdルーティングに必要なユーザー認証パラメータ
+| パラメータ名 | 型 | デフォルト値 | 説明 |
+|-------|-------|-------|-------|
+|authStore|[`AuthStore<User>`](#authstore)|-|ユーザー認証情報ストアオブジェクト|
+|getToken|`(request: Request) => string \| null \| undefined \| Promise<string \| null \| undefined>`|-|トークン認証情報を取得するメソッド|
+|loginPath|`string`|/login|認証情報がない場合にリダイレクトするログインページのパス|
+|forbiddenPath|`string`|/403|権限がない場合にリダイレクトするページのパス|
+|redirectParam|`string`|-|リダイレクト用パラメータ|
+
+### AntdRouterOptions
+Antdルーティングの作成に必要なパラメータ
+[`createBrowserRouter`](https://reactrouter.com/api/data-routers/createBrowserRouter#createbrowserrouter)を拡張するメソッドに必要なパラメータ
+| パラメータ名 | 型 |デフォルト値| 説明 |
+|-------|-------|-------|-------|
+|auth|[`AntdAuthOptions<User>`](#antdauthoptions)|-|ユーザー認証情報の管理|
+
+### AntdRouteHandle
+Antdルーティングの`handle`型
+| パラメータ名 | 型 |デフォルト値| 説明 |
+|-------|-------|-------|-------|
+|antdLayout|boolean|-|ルートで[`AntdLayout`](./layout-component)コンポーネントのレイアウトを使用するかどうか|
+|public|boolean|-|認証が不要かどうか|
+|permissions|string[]|-|ルートへのアクセスに必要な権限|
+|label|string|-|表示用ラベル|
+|[key: string](./router-menu#menudata)|unknown|-|メニュー用データ（`MenuData`）|
+
+> ルートがレイアウトコンポーネント内に含まれているものの、認証メカニズムを適用したくない場合は、`public`を`true`に設定できます。
+> 例えば、ログインページや登録ページのように、認証が不要で、かつレイアウトメニューは使用したくないが、テーマ（スキン）の背景効果は維持したいといった場合には、次のように詳細な設定が可能です：`{ public: true, layout: false, background: true }`
+
+## 関連メソッド
+### createAntdBrowserRouter
+`AntdRouterProvider`用のレイアウト付きルーティングを作成する
+
+引数：
+| パラメータ名 | 型 |デフォルト値| 説明 |
+|-------|-------|-------|-------|
+|routes|[`RouteObject[]`](https://reactrouter.com/start/data/route-object)|-|元のルートデータ|
+|options|[`AntdRouterOptions<User>`](#antdrouteroptions)|-|AntdRouterのルーティングオプション|
+
+戻り値：
+| パラメータ名 | 型 |デフォルト値| 説明 |
+|-------|-------|-------|-------|
+|-|[`DataRouter`](https://reactrouter.com/api/data-routers/RouterProvider#router)|-|変換済みのルートデータ|
+
+### createAuthStore
+認証済みユーザーのストアオブジェクトを作成します
+
+引数：
+| パラメータ名 | 型 |デフォルト値| 説明 |
+|-------|-------|-------|-------|
+|options|[`AuthStoreOptions<User>`](#antdrouteroptions)|-|AntdRouterのルーティングオプション|
+
+戻り値：
+| パラメータ名 | 型 |デフォルト値| 説明 |
+|-------|-------|-------|-------|
+|-|[`AuthStore<User>`](#authstore)|-|ユーザー認証情報（クレデンシャル）のストアオブジェクト|
+
+## 関連する型
+### User
+[`UserInfo`](./layout-config#userinfo)を継承したカスタムユーザー型: `<User extends UserInfo>`
+
+### AuthStatus
+ユーザーの認証状態
+- idle `string` - アイドル状態
+- loading `string` - 読み込み中
+- authenticated `string` - 認証済み
+- unauthenticated `string` - 未認証
+- error `string` - エラー
+
+---
+
+## その他の組み込みコンポーネント
+
+Source: /ja/docs/guide/buildin-component.html
+
+# その他の組み込みコンポーネント
+実際のプロジェクトで使用する可能性のある組み込みコンポーネントです。必須ではありませんが、役立つ場合があります。これらはすべて `@adminui-dev/antd-layout` からインポートできます。例：
+```tsx
+import { LazyImage } from "@adminui-dev/antd-layout"
+```
+
+## LazyImage
+画像の遅延読み込み（Lazy Loading）を行うコンポーネントです。プレースホルダーは表示されず、画像の読み込みが完了するとフェードイン（徐々に表示される）アニメーションが適用されます。`img` タグの `React.ImgHTMLAttributes<HTMLImageElement>` 属性を継承しています。使用例：
+```tsx
+import { LazyImage } from "@adminui-dev/antd-layout"
+
+const imgStyles:React.CSSProperties = {
+    position:"absolute",
+    transition:"width 0.3s, height 0.3s, opaticy 0.3s"
+}
+export default(){
+    return(
+        <div>
+            <LazyImage style={imgStyles} 
+              src="/images/skins/park-waves-dark/aside-bg-dark.webp" 
+              alt="aisde-bg.webp" />
+        </div>
+    )
+}
+```
+追加のプロパティ：
+| プロパティ名 | 型 | デフォルト値 | 説明 |
+|-------|-------|-------|-------|
+|hasChild|`boolean`|-|ラッパー（外側の要素）を取り除くために使用します|
+
+## SpinImage
+`Spin`（読み込み中インジケーター）効果を伴う、画像の遅延読み込みコンポーネントです。プレースホルダーが表示されます。例：
+```tsx
+import { SpinImage } from "@adminui-dev/antd-layout"
+
+export default(){
+    return(
+        <div>
+            <SpinImage src="/images/welcome.webp" alt="welcome.webp" />
+        </div>
+    )
+}
+```
+追加のプロパティ：
+| プロパティ名 | 型 | デフォルト値 | 説明 |
+|-------|-------|-------|-------|
+|hasChild|`boolean`|-|ラッパー（外側の要素）を取り除くために使用します|
+
+## LazyAvatar
+`Avatar` コンポーネントの遅延読み込み版です。`ant-design` の [`Avatar`](https://ant.design/components/avatar-cn#avatar) コンポーネントが受け入れるプロパティをそのまま使用できます。例：
+```tsx
+import { LazyAvatar } from "@adminui-dev/antd-layout"
+
+export default(){
+    return(
+        <div>
+            <LazyAvatar 
+              shape="square" 
+              size={32} 
+              src="/images/user.webp"
+              alt="user.webp" />
+        </div>
+    )
+}
+```
+
+## LazyPage
+ページの遅延読み込み（Lazy Loading）専用のコンポーネントです。`react.lazy` をラップしたもので、`nprogress` プログレスバーが追加されています。主にルーティングの設定時に使用します。使用例：
+```ts [src/routes.ts]
+import { LazyPage } from "@adminui-dev/antd-layout"
+import { createBrowserRouter,redirect } from "react-router"
+
+const DashboardLayout = LazyPage(()=>import("@/layouts"))
+const WelcomePage = LazyPage(()=>import("@/pages/welcome"))
+
+const routers = createBrowserRouter(
+    [
+       {path:"/",Component:DashboardLayout,children:[
+            {path:"/welcome",Component:WelcomePage}
+       ]}
+    ]
+)
+export { routers }
+```
+
+---
+
+# Docs
+
+## AIスキン
+
+Source: /ja/skins/ai.html
+
+::: v-pre
+<div class="skins-page VPContent">
+    <div class="skins-toolbar">
+        <h2>AIスキン</h2>
+        <article>AI開発の過程で自分でデザインしたスキンをいくつか集めてみました。😂マジで！！！👉<a href="https://example.adminui.dev/system/skins">もっと見る</a></article>
+    </div> 
+    <div class="skins-grid">    
+        <a href="https://example.adminui.dev/welcome?skinName=crimsonOrbit">
+            <img src="/images/skins-icon/crimson-orbit-dark.svg" alt="crimson-orbit-dark" />  
+            <span>
+                <span class="name">CrimsonOrbit</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/7 17:00</span>            
+            </span>
+        </a>
+        <a href="https://example.adminui.dev/welcome?skinName=midnightOwl">
+            <img src="/images/skins-icon/midnight-owl-dark.svg" alt="midnight-owl-dark" />  
+            <span>
+                <span class="name">MidnightOwl</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/7 16:02</span>            
+            </span>
+        </a>
+        <a href="https://example.adminui.dev/welcome?skinName=smokyPurple">
+            <img src="/images/skins-icon/smoky-purple-light.svg" alt="smoky-purple-light" />  
+            <span>
+                <span class="name">SmokyPurple</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/7 15:02</span>            
+            </span>
+        </a>
+        <a href="https://example.adminui.dev/welcome?skinName=winterFrost">
+            <img src="/images/skins-icon/winter-frost-light.svg" alt="winter-frost-light" />  
+            <span>
+                <span class="name">WinterFrost</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/7 02:48</span>            
+            </span>
+        </a>
+        <a href="https://example.adminui.dev/welcome?skinName=autumnMaple">
+            <img src="/images/skins-icon/autumn-maple-light.svg" alt="autumn-maple-light" />  
+            <span>
+                <span class="name">AutumnMaple</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/7 02:32</span>            
+            </span>
+        </a> 
+        <a href="https://example.adminui.dev/welcome?skinName=coolSummer">
+            <img src="/images/skins-icon/cool-summer-light.svg" alt="cool-summer-light" />  
+            <span>
+                <span class="name">CoolSummer</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/7 02:04</span>            
+            </span>
+        </a>         
+        <a href="https://example.adminui.dev/welcome?skinName=pinkRomance">
+            <img src="/images/skins-icon/pink-romance-light.svg" alt="pink-romance-light" />  
+            <span>
+                <span class="name">PinkRomance</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/6 03:12</span>            
+            </span>
+        </a> 
+        <a href="https://example.adminui.dev/welcome?skinName=springVitality">
+            <img src="/images/skins-icon/spring-vitality-light.svg" alt="spring-vitality-light" />  
+            <span>
+                <span class="name">SpringVitality</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/6 01:43</span>            
+            </span>
+        </a> 
+        <a href="https://example.adminui.dev/welcome?skinName=vintageBrown">
+            <img src="/images/skins-icon/vintage-brown-light.svg" alt="vintage-brown-light.svg" />  
+            <span>
+                <span class="name">VintageBrown</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/4 05:32</span>            
+            </span>
+        </a>
+        <a href="https://example.adminui.dev/welcome?skinName=pinkBlossomLight">
+            <img src="/images/skins-icon/pink-blossom-light.svg" alt="pink-blossom-light" />  
+            <span>
+                <span class="name">PinkBlossomLight</span>
+                <span class="author">Copilot</span>
+                <span class="date">2026/12/3 02:28</span>            
+            </span>
+        </a>   
+    </div>
+</div>
+
+---
+
+## システムスキン
+
+Source: /ja/skins/system.html
+
+::: v-pre
+<div class="skins-page VPContent">
+    <div class="skins-toolbar">
+        <h2>システムスキン</h2>
+        <article>adminui.dev 公式提供のシステムスキン。インストール方法：npx create-antd-skin skinName。詳細は以下を参照してください：👉<a href="/zh/docs/guide/theme-skin">テーマドキュメント</a></article>
     </div> 
     <div class="skins-grid">
         <a href="https://example.adminui.dev/welcome?skinName=redWavesLight">

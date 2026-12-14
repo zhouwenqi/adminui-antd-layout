@@ -60,8 +60,10 @@ export default function layout(){
         "avatarPosition":"leftBottom",
         "theme":"system",
         "visibleBreadcrumbIcon":"none",
+        "asideMenuGroup":true,
         "primaryColor":"#222222",
         "asideMenuInline":true,
+        "splitMenu":false,
         "disabledLocale":false,
         "menuItemSelectColor":"invert",
         "largeBrand":true,
@@ -76,6 +78,15 @@ export default function layout(){
     )
 }
 ```
+**Sidebar Style Specifications**
+- `"noneHeader": true`: Removes the top menu bar.
+- `"splitMenu": false`: Prevents the menu from being split (otherwise, submenus would be lost).
+- `"layoutType": "leftMenu"`: Forces the main menu to the left side.
+- `"asideMenuGroup": true`: Groups menu items if there are many of them.
+- `"asideMenuInline": true`: Uses floating submenus to avoid scrollbars in the menu area.
+- `"containerMargin": 8`: Adds a margin between the container content and the page edges.
+- `"asideTransparent": true`: Makes the sidebar transparent.
+- For a more polished look, you can use [`Skin Themes`](./theme-skin) to add background effects.
 
 ### Built-in Elements
 - `Full-screen Button`: A component for toggling full-screen mode. It is fixed at the far right of the top bar toolbar; it cannot be hidden, but its [`icon can be changed`](#iconcomponents).
@@ -91,7 +102,7 @@ Properties are primarily used to configure initialization parameters, most of wh
 |-------|-------|-------|-------|
 |layoutConfig|[`LayoutConfig`](./layout-config#layoutconfig)|-|[Layout configuration](./layout-config) (includes theme mode, theme color, layout type, menu display style, etc.)|
 |menuData|`MenuData`|-|[Menu](./router-menu#menudata) configuration data|
-|themeSkins|[`ThemeSkin[]`](./theme-skin#themeskin)|-|[Custom skin](../theme-skin#themeskin) resources|
+|themeSkins|[`ThemeSkin[]`](./theme-skin#themeskin)|-|[Custom skin](./theme-skin#custom-theme-skins) resources|
 |localeMessages|[`Record<string, LocaleMessage>`](./locales#localeMessage)|-|[i18n (internationalization)](./locales) data|
 |locale|`string`|-|Forces the use of a specific locale (e.g., `en-US`)|
 |theme|[`Theme`](./layout-config#theme)|-|Forces a specific theme mode (e.g., `light`)|

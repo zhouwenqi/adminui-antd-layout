@@ -16,6 +16,7 @@
 - [Container Component](https://adminui.dev/en/docs/guide/container.html): The Container component helps maintain a consistent UI style with the overall layout, including transparency and blur effects. It is optional (but highly recommended) and can be added to any page as needed. It provides unified title, breadcrumb navigation, footer, and related hooks, with flexible customization via props.
 - [Internationalization](https://adminui.dev/en/docs/guide/locales.html): Internationalization in antd-layout is implemented using react-intl and is designed to stay as consistent as possible with the ant-design structure.
 - [Theme Skins](https://adminui.dev/en/docs/guide/theme-skin.html): In addition to basic light/dark modes and single-color themes, antd-layout also supports highly customizable appearance themes.
+- [Routing and Authentication](https://adminui.dev/en/docs/guide/router-permission.html): This guide covers how to implement authentication logic for projects using `react-router` alongside the `<AntdLayout />` component. It also introduces the `@adminui-dev/antd-router` package, which provides a pre-built solution for faster and more comprehensive authentication setup.
 - [Other Built-in Components](https://adminui.dev/en/docs/guide/buildin-component.html): In real-world projects, you may need some of the built-in components provided by `@adminui-dev/antd-layout`. While not strictly necessary, they can be quite useful.
 
 ## Docs

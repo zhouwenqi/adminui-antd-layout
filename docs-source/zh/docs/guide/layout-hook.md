@@ -50,6 +50,7 @@ export default function() {
     )
 }
 ```
+
 ** 返回参数 **
 - setLayoutConfig [`(config:LayoutConfig)=>void`](./layout-config#layoutconfig) - 设置布局配置参数
 - setLocale `(locale:string)=>void` - 设置国际化语言
@@ -144,7 +145,7 @@ export default function() {
 ** 返回参数 **
 - close `()=>void`- 关闭用户popover
 
-> 除了 `useConfigAction` 和 `useConfigState` 之外，其它钩子都需要在使用 `<Container />` [容器组件](../container)下才有效。
+> 除了 `useConfigAction` 和 `useConfigState` 之外，其它钩子都需要在使用 `<Container />` [容器组件](./container)下才有效。
 
 ## 自定义全局钩子
 可以通过 [`zustand`](https://zustand.docs.pmnd.rs/) 创建组件状态管理，然后将组件挂入布局组件[`<SlotContent />`](./layout-component/#子元素标签)扩展插槽中，就可以全局使用了：

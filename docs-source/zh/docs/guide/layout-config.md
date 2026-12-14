@@ -163,6 +163,7 @@ export default function(){
 - id `number` - 主键
 - uid `string` - 用户名
 - title `string` - 标题
+- permissions `string[]` - 权限资源
 - avatar `string/ReactNode` - 头像
 
 ### BrandInfo

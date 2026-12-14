@@ -186,10 +186,12 @@ export default {
 |label|`string`|-|显示名称|
 |path|`string`|-|导航路由|
 |layout|`boolean`|true|采用布局菜单|
+|background|`boolean`|true|采用皮肤背景|
 |icon|`ReactNode`|-|图标组件|
 |selectedIcon|`ReactNode`|-|选中图标组件|
 |extra|`ReactNode`|-|扩展组件例如：`<Brage>`、`<Tag>`|
 |params|`Record<string,string>`|-|路由参数|
 |children|`MenuData[]`|-|子菜单|
 > - 菜单数据不建议超过3级，应该尽可能清晰且直观合理。
-> - `layout` 是 `false`时对应当前菜单路径的页面将卸掉布局样式和菜单，但保留主题皮肤背景效果。
+> - `layout` 是 `false`时对应当前菜单路径的页面将卸掉布局样式和菜单。
+> - `background` 是 `false`时对应当前菜单路径的页面将卸掉主题皮肤背景。

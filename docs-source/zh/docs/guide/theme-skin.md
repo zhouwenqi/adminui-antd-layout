@@ -109,7 +109,7 @@ const blueSkyDark:ThemeSkin = {
 }
 export { blueSkyDark }
 ```
-上面示例特意使用到了多图、响应式断点（`useBreakpoint`）、图片懒加载（[`LazyImage`](./buildin-component#lazyimage)）功能作为样版示例。
+上面示例特意使用到了多图、响应式断点（`useBreakpoint`）、图片懒加载[`LazyImage`](./buildin-component#lazyimage)功能作为样版示例。
 > 1. 可以使用 `defineThemeSkin` 方法配置更方便
 > `const blueSkyDark  = defineThemeSkin({...})`
 > 2. `ThemeSkin` 中的 `logo` 参数会覆盖 [`LayoutConfig`](./layout-config/#layoutconfig)  中 [`BrandInfo`](./layout-config/#brandinfo) 下的 `logo` 参数；
@@ -142,7 +142,7 @@ const layoutConfig:LayoutConfig = {
     skinName:"blueSkyLight",
 }
 ```
-- 如果需要动态切换，使用 [`setLayoutConfig`](../layout-config#动态修改布局配置) 方法进行切换
+- 如果需要动态切换，使用 [`setLayoutConfig`](./layout-config#动态修改布局配置) 方法进行切换
 ```tsx [src/pages/welcome.tsx]
 import { 
   setSkinConfig, 

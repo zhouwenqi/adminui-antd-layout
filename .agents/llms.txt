@@ -16,6 +16,7 @@
 - [Container Component](https://adminui.dev/en/docs/guide/container.html): The Container component helps maintain a consistent UI style with the overall layout, including transparency and blur effects. It is optional (but highly recommended) and can be added to any page as needed. It provides unified title, breadcrumb navigation, footer, and related hooks, with flexible customization via props.
 - [Internationalization](https://adminui.dev/en/docs/guide/locales.html): Internationalization in antd-layout is implemented using react-intl and is designed to stay as consistent as possible with the ant-design structure.
 - [Theme Skins](https://adminui.dev/en/docs/guide/theme-skin.html): In addition to basic light/dark modes and single-color themes, antd-layout also supports highly customizable appearance themes.
+- [Routing and Authentication](https://adminui.dev/en/docs/guide/router-permission.html): This guide covers how to implement authentication logic for projects using `react-router` alongside the `<AntdLayout />` component. It also introduces the `@adminui-dev/antd-router` package, which provides a pre-built solution for faster and more comprehensive authentication setup.
 - [Other Built-in Components](https://adminui.dev/en/docs/guide/buildin-component.html): In real-world projects, you may need some of the built-in components provided by `@adminui-dev/antd-layout`. While not strictly necessary, they can be quite useful.
 
 ## Docs
@@ -43,9 +44,66 @@
 - [容器组件](https://adminui.dev/zh/docs/guide/container.html): 容器组件，使用它可保持与整体布局统一UI风格，包括透明度和模糊特性，可选择性使用（强烈推荐），可以在需要的页面加入。容器组件会带上统一的标题、面包屑菜单、页脚和相应的钩子，也可以通过属性单独设置，非常灵活。
 - [国际化](https://adminui.dev/zh/docs/guide/locales.html): antd-layout 国际化采用 react-intl 实现并与 ant-design 结构尽可能保持一持。
 - [主题皮肤](https://adminui.dev/zh/docs/guide/theme-skin.html): antd-layout除了支持基本的明暗度、单色主题效果以外，还可以高度自定义外观主题。
+- [路由和鉴权](https://adminui.dev/zh/docs/guide/router-permission.html): 引导基于react-router路由为<AntdLayout />布局项目设计鉴权逻辑，同时介绍已封装好的@adminui-dev/antd-router组件进行更全面快速的鉴权布署。
 - [其它内置组件](https://adminui.dev/zh/docs/guide/buildin-component.html): 实际项目中可能需要用到 `@adminui-dev/antd-layout` 的一些内置组件，非必要但可能会很有用。
 
 ## Docs
 
 - [AI皮肤](https://adminui.dev/zh/skins/ai.html): AI找不到皮肤了自己设计的，😂真的！！！
 - [系统皮肤](https://adminui.dev/zh/skins/system.html)
+
+---
+
+# adminui.dev (ko)
+
+> Intelligent scaffolding for back-end, middle-end, and SaaS systems
+
+## 소개
+
+- [AntdLayout이란 무엇인가요?](https://adminui.dev/ko/docs/introduction/what-is-antd-layout.html)
+- [빠른 시작](https://adminui.dev/ko/docs/introduction/getting-started.html)
+
+## 개발 가이드
+
+- [레이아웃 구성 요소](https://adminui.dev/ko/docs/guide/layout-component.html): antd-layout의 핵심 구성 요소는 `<AntdLayout />`이며, 일반적으로 `src/layouts` 아래의 레이아웃에 배치됩니다. 여러 개의 구성 요소가 있을 수 있으며, 각 구성 요소의 상태와 효과는 독립적으로 관리됩니다.
+- [라우팅 및 메뉴](https://adminui.dev/ko/docs/guide/router-menu.html): 메뉴는 레이아웃 컴포넌트의 핵심이며, 라우팅 구조에 따라 수동으로 구성해야 합니다.
+- [레이아웃 설정](https://adminui.dev/ko/docs/guide/layout-config.html): 레이아웃 설정 `LayoutConfig`는 레이아웃 컴포넌트 `<AntdLayout />`의 거의 모든 초기화 및 동적 매개변수를 다룹니다. 이러한 설정은 일반적으로 동적으로 수정할 수 있습니다.
+- [글로벌 훅](https://adminui.dev/ko/docs/guide/layout-hook.html): 글로벌 훅은 `<AntdLayout>` 내에서 사용되는 `antd-layout`에서 제공하는 훅을 말하며, 전역 레이아웃 및 컨테이너의 전역 메서드와 상태에 적용할 수 있습니다.
+- [컨테이너 컴포넌트](https://adminui.dev/ko/docs/guide/container.html): 컨테이너 컴포넌트는 투명도 및 흐림 효과를 포함하여 전체 레이아웃과 일관된 UI 스타일을 유지합니다. 선택 사항이지만 (강력히 권장됨) 필요에 따라 페이지에 추가할 수 있습니다. 컨테이너 컴포넌트는 일관된 제목, 브레드크럼 메뉴, 푸터 및 해당 후크를 제공하며, 속성을 통해 개별적으로 설정할 수도 있어 뛰어난 유연성을 제공합니다.
+- [국제화](https://adminui.dev/ko/docs/guide/locales.html): antd-layout의 국제화는 react-intl을 사용하여 구현되었으며, ant-design 구조와의 일관성을 최대한 유지합니다.
+- [테마 및 스킨](https://adminui.dev/ko/docs/guide/theme-skin.html): antd-layout은 기본 밝기 및 흑백 테마 외에도 고도로 맞춤화된 외관 테마를 지원합니다.
+- [라우팅 및 인증](https://adminui.dev/ko/docs/guide/router-permission.html): 이 가이드는 react-router 라우팅을 기반으로 하는 `<AntdLayout />` 레이아웃 프로젝트의 인증 로직을 설계하는 방법을 안내합니다. 또한, 보다 포괄적이고 빠른 인증 구현을 위해 미리 패키징된 `@adminui-dev/antd-router` 컴포넌트를 소개합니다.
+- [기타 내장 컴포넌트](https://adminui.dev/ko/docs/guide/buildin-component.html): `@adminui-dev/antd-layout`의 일부 내장 컴포넌트는 실제 프로젝트에서 유용하게 사용될 수 있습니다. 필수적인 것은 아니지만 매우 유용할 수 있습니다.
+
+## Docs
+
+- [AI 스킨](https://adminui.dev/ko/skins/ai.html): AI가 원하는 스킨을 찾지 못해서 직접 디자인했어요! 😂 진짜예요!!!
+- [시스템 스킨](https://adminui.dev/ko/skins/system.html): adminui.dev에서 제공하는 시스템 스킨입니다. 설치 방법: `npx create-antd-skin skinName`; 자세한 내용은 [링크/참고 자료 필요]를 참조하십시오.
+
+---
+
+# adminui.dev (ja)
+
+> Intelligent scaffolding for back-end, middle-end, and SaaS systems
+
+## 概要
+
+- [antd-layout とは](https://adminui.dev/ja/docs/introduction/what-is-antd-layout.html): antd-layout（@adminui-dev/antd-layout）は、Ant Design および React Router をベースに構築されたフロントエンド・レイアウト・コンポーネントです。完全オープンソースであり、柔軟かつ豊富なレイアウト構成やスタイルを備えています。また、テーマ（スキン）のカスタマイズにも対応しており、独自の要件が求められる管理画面（バックオフィス）やWebダッシュボードのプロジェクトに最適です。
+- [クイックスタート](https://adminui.dev/ja/docs/introduction/getting-started.html): `npx create-antd-layout@latest your-project` を実行して直接インストールします。あらかじめ設定されたテンプレートが豊富に用意されており、迅速かつ簡単にセットアップを行えます。
+
+## 開発ガイド
+
+- [レイアウトコンポーネント](https://adminui.dev/ja/docs/guide/layout-component.html): antd-layoutにおける中核コンポーネントは `<AntdLayout />` です。これはレイアウト（通常 `src/layouts` 配下）に配置されます。複数設置することも可能ですが、それぞれの状態やエフェクトは互いに独立（分離）しています。
+- [ルーティングとメニュー](https://adminui.dev/ja/docs/guide/router-menu.html): メニューはレイアウトコンポーネントの中核であり、ルーティング構造に基づいて手動で設定する必要があります。
+- [レイアウト設定](https://adminui.dev/ja/docs/guide/layout-config.html): レイアウト設定 `LayoutConfig` は、レイアウトコンポーネント `<AntdLayout />` の初期化および動的なパラメータのほぼすべてを網羅しており、これらの設定は基本的に後から動的に変更することが可能です。
+- [グローバル・フック](https://adminui.dev/ja/docs/guide/layout-hook.html): グローバル・フックとは、`<AntdLayout>` 内で使用される `antd-layout` 提供のフックを指します。これらは、グローバルなレイアウトやコンテナに関するメソッドおよび状態を扱うために使用されます。
+- [Container コンポーネント](https://adminui.dev/ja/docs/guide/container.html): Container コンポーネントは、アプリケーション全体で一貫した UI スタイルを維持するのに役立ちます。全体的なレイアウトと調和し、透過処理やぼかし（ブラー）効果といった機能も備えています。利用を強く推奨しており、必要に応じてどのページにも追加可能です。標準化されたタイトル、パンくずリスト、フッターが含まれているほか、組み込みのフックも利用できます。また、プロパティをカスタマイズすることで高い柔軟性を発揮します。
+- [国際化](https://adminui.dev/ja/docs/guide/locales.html): antd-layout の国際化は react-intl を使用して実装されており、ant-design の構造と可能な限り整合性を保つように設計されています。
+- [テーマとスキン](https://adminui.dev/ja/docs/guide/theme-skin.html): `antd-layout`では、標準的なライトモード／ダークモードや単色テーマにとどまらず、見た目を大幅にカスタマイズすることが可能です。
+- [ルーティングと認証](https://adminui.dev/ja/docs/guide/router-permission.html): `react-router` をベースに、`<AntdLayout />` レイアウトを採用したプロジェクトにおける認証ロジックの設計方法を解説します。また、より包括的かつ迅速に認証を実装できるコンポーネント `@adminui-dev/antd-router` についても紹介します。
+- [その他の組み込みコンポーネント](https://adminui.dev/ja/docs/guide/buildin-component.html): 実際のプロジェクトにおいて、`@adminui-dev/antd-layout` が提供する組み込みコンポーネントが必要になる場合があります。必須ではありませんが、役立つ可能性があります。
+
+## Docs
+
+- [AIスキン](https://adminui.dev/ja/skins/ai.html): AIが、自分でデザインした肌を見つけられなくなっちゃった😂マジで！！！
+- [システムスキン](https://adminui.dev/ja/skins/system.html)

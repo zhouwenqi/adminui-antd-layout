@@ -133,7 +133,7 @@ export default function(){
 :::
 
 ## Switching Languages
-The above only configures supported languages. The `[layout component](../layout-component)` defaults to `en-US`，or reads the value stored in the browser.
+The above only configures supported languages. The [`layout component`](./layout-component) defaults to `en-US`，or reads the value stored in the browser.
 You can switch languages using the global hook [`setLocale`](./layout-hook#useconfigaction).
 ```tsx [src/pages/welcome.tsx]
 setLocale("zh-CN")

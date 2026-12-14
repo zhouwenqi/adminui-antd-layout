@@ -62,8 +62,10 @@ export default function layout(){
         "avatarPosition":"leftBottom",
         "theme":"system",
         "visibleBreadcrumbIcon":"none",
+        "asideMenuGroup":true,
         "primaryColor":"#222222",
         "asideMenuInline":true,
+        "splitMenu":false,
         "disabledLocale":false,
         "menuItemSelectColor":"invert",
         "largeBrand":true,
@@ -78,6 +80,16 @@ export default function layout(){
     )
 }
 ```
+**Sidebar风格样式说明**
+- `"noneHeader":true` 将顶部菜单栏移除；
+- `"splitMenu":false` 强制菜单不分隔（否则子菜单将丢掉）；
+- `"layoutType":"leftMenu"` 强制主菜单在左侧；
+- `"asideMenuGroup":true` 如果菜单比较多就分组；
+- `"asideMenuInline":true` 如果不想菜单出现滚动条就浮动子菜单；
+- `"containerMargin":8` 让容器内容与页面产生边距；
+- `"asideTransparent":true` 让sidebar透明；
+- 如果想更美观一些可使用[`皮肤主题`](./theme-skin)增加背景特效；
+
 ### 固有元素
 - `全屏按钮`：用于控制页面全屏效果组件，固定在顶栏工具栏最右边，不能隐藏，可以[`更换图标`](#iconcomponents)；
 - `折叠按钮`：用于手动折叠侧栏的组件，可以通过 [`LayoutConfig`](./layout-config#layoutconfig).collapsedPosition 调整展示位置，可以[`更换图标`](#iconcomponents)；
@@ -91,11 +103,11 @@ export default function layout(){
 | 参数名 | 类型 |默认值| 说明 |
 |-------|-------|-------|-------|
 |layoutConfig|[`LayoutConfig`](./layout-config#layoutconfig)|-|[布局配置](./layout-config)(包括主题模式、主题颜色、布局类型、菜单展示形态等)|
-|menuData|`MenuData`|-|[菜单](./router-menu#菜单配置)配置数据|
+|menuData|`MenuData`|-|[菜单](./router-menu#menudata)配置数据|
 |themeSkins|[`ThemeSkin[]`](./theme-skin#themeskin)|-|[自定义皮肤](./theme-skin#自定义皮肤主题)资源|
-|localeMessages|[`Record<string, LocaleMessage>`](./locales#localeMessage)|-|[i18n国际化](../locales)数据|
+|localeMessages|[`Record<string, LocaleMessage>`](./locales#localeMessage)|-|[i18n国际化](./locales)数据|
 |locale|`string`|-|强制使用一个地本化(例如：`en-US`)|
-|theme|[`Theme`](../layout-config#theme)|-|强制明亮度模式(例如：`light`)|
+|theme|[`Theme`](./layout-config#theme)|-|强制明亮度模式(例如：`light`)|
 |layoutIcons|[`IconComponents`]()|-|固有元素图标配置|
 |disabledStorageConfig|`bool`|`false`|禁用本地储存配置|
 > 属性中的强制参数会覆盖 `layoutConfig` 参数，且 `setLayoutConfig` 修改不起作用。

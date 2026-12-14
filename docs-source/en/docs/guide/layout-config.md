@@ -166,6 +166,7 @@ To support these cases, certain behaviors are restricted at the framework level,
 - id `number` - Primary key
 - uid `string` - Username
 - title `string` - Title
+- permissions `string[]` - Permission resources
 - avatar `string/ReactNode` - Avator
 
 ### BrandInfo

@@ -19,7 +19,7 @@ Official skin themes can be installed into your project using `npx create-antd-s
 ### Installing a System Skin
 1. Run `npx create-antd-skin@latest <skin-name>`.
 2. If you are unsure of the `<skin-name>`, you can omit it; a list of available skins will be displayed for you to choose from (completing the installation).
-3. Set the `skinName` property within `LayoutConfig` (../layout-config#layoutconfig) to activate the skin.
+3. Set the `skinName` property within `LayoutConfig` (./layout-config#layoutconfig) to activate the skin.
 
 ## Custom Theme Skins
 
