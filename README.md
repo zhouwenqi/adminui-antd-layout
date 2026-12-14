@@ -2,7 +2,7 @@
   
 <img src="./docs/images/logo-dark.png" alt="warden.vip">
 
-# adminui-antd-layout
+# @adminui-dev/antd-layout
 
 This is a layout component based on `ant-design` .
 
@@ -49,9 +49,8 @@ bun add @adminui-dev/antd-layout
 "react": "^19.2.0",
 "react-dom": "^19.2.0",
 "react-intl": "^8.0.4",
-"react-router": "^7.11.0"
+"react-router": "^8.5.3"
 ```
-> Use version `7.x` of `react-router`; do not use `8.x`.
 
 ### 🚁 Build quickly using the `create-antd-layout` template (Recommended)
 
@@ -184,6 +183,7 @@ For reference 🍸[https://github.com/zhouwenqi/adminui-demo-antd-layout-simple]
 
 ## 🔮 Related packages
 - [`adminui-cli`](https://github.com/zhouwenqi/adminui-cli) — For creating projects centered on AI agents
+- [`antd-router`](https://github.com/zhouwenqi/adminui-antd-router) — A route authentication component that can also automatically generate menus for `antd-layout`.
 - [`create-antd-layout`](https://github.com/zhouwenqi/create-antd-layout) — For rapidly scaffolding projects using templates
 - [`create-antd-skin`](https://github.com/zhouwenqi/create-antd-skin) — For adding system themes (skins) to existing `antd-layout` projects
 

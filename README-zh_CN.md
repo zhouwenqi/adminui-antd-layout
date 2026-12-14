@@ -2,7 +2,7 @@
   
 <img src="./docs/images/logo-dark.png" alt="warden.vip">
 
-# adminui-antd-layout
+# @adminui-dev/antd-layout
 
 这是一个基于 `ant-design` 的布局组件
 
@@ -51,10 +51,8 @@ bun add @adminui-dev/antd-layout
 "react": "^19.2.0",
 "react-dom": "^19.2.0",
 "react-intl": "^8.0.4",
-"react-router": "^7.11.0",
-"react-router-dom": "^7.11.0"
+"react-router": "^8.5.3",
 ```
-> `react-router` 使用 `7.x` 版本，不要使用 `8.x`。
 
 ### 🚁 使用 `create-antd-layout` 模版快速构建（推荐）
 
@@ -187,6 +185,7 @@ export default MainLayout;
 
 ## 🔮 生态包
 - [`adminui-cli`](https://github.com/zhouwenqi/adminui-cli) — 针对AI智能体创建项目
+- [`antd-router`](https://github.com/zhouwenqi/adminui-antd-router) — 路由鉴权组件，并且可以为antd-layout自动生成菜单
 - [`create-antd-layout`](https://github.com/zhouwenqi/create-antd-layout) — 快速使用模版创建项目
 - [`create-antd-skin`](https://github.com/zhouwenqi/create-antd-skin) — 在现有的 `antd-layout` 项目中添加系统皮肤
 

@@ -22,7 +22,7 @@ module.exports = [
       typescript({ tsconfig: './tsconfig.json' }),
       terser(),
       postcss({
-        autoModules: true, 
+        autoModules: true,
         inject: true,
       }),
     ],
@@ -32,7 +32,7 @@ module.exports = [
   {
     input: 'src/index.ts',
     output: [{ file: 'dist/index.d.ts', format: 'es' }],
-    external: [/\.css$/],
+    external: [/\.css$/,/^react-router(\/.*)?$/],
     plugins: [dts()],
   },
 ];
