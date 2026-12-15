@@ -46,7 +46,10 @@
     background-color: var(--adminui-color-bg-container);
 }
 .adminui-menu .adminui-menu-item img.adminui-menu-item-icon,
-.adminui-menu .adminui-menu-item svg.adminui-menu-item-icon
+.adminui-menu .adminui-menu-item svg.adminui-menu-item-icon,
+.adminui-menu .adminui-menu-submenu-title img.adminui-menu-item-icon,
+.adminui-menu .adminui-menu-submenu-title svg.adminui-menu-item-icon
 {
     width: var(--adminui-menu-icon-size);
+    height: var(--adminui-menu-icon-size);
 }
