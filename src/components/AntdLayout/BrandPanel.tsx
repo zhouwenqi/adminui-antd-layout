@@ -1,7 +1,7 @@
 import { theme,Button, Popover } from "antd"
 import styles from "./index.module.css"
-import { useConfigState } from "@adminui-dev/layout"
-import { ChevronsUpDown } from "./SvgPanel"
+import { useConfigState, type BrandInfo } from "@adminui-dev/layout"
+import { ChevronsUpDown, DefaultLogo } from "./SvgPanel"
 import React, { useState } from "react"
 import type { BrandPanelProps } from "./typings"
 import { LazyImage } from "./ImagePanel"
@@ -9,6 +9,11 @@ import { createBrandPopoverContext, ROLE_BRAND_POPOVER_CONTENT, useMainContext }
 import { ToolbarIcon } from "./IconPanel"
 const {useToken} = theme
 
+const defaultBrandInfo:BrandInfo = {
+    logo:<DefaultLogo />,
+    name:"Adminui layout",
+    title:"warden.vip"
+}
 /**
  * Normal brand panel
  * @param props 
@@ -24,21 +29,22 @@ function BrandPanel(props:BrandPanelProps){
     const logoSize = layoutConfig.compact ? "16px" : "20px"
     let linkStyles:React.CSSProperties = {      
         justifyContent:"flex-start",
-        paddingInline: layoutConfig.compact ? token.paddingXXS : token.paddingXS,        
+        paddingInline: layoutConfig.compact ? token.paddingXS : token.paddingSM,        
         height: "40px",
-        gap:`${layoutConfig.compact ? 6 : 8 }px`
+        gap:`${layoutConfig.compact ? 6 : 8 }px`,
     }
     let panelStyles:React.CSSProperties = {
-        height:`${layoutConfig.headerHeight}px`
+        height: layoutConfig.noneHeader || !hideTitle ? "auto" : `${layoutConfig.headerHeight}px`,
     }
     let itemStyles:React.CSSProperties = { 
         boxSizing:"border-box", 
         display:"flex",
         flex:"1",
-        gap:"6px", 
+        gap:layoutConfig.compact ? "6px" : "10px", 
         width:"100%",
         textAlign:"left",
-        alignItems:"center"
+        alignItems:"center",
+        marginBlock:hideTitle ? "0px" : "4px 8px"
     }
     if(layoutConfig.flated){
         linkStyles = {
@@ -51,7 +57,7 @@ function BrandPanel(props:BrandPanelProps){
             padding:"0px"
         }
     }
-    const {brandInfo} = layoutConfig    
+    const {brandInfo = defaultBrandInfo} = layoutConfig    
     
     if(collapsed){        
         linkStyles = {
@@ -106,18 +112,20 @@ function BrandAsidePanel(props:BrandPanelProps){
     const logoSize = layoutConfig.compact ? "16px" : "20px"
     let linkStyles:React.CSSProperties = {      
         justifyContent:"flex-start",
-        gap:`${layoutConfig.compact ? 6 : 8 }px`
+        gap:`${layoutConfig.compact ? 6 : 8 }px`,
+        paddingInline:token.paddingSM
     }
     let panelStyles:React.CSSProperties = {
-        height:`${layoutConfig.headerHeight}px`,   
+        height: layoutConfig.noneHeader || !hideTitle ? "auto" : `${layoutConfig.headerHeight}px`,
     }
     let itemStyles:React.CSSProperties = { 
         boxSizing:"border-box", 
         display:"flex",
         flex:"1",
-        gap:"6px", 
+        gap:layoutConfig.compact ? "6px" : "10px", 
         width:"100%",
-        alignItems:"center"
+        alignItems:"center",
+        marginBlock:hideTitle ? "0px" : "4px 8px"
     }
     if(layoutConfig.flated){
         linkStyles = {
@@ -130,7 +138,7 @@ function BrandAsidePanel(props:BrandPanelProps){
         }
         
     }
-    const {brandInfo} = layoutConfig
+    const {brandInfo = defaultBrandInfo} = layoutConfig
     
     if(collapsed){        
         linkStyles = {
@@ -185,7 +193,7 @@ function BrandMobilePanel(props:BrandPanelProps){
     const [open,setOpen] = useState<boolean>(false)
     const BrandPopoverContext = createBrandPopoverContext()
     const logoSize = layoutConfig.compact ? "16px" : "20px"
-    const {brandInfo} = layoutConfig
+    const {brandInfo = defaultBrandInfo} = layoutConfig
 
     let logoElement:React.ReactNode = <></>
     if(brandInfo?.logo){
@@ -220,7 +228,7 @@ function LargeBrandPanel(props:BrandPanelProps){
     const [open,setOpen] = useState<boolean>(false)
     const BrandPopoverContext = createBrandPopoverContext()
     const logoSize = collapsed ? (layoutConfig.compact ? "16px" : "20px") : (layoutConfig.compact ? "56px" : "64px")
-    const {brandInfo} = layoutConfig
+    const {brandInfo = defaultBrandInfo} = layoutConfig
     
     const textBoxStyles:React.CSSProperties = {
         opacity: collapsed ? "0" : "1",
