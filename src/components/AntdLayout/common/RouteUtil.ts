@@ -36,22 +36,30 @@ function splitMenuKeys(arr: string[]): [string[], string[]] {
   return [first, rest];
 }
 
-function transformMenuData(rootPath:string,routes?:MenuData[]):MenuData[] | undefined {
+function transformMenuData(rootPath:string,matchRouter:any,routes?:MenuData[]):MenuData[] | undefined {
     if(!routes) return undefined
     if(!rootPath.endsWith("/") && rootPath.length > 1){
         rootPath = rootPath + "/"
     }  
     return routes
         .map(item=>{
-            const menuData = transformMenuItem(rootPath,item)
+            const menuData = transformMenuItem(rootPath,item,matchRouter)
             if(item.children){
-                menuData.children = transformMenuData(menuData.path!,item.children)
+                menuData.children = transformMenuData(menuData.path!,matchRouter,item.children)
             }
             return menuData
         })
 }
-function transformMenuItem(parentPath:string,routeItem:MenuData) {             
+
+function transformMenuItem(parentPath:string,routeItem:MenuData,matchRouter:any) {             
     let path = routeItem.path || routeItem.name
+    const { params} = matchRouter
+    if(matchRouter.params){
+      path = path.replace(/:(\w+)/g, (match, key) => {
+        return params[key] !== undefined ? params[key] : match;
+      });
+    }
+
     if(path?.startsWith("./")){
       path = path.slice(2)
     }
@@ -63,6 +71,7 @@ function transformMenuItem(parentPath:string,routeItem:MenuData) {
       label:routeItem.label,
       layout:routeItem.layout,
       originalPath:spath,
+      params,
       extra:convertToNode(routeItem.extra),
       icon:convertToNode(routeItem.icon),
       selectedIcon:convertToNode(routeItem.selectedIcon)

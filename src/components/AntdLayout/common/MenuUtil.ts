@@ -58,6 +58,30 @@ const transformToAntdMenuData=(menuData?:MenuData[],selectKeys?:string[])=>{
 }
 
 /**
+ * Return dynamic path internationalization ID
+ * @param actualPath path
+ * @param params params
+ * @returns 
+ */
+function reverseMsgId(actualPath:string, params:any) {
+  let template = actualPath;
+  const entries = Object.entries(params)
+    .filter(([, v]) => v !== undefined && v !== null)
+    .sort((a, b) => String(b[1]).length - String(a[1]).length);
+
+  for (const [key, value] of entries) {
+    const re = new RegExp(`(^|/)${escapeRegExp(String(value))}(?=/|$)`, 'g');
+    template = template.replace(re, `$1{${key}}`);
+  }
+
+  return template;
+}
+
+function escapeRegExp(s:string) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
  * locale menu data
  * @param menuData menu data
  * @param intl i18n shape
@@ -78,9 +102,10 @@ const localeMenuData=(menuData?: MenuData[],intl?:IntlShape):MenuData[] | undefi
   })
 }
 
-const getLocalLabel=(path:string,name:string,label?:string,intl?:IntlShape)=>{
+const getLocalLabel=(path:string,name:string,label?:string,intl?:IntlShape,params?:any)=>{
     if(intl){
-      const msgId = "menu" + path.replaceAll("/",".")
+      const msgPath = reverseMsgId(path,params);
+      const msgId = "menu" + msgPath.replaceAll("/",".")
       return intl.formatMessage({id:msgId,defaultMessage:label || name})
     }else{
       return label || name
@@ -89,7 +114,7 @@ const getLocalLabel=(path:string,name:string,label?:string,intl?:IntlShape)=>{
 
 const getMenuLabel=(menuData:MenuData,intl?:IntlShape)=>{
   const path = menuData.path || ""
-  return getLocalLabel(path,menuData.name,menuData.label,intl)
+  return getLocalLabel(path,menuData.name,menuData.label,intl,menuData.params)
 }
 
 /**

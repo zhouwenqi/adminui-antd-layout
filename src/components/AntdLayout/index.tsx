@@ -77,8 +77,8 @@ function AntdLayout(props:RootLayoutProps<LocaleMessage> & {
     layoutIcons?:IconComponents,
  }){    
 
-    const matches = useMatches()
-    const {pathname} = matches[0]
+    const match = useMatches()[0]
+    const {pathname} = match
     const layoutRouter = useLayoutRouter();
    
     const defaultConfig = {...initConfig, ...props.layoutConfig,...( props.disabledStorageConfig ? {} : getStorageConfig(pathname)) }  
@@ -90,7 +90,7 @@ function AntdLayout(props:RootLayoutProps<LocaleMessage> & {
 
     const routerMenuData =  props.menuData || layoutRouter?.matchMenuData(pathname)
 
-    const menuData = routerMenuData ?  transformMenuData("/",[routerMenuData]) : []
+    const menuData = routerMenuData ?  transformMenuData("/",match,[routerMenuData]) : []
 
     const stateConfig = useMemo(()=>{ 
         if(defaultConfig.skinName){
