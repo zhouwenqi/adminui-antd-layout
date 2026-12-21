@@ -27,9 +27,16 @@ function MainLayout(props:MainLayoutProps){
     const {token} = useToken()    
     const [collapsed,setCollapsed] = useState(false)  
 
+    const thumbStyle = {
+        "--sb-thumb-color":token.colorBorderSecondary,
+        "--sb-thumb-hover":token.colorBorder,
+        "--sb-html-track-color":token.colorBgLayout
+    } as React.CSSProperties
+
     const baseStyles = {
-        backgroundColor:token.colorBgLayout,  
-    }
+        ...thumbStyle,
+        backgroundColor:token.colorBgLayout,
+    } 
 
     let headerHeight = layoutConfig.headerHeight || DEFAULT_HEADER_HEIGHT;
     if(layoutConfig.compact){
