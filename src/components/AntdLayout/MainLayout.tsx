@@ -27,14 +27,11 @@ function MainLayout(props:MainLayoutProps){
     const {token} = useToken()    
     const [collapsed,setCollapsed] = useState(false)  
 
-    const thumbStyle = {
-        "--sb-thumb-color":token.colorBorder,
-        "--sb-thumb-hover":token.colorBorder,
-        "--sb-html-track-color":token.colorBgLayout
-    } as React.CSSProperties
+    document.documentElement.style.setProperty("--sb-thumb-color",token.colorBorder);
+    document.documentElement.style.setProperty("--sb-thumb-hover",token.colorBorder);
+    document.documentElement.style.setProperty("--sb-html-track-color",token.colorBgLayout);
 
     const baseStyles = {
-        ...thumbStyle,
         backgroundColor:token.colorBgLayout,
     } 
 
