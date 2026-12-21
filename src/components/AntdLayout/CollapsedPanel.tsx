@@ -65,6 +65,7 @@ function CollapsedTrack(props:CollapsedPanelProps&{offset?:number,top?:boolean,f
     trackBox = {
         ...trackBox,
         right: "-12px",
+        height: "160px",
         display:"initial"
     } 
     trackIconBox = {

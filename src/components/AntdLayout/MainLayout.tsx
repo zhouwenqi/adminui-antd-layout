@@ -28,7 +28,7 @@ function MainLayout(props:MainLayoutProps){
     const [collapsed,setCollapsed] = useState(false)  
 
     const thumbStyle = {
-        "--sb-thumb-color":token.colorBorderSecondary,
+        "--sb-thumb-color":token.colorBorder,
         "--sb-thumb-hover":token.colorBorder,
         "--sb-html-track-color":token.colorBgLayout
     } as React.CSSProperties
