@@ -21,7 +21,7 @@
 
 ## Docs
 
-- [AI skins](https://adminui.dev/en/skins/ai.html): The AI can no longer find the skin I designed for it—seriously!
+- [AI skin](https://adminui.dev/en/skins/ai.html): AI designed skin theme😂！！！
 - [System skins](https://adminui.dev/en/skins/system.html)
 
 ---
@@ -49,7 +49,7 @@
 
 ## Docs
 
-- [AI皮肤](https://adminui.dev/zh/skins/ai.html): AI找不到皮肤了自己设计的，😂真的！！！
+- [AI皮肤](https://adminui.dev/zh/skins/ai.html): AI自己设计的皮肤主题😂！！！
 - [系统皮肤](https://adminui.dev/zh/skins/system.html)
 
 ---
@@ -77,7 +77,7 @@
 
 ## Docs
 
-- [AI 스킨](https://adminui.dev/ko/skins/ai.html): AI가 원하는 스킨을 찾지 못해서 직접 디자인했어요! 😂 진짜예요!!!
+- [AI 스킨](https://adminui.dev/ko/skins/ai.html): AI가 직접 디자인한 피부 테마😂！！！
 - [시스템 스킨](https://adminui.dev/ko/skins/system.html): adminui.dev에서 제공하는 시스템 스킨입니다. 설치 방법: `npx create-antd-skin skinName`; 자세한 내용은 [링크/참고 자료 필요]를 참조하십시오.
 
 ---
@@ -105,5 +105,5 @@
 
 ## Docs
 
-- [AIスキン](https://adminui.dev/ja/skins/ai.html): AIが、自分でデザインした肌を見つけられなくなっちゃった😂マジで！！！
+- [AIスキン](https://adminui.dev/ja/skins/ai.html): AIが自らデザインした肌のテーマ😂！！！
 - [システムスキン](https://adminui.dev/ja/skins/system.html)

@@ -95,7 +95,7 @@ bun add @adminui-dev/antd-layout
 ### 2. Add the required dependencies
 ```json [package.json]
 "dependencies": {
-    "@adminui-dev/antd-layout": "^1.12.0", // [!code highlight]
+    "@adminui-dev/antd-layout": "^2.0.9", // [!code highlight]
     "@ant-design/colors": "^7.2.1",
     "nprogress": "^0.2.0",
     "antd": "^6.1.1",
@@ -577,6 +577,28 @@ export default {
 
 > To disable menu i18n, set `disabledLocale` to `true` in the [layout configuration](./layout-config).
 > When i18n is disabled, menu names will fall back to the `label` field.
+
+### Dynamic Route Menus
+If a route is dynamic—for example:
+```tsx
+// src/rouers.tsx
+{
+  path:"/projects/:pid", // [!code highlight]
+  Component:DashboardLayout,
+  handle: { antdLayout: true, label: "Dashboard", icon: <DashboardOutlined /> },
+  children:[
+    { path:"./order", Component:OrderPage }
+  ]
+}
+```
+
+Then the internationalization (i18n) data must be defined using a corresponding pattern:
+```ts
+export default {
+  "menu.projects.{pid}":"Projects",    // [!code highlight]
+  "menu.projects.{pid}.order":"Orders",    // [!code highlight]
+}
+```
 
 ## Menu Properties
 ### MenuData
@@ -1539,7 +1561,7 @@ your-project/
 |author|`string`|-|Author|
 |description|`string`|-|Description|
 |publishDate|`string`|-|Publish date|
-|skinType|[`SkinType`](#skinType)|custom|Skin type|
+|skinType|[`SkinType`](#skintype)|custom|Skin type|
 |layoutConfig|[`LayoutConfig`](./layout-config#layoutconfig)|-|Layout configuration overrides|
 |antdToken|`json`|-|ant-design token|
 |logo|`string / ReactNode`|-|Brand logo|
@@ -1989,19 +2011,19 @@ export { routers }
 
 # Docs
 
-## AI skins
+## AI skin
 
 Source: /en/skins/ai.html
 
 ::: v-pre
 <div class="skins-page VPContent">
     <div class="skins-toolbar">
-        <h2>AI skins</h2>
-        <article>Here are some skins I designed myself during the AI development process—seriously!!! 👉<a href="https://example.adminui.dev/system/skins">More</a></article>
+        <h2>AI skin</h2>
+        <article>This is a collection of skins designed by oneself during the AI development process 😂！！！👉<a href="https://example.adminui.dev/system/skins">More</a></article>
     </div> 
-    <div class="skins-grid">  
+    <div class="skins-grid">
         <a href="https://example.adminui.dev/welcome?skinName=crimsonOrbit">
-            <img src="/images/skins-icon/crimson-orbit-dark.svg" alt="crimson-orbit-dark" />  
+            <img src="/images/skins-icon/crimson-orbit-dark.svg" alt="CrimsonOrbit" />  
             <span>
                 <span class="name">CrimsonOrbit</span>
                 <span class="author">Gemini</span>
@@ -2009,7 +2031,7 @@ Source: /en/skins/ai.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=midnightOwl">
-            <img src="/images/skins-icon/midnight-owl-dark.svg" alt="midnight-owl-dark" />  
+            <img src="/images/skins-icon/midnight-owl-dark.svg" alt="MidnightOwl" />  
             <span>
                 <span class="name">MidnightOwl</span>
                 <span class="author">Gemini</span>
@@ -2017,7 +2039,7 @@ Source: /en/skins/ai.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=smokyPurple">
-            <img src="/images/skins-icon/smoky-purple-light.svg" alt="smoky-purple-light" />  
+            <img src="/images/skins-icon/smoky-purple-light.svg" alt="SmokyPurple" />  
             <span>
                 <span class="name">SmokyPurple</span>
                 <span class="author">Gemini</span>
@@ -2025,7 +2047,7 @@ Source: /en/skins/ai.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=winterFrost">
-            <img src="/images/skins-icon/winter-frost-light.svg" alt="winter-frost-light" />  
+            <img src="/images/skins-icon/winter-frost-light.svg" alt="WinterFrost" />  
             <span>
                 <span class="name">WinterFrost</span>
                 <span class="author">Gemini</span>
@@ -2033,7 +2055,7 @@ Source: /en/skins/ai.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=autumnMaple">
-            <img src="/images/skins-icon/autumn-maple-light.svg" alt="autumn-maple-light" />  
+            <img src="/images/skins-icon/autumn-maple-light.svg" alt="AutumnMaple" />  
             <span>
                 <span class="name">AutumnMaple</span>
                 <span class="author">Gemini</span>
@@ -2041,7 +2063,7 @@ Source: /en/skins/ai.html
             </span>
         </a> 
         <a href="https://example.adminui.dev/welcome?skinName=coolSummer">
-            <img src="/images/skins-icon/cool-summer-light.svg" alt="cool-summer-light" />  
+            <img src="/images/skins-icon/cool-summer-light.svg" alt="CoolSummer" />  
             <span>
                 <span class="name">CoolSummer</span>
                 <span class="author">Gemini</span>
@@ -2049,7 +2071,7 @@ Source: /en/skins/ai.html
             </span>
         </a>         
         <a href="https://example.adminui.dev/welcome?skinName=pinkRomance">
-            <img src="/images/skins-icon/pink-romance-light.svg" alt="pink-romance-light" />  
+            <img src="/images/skins-icon/pink-romance-light.svg" alt="PinkRomance" />  
             <span>
                 <span class="name">PinkRomance</span>
                 <span class="author">Gemini</span>
@@ -2057,7 +2079,7 @@ Source: /en/skins/ai.html
             </span>
         </a> 
         <a href="https://example.adminui.dev/welcome?skinName=springVitality">
-            <img src="/images/skins-icon/spring-vitality-light.svg" alt="spring-vitality-light" />  
+            <img src="/images/skins-icon/spring-vitality-light.svg" alt="SpringVitality" />  
             <span>
                 <span class="name">SpringVitality</span>
                 <span class="author">Gemini</span>
@@ -2065,7 +2087,7 @@ Source: /en/skins/ai.html
             </span>
         </a> 
         <a href="https://example.adminui.dev/welcome?skinName=vintageBrown">
-            <img src="/images/skins-icon/vintage-brown-light.svg" alt="vintage-brown-light.svg" />  
+            <img src="/images/skins-icon/vintage-brown-light.svg" alt="VintageBrown" />  
             <span>
                 <span class="name">VintageBrown</span>
                 <span class="author">Gemini</span>
@@ -2073,13 +2095,13 @@ Source: /en/skins/ai.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=pinkBlossomLight">
-            <img src="/images/skins-icon/pink-blossom-light.svg" alt="pink-blossom-light" />  
+            <img src="/images/skins-icon/pink-blossom-light.svg" alt="PinkBlossomLight" />  
             <span>
                 <span class="name">PinkBlossomLight</span>
                 <span class="author">Copilot</span>
                 <span class="date">2026/12/3 02:28</span>            
             </span>
-        </a>    
+        </a>   
     </div>
 </div>
 
@@ -2097,7 +2119,7 @@ Source: /en/skins/system.html
     </div> 
     <div class="skins-grid">
         <a href="https://example.adminui.dev/welcome?skinName=redWavesLight">
-            <img src="/images/skins-icon/red-waves-icon-light.webp" alt="webp" />  
+            <img src="/images/skins-icon/red-waves-icon-light.webp" alt="RedWavesLight" />  
             <span>
                 <span class="name">RedWavesLight</span>
                 <span class="author">zhouwenqi</span>
@@ -2105,7 +2127,7 @@ Source: /en/skins/system.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=greenWoodsLight">
-            <img src="/images/skins-icon/green-skin-icon-light.webp" alt="webp" />  
+            <img src="/images/skins-icon/green-skin-icon-light.webp" alt="GreenWoodsLight" />  
             <span>
                 <span class="name">GreenWoodsLight</span>
                 <span class="author">zhouwenqi</span>
@@ -2113,7 +2135,7 @@ Source: /en/skins/system.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=parkWavesDark">
-            <img src="/images/skins-icon/park-waves-icon-dark.webp" alt="webp" />  
+            <img src="/images/skins-icon/park-waves-icon-dark.webp" alt="ParkWavesDark" />  
             <span>
                 <span class="name">ParkWavesDark</span>
                 <span class="author">zhouwenqi</span>
@@ -2121,7 +2143,7 @@ Source: /en/skins/system.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=parkWavesLight">
-            <img src="/images/skins-icon/park-waves-icon-light.webp" alt="webp" />  
+            <img src="/images/skins-icon/park-waves-icon-light.webp" alt="ParkWavesLight" />  
             <span>
                 <span class="name">ParkWavesLight</span>
                 <span class="author">zhouwenqi</span>
@@ -2129,23 +2151,23 @@ Source: /en/skins/system.html
             </span>
         </a>       
         <a href="https://example.adminui.dev/welcome?skinName=parkWavesSider">
-            <img src="/images/skins-icon/park-waves-icon-sider.webp" alt="webp" />            
+            <img src="/images/skins-icon/park-waves-icon-sider.webp" alt="ParkWavesSider" />            
             <span>
                 <span class="name">ParkWavesSider</span>
                 <span class="author">zhouwenqi</span>
                 <span class="date">2026/8/22 19:34</span>              
             </span>
         </a>
-        <a href="https://example.adminui.dev/welcome?skinName=blueSkyDark">
-            <img src="/images/skins-icon/sky-icon-dark.webp" alt="webp" />            
+        <a href="https://example.adminui.dev/welcome?skinName=moonStarrySky">
+            <img src="/images/skins-icon/moon-starry-sky-dark.webp" alt="MoonStarrySky" />            
             <span>
-                <span class="name">BlueSkyDark</span>
+                <span class="name">MoonStarrySky</span>
                 <span class="author">zhouwenqi</span>
                 <span class="date">2026/8/21 21:28</span>              
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=blueSkyLight">
-            <img src="/images/skins-icon/sky-icon-light.webp" alt="webp" />            
+            <img src="/images/skins-icon/sky-icon-light.webp" alt="BlueSkyLight" />            
             <span>
                 <span class="name">BlueSkyLight</span>
                 <span class="author">zhouwenqi</span>
@@ -2247,7 +2269,7 @@ bun add @adminui-dev/antd-layout
 ### 2. 添加相关依赖项
 ```json [package.json]
 "dependencies": {
-    "@adminui-dev/antd-layout": "^1.12.0", // [!code highlight]
+    "@adminui-dev/antd-layout": "^2.0.9", // [!code highlight]
     "@ant-design/colors": "^7.2.1",
     "nprogress": "^0.2.0",
     "antd": "^6.1.1",
@@ -2726,6 +2748,28 @@ export default {
 
 > 禁用菜单国际化：可以在[布局配置](./layout-config)中设置 `disabledLocale` 为 `true`。
 > 禁用国际化菜单名会回退显示 `label`。
+
+### 动态路由菜单
+如果路由是动态的，例如：
+```tsx
+// src/rouers.tsx
+{ 
+  path:"/projects/:pid", // [!code highlight]
+  Component:DashboardLayout,
+  handle: { antdLayout: true, label: "Dashboard", icon: <DashboardOutlined /> },
+    children:[
+      {path:"./order", Component:OrderPage}
+    ]
+}
+```
+
+国际化数据就需要标记反推：
+```ts
+export default {
+    "menu.projects.{pid}":"项目",    // [!code highlight]
+    "menu.projects.{pid}.order":"订单",    // [!code highlight]
+}
+```
 
 ## 菜单属性
 ### MenuData
@@ -3652,7 +3696,7 @@ your-project/
 |author|`string`|-|作者|
 |description|`string`|-|描述|
 |publishDate|`string`|-|发布时间|
-|skinType|[`SkinType`](#skinType)|custom|皮肤类型|
+|skinType|[`SkinType`](#skintype)|custom|皮肤类型|
 |layoutConfig|[`LayoutConfig`](./layout-config#layoutconfig)|-|布局类型|
 |antdToken|`json`|-|ant-design官方token配置|
 |logo|`string / ReactNode`|-|品牌Logo|
@@ -4112,7 +4156,7 @@ Source: /zh/skins/ai.html
     </div> 
     <div class="skins-grid">    
         <a href="https://example.adminui.dev/welcome?skinName=crimsonOrbit">
-            <img src="/images/skins-icon/crimson-orbit-dark.svg" alt="crimson-orbit-dark" />  
+            <img src="/images/skins-icon/crimson-orbit-dark.svg" alt="CrimsonOrbit" />  
             <span>
                 <span class="name">CrimsonOrbit</span>
                 <span class="author">Gemini</span>
@@ -4120,7 +4164,7 @@ Source: /zh/skins/ai.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=midnightOwl">
-            <img src="/images/skins-icon/midnight-owl-dark.svg" alt="midnight-owl-dark" />  
+            <img src="/images/skins-icon/midnight-owl-dark.svg" alt="MidnightOwl" />  
             <span>
                 <span class="name">MidnightOwl</span>
                 <span class="author">Gemini</span>
@@ -4128,7 +4172,7 @@ Source: /zh/skins/ai.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=smokyPurple">
-            <img src="/images/skins-icon/smoky-purple-light.svg" alt="smoky-purple-light" />  
+            <img src="/images/skins-icon/smoky-purple-light.svg" alt="SmokyPurple" />  
             <span>
                 <span class="name">SmokyPurple</span>
                 <span class="author">Gemini</span>
@@ -4136,7 +4180,7 @@ Source: /zh/skins/ai.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=winterFrost">
-            <img src="/images/skins-icon/winter-frost-light.svg" alt="winter-frost-light" />  
+            <img src="/images/skins-icon/winter-frost-light.svg" alt="WinterFrost" />  
             <span>
                 <span class="name">WinterFrost</span>
                 <span class="author">Gemini</span>
@@ -4144,7 +4188,7 @@ Source: /zh/skins/ai.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=autumnMaple">
-            <img src="/images/skins-icon/autumn-maple-light.svg" alt="autumn-maple-light" />  
+            <img src="/images/skins-icon/autumn-maple-light.svg" alt="AutumnMaple" />  
             <span>
                 <span class="name">AutumnMaple</span>
                 <span class="author">Gemini</span>
@@ -4152,7 +4196,7 @@ Source: /zh/skins/ai.html
             </span>
         </a> 
         <a href="https://example.adminui.dev/welcome?skinName=coolSummer">
-            <img src="/images/skins-icon/cool-summer-light.svg" alt="cool-summer-light" />  
+            <img src="/images/skins-icon/cool-summer-light.svg" alt="CoolSummer" />  
             <span>
                 <span class="name">CoolSummer</span>
                 <span class="author">Gemini</span>
@@ -4160,7 +4204,7 @@ Source: /zh/skins/ai.html
             </span>
         </a>         
         <a href="https://example.adminui.dev/welcome?skinName=pinkRomance">
-            <img src="/images/skins-icon/pink-romance-light.svg" alt="pink-romance-light" />  
+            <img src="/images/skins-icon/pink-romance-light.svg" alt="PinkRomance" />  
             <span>
                 <span class="name">PinkRomance</span>
                 <span class="author">Gemini</span>
@@ -4168,7 +4212,7 @@ Source: /zh/skins/ai.html
             </span>
         </a> 
         <a href="https://example.adminui.dev/welcome?skinName=springVitality">
-            <img src="/images/skins-icon/spring-vitality-light.svg" alt="spring-vitality-light" />  
+            <img src="/images/skins-icon/spring-vitality-light.svg" alt="SpringVitality" />  
             <span>
                 <span class="name">SpringVitality</span>
                 <span class="author">Gemini</span>
@@ -4176,7 +4220,7 @@ Source: /zh/skins/ai.html
             </span>
         </a> 
         <a href="https://example.adminui.dev/welcome?skinName=vintageBrown">
-            <img src="/images/skins-icon/vintage-brown-light.svg" alt="vintage-brown-light.svg" />  
+            <img src="/images/skins-icon/vintage-brown-light.svg" alt="VintageBrown" />  
             <span>
                 <span class="name">VintageBrown</span>
                 <span class="author">Gemini</span>
@@ -4184,7 +4228,7 @@ Source: /zh/skins/ai.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=pinkBlossomLight">
-            <img src="/images/skins-icon/pink-blossom-light.svg" alt="pink-blossom-light" />  
+            <img src="/images/skins-icon/pink-blossom-light.svg" alt="PinkBlossomLight" />  
             <span>
                 <span class="name">PinkBlossomLight</span>
                 <span class="author">Copilot</span>
@@ -4208,7 +4252,7 @@ Source: /zh/skins/system.html
     </div> 
     <div class="skins-grid">
         <a href="https://example.adminui.dev/welcome?skinName=redWavesLight">
-            <img src="/images/skins-icon/red-waves-icon-light.webp" alt="webp" />  
+            <img src="/images/skins-icon/red-waves-icon-light.webp" alt="RedWavesLight" />  
             <span>
                 <span class="name">RedWavesLight</span>
                 <span class="author">zhouwenqi</span>
@@ -4216,7 +4260,7 @@ Source: /zh/skins/system.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=greenWoodsLight">
-            <img src="/images/skins-icon/green-skin-icon-light.webp" alt="webp" />  
+            <img src="/images/skins-icon/green-skin-icon-light.webp" alt="GreenWoodsLight" />  
             <span>
                 <span class="name">GreenWoodsLight</span>
                 <span class="author">zhouwenqi</span>
@@ -4224,7 +4268,7 @@ Source: /zh/skins/system.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=parkWavesDark">
-            <img src="/images/skins-icon/park-waves-icon-dark.webp" alt="webp" />  
+            <img src="/images/skins-icon/park-waves-icon-dark.webp" alt="ParkWavesDark" />  
             <span>
                 <span class="name">ParkWavesDark</span>
                 <span class="author">zhouwenqi</span>
@@ -4232,7 +4276,7 @@ Source: /zh/skins/system.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=parkWavesLight">
-            <img src="/images/skins-icon/park-waves-icon-light.webp" alt="webp" />  
+            <img src="/images/skins-icon/park-waves-icon-light.webp" alt="ParkWavesLight" />  
             <span>
                 <span class="name">ParkWavesLight</span>
                 <span class="author">zhouwenqi</span>
@@ -4240,23 +4284,23 @@ Source: /zh/skins/system.html
             </span>
         </a>       
         <a href="https://example.adminui.dev/welcome?skinName=parkWavesSider">
-            <img src="/images/skins-icon/park-waves-icon-sider.webp" alt="webp" />            
+            <img src="/images/skins-icon/park-waves-icon-sider.webp" alt="ParkWavesSider" />            
             <span>
                 <span class="name">ParkWavesSider</span>
                 <span class="author">zhouwenqi</span>
                 <span class="date">2026/8/22 19:34</span>              
             </span>
         </a>
-        <a href="https://example.adminui.dev/welcome?skinName=blueSkyDark">
-            <img src="/images/skins-icon/sky-icon-dark.webp" alt="webp" />            
+        <a href="https://example.adminui.dev/welcome?skinName=moonStarrySky">
+            <img src="/images/skins-icon/moon-starry-sky-dark.webp" alt="MoonStarrySky" />            
             <span>
-                <span class="name">BlueSkyDark</span>
+                <span class="name">MoonStarrySky</span>
                 <span class="author">zhouwenqi</span>
                 <span class="date">2026/8/21 21:28</span>              
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=blueSkyLight">
-            <img src="/images/skins-icon/sky-icon-light.webp" alt="webp" />            
+            <img src="/images/skins-icon/sky-icon-light.webp" alt="BlueSkyLight" />            
             <span>
                 <span class="name">BlueSkyLight</span>
                 <span class="author">zhouwenqi</span>
@@ -4361,7 +4405,7 @@ bun add @adminui-dev/antd-layout
 ### 2. 관련 종속성 추가
 ```json [package.json]
 "dependencies": {
-  "@adminui-dev/antd-layout": "^1.12.0", // [!code highlight]
+  "@adminui-dev/antd-layout": "^2.0.9", // [!code highlight]
   "@ant-design/colors": "^7.2.1",
   "nprogress": "^0.2.0",
   "antd": "^6.1.1",
@@ -4852,6 +4896,28 @@ export default {
 
 > 메뉴 국제화 비활성화: [레이아웃 구성](./layout-config)에서 `disabledLocale`을 `true`로 설정할 수 있습니다.
 > 국제화를 비활성화하면 메뉴 이름이 원래 레이블로 되돌아갑니다.
+
+### 동적 라우팅 메뉴
+라우팅이 동적인 경우, 예를 들면 다음과 같습니다.
+```tsx
+// src/rouers.tsx
+{
+  path:"/projects/:pid", // [!code highlight]
+  Component:DashboardLayout,
+  handle: { antdLayout: true, label: "대시보드", icon: <DashboardOutlined /> },
+  children:[
+    { path:"./order", Component:OrderPage }
+  ]
+}
+``` 
+
+국제화된 데이터는 역코딩이 필요합니다.
+```ts
+export default {
+  "menu.projects.{pid}":"Projects", // [!code highlight]
+  "menu.projects.{pid}.order":"Orders", // [!code highlight]
+}
+```
 
 ## 메뉴 속성
 ### 메뉴 데이터
@@ -5799,7 +5865,7 @@ your-project/
 |author|`string`|-|제작자|
 |설명|`문자열`|-|설명|
 |게시일|`문자열`|-|게시일|
-|스킨 유형|[`스킨 유형`](#skinType)|사용자 지정|스킨 유형|
+|스킨 유형|[`스킨 유형`](#skintype)|사용자 지정|스킨 유형|
 |레이아웃 설정|[`레이아웃 설정`](./layout-config#layoutconfig)|-|레이아웃 유형|
 |antd토큰|`json`|-|ant-design 공식 토큰 설정|
 |로고|`문자열 / ReactNode`|-|브랜드 로고|
@@ -6256,11 +6322,11 @@ Source: /ko/skins/ai.html
 <div class="skins-page VPContent">
     <div class="skins-toolbar">
         <h2>AI 스킨</h2>
-        <article>이건 제가 AI 개발 과정 중에 직접 디자인한 스킨들이에요, 😂 진짜예요!!! 👉<a href="https://example.adminui.dev/system/skins">더</a></article>
+        <article>이것은 수집한 AI 개발 과정에서 직접 디자인한 피부입니다.😂！！！ 👉<a href="https://example.adminui.dev/system/skins">더</a></article>
     </div> 
     <div class="skins-grid">    
         <a href="https://example.adminui.dev/welcome?skinName=crimsonOrbit">
-            <img src="/images/skins-icon/crimson-orbit-dark.svg" alt="crimson-orbit-dark" />  
+            <img src="/images/skins-icon/crimson-orbit-dark.svg" alt="CrimsonOrbit" />  
             <span>
                 <span class="name">CrimsonOrbit</span>
                 <span class="author">Gemini</span>
@@ -6268,7 +6334,7 @@ Source: /ko/skins/ai.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=midnightOwl">
-            <img src="/images/skins-icon/midnight-owl-dark.svg" alt="midnight-owl-dark" />  
+            <img src="/images/skins-icon/midnight-owl-dark.svg" alt="MidnightOwl" />  
             <span>
                 <span class="name">MidnightOwl</span>
                 <span class="author">Gemini</span>
@@ -6276,7 +6342,7 @@ Source: /ko/skins/ai.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=smokyPurple">
-            <img src="/images/skins-icon/smoky-purple-light.svg" alt="smoky-purple-light" />  
+            <img src="/images/skins-icon/smoky-purple-light.svg" alt="SmokyPurple" />  
             <span>
                 <span class="name">SmokyPurple</span>
                 <span class="author">Gemini</span>
@@ -6284,7 +6350,7 @@ Source: /ko/skins/ai.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=winterFrost">
-            <img src="/images/skins-icon/winter-frost-light.svg" alt="winter-frost-light" />  
+            <img src="/images/skins-icon/winter-frost-light.svg" alt="WinterFrost" />  
             <span>
                 <span class="name">WinterFrost</span>
                 <span class="author">Gemini</span>
@@ -6292,7 +6358,7 @@ Source: /ko/skins/ai.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=autumnMaple">
-            <img src="/images/skins-icon/autumn-maple-light.svg" alt="autumn-maple-light" />  
+            <img src="/images/skins-icon/autumn-maple-light.svg" alt="AutumnMaple" />  
             <span>
                 <span class="name">AutumnMaple</span>
                 <span class="author">Gemini</span>
@@ -6300,7 +6366,7 @@ Source: /ko/skins/ai.html
             </span>
         </a> 
         <a href="https://example.adminui.dev/welcome?skinName=coolSummer">
-            <img src="/images/skins-icon/cool-summer-light.svg" alt="cool-summer-light" />  
+            <img src="/images/skins-icon/cool-summer-light.svg" alt="CoolSummer" />  
             <span>
                 <span class="name">CoolSummer</span>
                 <span class="author">Gemini</span>
@@ -6308,7 +6374,7 @@ Source: /ko/skins/ai.html
             </span>
         </a>         
         <a href="https://example.adminui.dev/welcome?skinName=pinkRomance">
-            <img src="/images/skins-icon/pink-romance-light.svg" alt="pink-romance-light" />  
+            <img src="/images/skins-icon/pink-romance-light.svg" alt="PinkRomance" />  
             <span>
                 <span class="name">PinkRomance</span>
                 <span class="author">Gemini</span>
@@ -6316,7 +6382,7 @@ Source: /ko/skins/ai.html
             </span>
         </a> 
         <a href="https://example.adminui.dev/welcome?skinName=springVitality">
-            <img src="/images/skins-icon/spring-vitality-light.svg" alt="spring-vitality-light" />  
+            <img src="/images/skins-icon/spring-vitality-light.svg" alt="SpringVitality" />  
             <span>
                 <span class="name">SpringVitality</span>
                 <span class="author">Gemini</span>
@@ -6324,7 +6390,7 @@ Source: /ko/skins/ai.html
             </span>
         </a> 
         <a href="https://example.adminui.dev/welcome?skinName=vintageBrown">
-            <img src="/images/skins-icon/vintage-brown-light.svg" alt="vintage-brown-light.svg" />  
+            <img src="/images/skins-icon/vintage-brown-light.svg" alt="VintageBrown" />  
             <span>
                 <span class="name">VintageBrown</span>
                 <span class="author">Gemini</span>
@@ -6332,7 +6398,7 @@ Source: /ko/skins/ai.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=pinkBlossomLight">
-            <img src="/images/skins-icon/pink-blossom-light.svg" alt="pink-blossom-light" />  
+            <img src="/images/skins-icon/pink-blossom-light.svg" alt="PinkBlossomLight" />  
             <span>
                 <span class="name">PinkBlossomLight</span>
                 <span class="author">Copilot</span>
@@ -6353,10 +6419,10 @@ Source: /ko/skins/system.html
     <div class="skins-toolbar">
         <h2>시스템 스킨</h2>
         <article>adminui.dev에서 제공하는 시스템 스킨입니다. 설치 방법: `npx create-antd-skin skinName`; 자세한 내용은 [링크/참고 자료 필요]를 참조하십시오.👉<a href="/zh/docs/guide/theme-skin">테마 스킨 문서</a></article>
-    </div> 
+    </div>
     <div class="skins-grid">
         <a href="https://example.adminui.dev/welcome?skinName=redWavesLight">
-            <img src="/images/skins-icon/red-waves-icon-light.webp" alt="webp" />  
+            <img src="/images/skins-icon/red-waves-icon-light.webp" alt="RedWavesLight" />  
             <span>
                 <span class="name">RedWavesLight</span>
                 <span class="author">zhouwenqi</span>
@@ -6364,7 +6430,7 @@ Source: /ko/skins/system.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=greenWoodsLight">
-            <img src="/images/skins-icon/green-skin-icon-light.webp" alt="webp" />  
+            <img src="/images/skins-icon/green-skin-icon-light.webp" alt="GreenWoodsLight" />  
             <span>
                 <span class="name">GreenWoodsLight</span>
                 <span class="author">zhouwenqi</span>
@@ -6372,7 +6438,7 @@ Source: /ko/skins/system.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=parkWavesDark">
-            <img src="/images/skins-icon/park-waves-icon-dark.webp" alt="webp" />  
+            <img src="/images/skins-icon/park-waves-icon-dark.webp" alt="ParkWavesDark" />  
             <span>
                 <span class="name">ParkWavesDark</span>
                 <span class="author">zhouwenqi</span>
@@ -6380,7 +6446,7 @@ Source: /ko/skins/system.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=parkWavesLight">
-            <img src="/images/skins-icon/park-waves-icon-light.webp" alt="webp" />  
+            <img src="/images/skins-icon/park-waves-icon-light.webp" alt="ParkWavesLight" />  
             <span>
                 <span class="name">ParkWavesLight</span>
                 <span class="author">zhouwenqi</span>
@@ -6388,23 +6454,23 @@ Source: /ko/skins/system.html
             </span>
         </a>       
         <a href="https://example.adminui.dev/welcome?skinName=parkWavesSider">
-            <img src="/images/skins-icon/park-waves-icon-sider.webp" alt="webp" />            
+            <img src="/images/skins-icon/park-waves-icon-sider.webp" alt="ParkWavesSider" />            
             <span>
                 <span class="name">ParkWavesSider</span>
                 <span class="author">zhouwenqi</span>
                 <span class="date">2026/8/22 19:34</span>              
             </span>
         </a>
-        <a href="https://example.adminui.dev/welcome?skinName=blueSkyDark">
-            <img src="/images/skins-icon/sky-icon-dark.webp" alt="webp" />            
+        <a href="https://example.adminui.dev/welcome?skinName=moonStarrySky">
+            <img src="/images/skins-icon/moon-starry-sky-dark.webp" alt="MoonStarrySky" />            
             <span>
-                <span class="name">BlueSkyDark</span>
+                <span class="name">MoonStarrySky</span>
                 <span class="author">zhouwenqi</span>
                 <span class="date">2026/8/21 21:28</span>              
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=blueSkyLight">
-            <img src="/images/skins-icon/sky-icon-light.webp" alt="webp" />            
+            <img src="/images/skins-icon/sky-icon-light.webp" alt="BlueSkyLight" />            
             <span>
                 <span class="name">BlueSkyLight</span>
                 <span class="author">zhouwenqi</span>
@@ -6504,7 +6570,7 @@ bun add @adminui-dev/antd-layout
 ### 2. 必要な依存関係を追加する
 ```json [package.json]
 "dependencies": {
-  "@adminui-dev/antd-layout": "^1.12.0", // [!code highlight]
+  "@adminui-dev/antd-layout": "^2.0.9", // [!code highlight]
   "@ant-design/colors": "^7.2.1",
   "nprogress": "^0.2.0",
   "antd": "^6.1.1",
@@ -6984,6 +7050,28 @@ export default {
 
 > メニューの国際化を無効にする：[レイアウト設定](./layout-config)にて `disabledLocale` を `true` に設定します。
 > 国際化を無効にした場合、メニュー名は `label` の値が表示されます。
+
+### 動的ルーティングのメニュー
+ルーティングが動的である場合（例：
+```tsx
+// src/rouers.tsx
+{
+  path:"/projects/:pid", // [!code highlight]
+  Component:DashboardLayout,
+  handle: { antdLayout: true, label: "Dashboard", icon: <DashboardOutlined /> },
+  children:[
+    { path:"./order", Component:OrderPage }
+  ]
+}
+```
+
+国際化データでは、プレースホルダーを用いてキーを定義する必要があります：
+```ts
+export default {
+  "menu.projects.{pid}":"プロジェクト",    // [!code highlight]
+  "menu.projects.{pid}.order":"注文",    // [!code highlight]
+}
+```
 
 ## メニュープロパティ
 ### MenuData
@@ -7900,7 +7988,7 @@ your-project/
 |author|`string`|-|作者|
 |description|`string`|-|説明|
 |publishDate|`string`|-|公開日|
-|skinType|[`SkinType`](#skinType)|custom|スキンの種類|
+|skinType|[`SkinType`](#skintype)|custom|スキンの種類|
 |layoutConfig|[`LayoutConfig`](./layout-config#layoutconfig)|-|レイアウト設定|
 |antdToken|`json`|-|Ant Design公式トークン設定|
 |logo|`string / ReactNode`|-|ブランドロゴ|
@@ -8354,11 +8442,11 @@ Source: /ja/skins/ai.html
 <div class="skins-page VPContent">
     <div class="skins-toolbar">
         <h2>AIスキン</h2>
-        <article>AI開発の過程で自分でデザインしたスキンをいくつか集めてみました。😂マジで！！！👉<a href="https://example.adminui.dev/system/skins">もっと見る</a></article>
+        <article>これはAI開発の過程で自分で設計した皮膚を集めたもので、😂本当だ！！！👉<a href="https://example.adminui.dev/system/skins">もっと見る</a></article>
     </div> 
     <div class="skins-grid">    
         <a href="https://example.adminui.dev/welcome?skinName=crimsonOrbit">
-            <img src="/images/skins-icon/crimson-orbit-dark.svg" alt="crimson-orbit-dark" />  
+            <img src="/images/skins-icon/crimson-orbit-dark.svg" alt="CrimsonOrbit" />  
             <span>
                 <span class="name">CrimsonOrbit</span>
                 <span class="author">Gemini</span>
@@ -8366,7 +8454,7 @@ Source: /ja/skins/ai.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=midnightOwl">
-            <img src="/images/skins-icon/midnight-owl-dark.svg" alt="midnight-owl-dark" />  
+            <img src="/images/skins-icon/midnight-owl-dark.svg" alt="MidnightOwl" />  
             <span>
                 <span class="name">MidnightOwl</span>
                 <span class="author">Gemini</span>
@@ -8374,7 +8462,7 @@ Source: /ja/skins/ai.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=smokyPurple">
-            <img src="/images/skins-icon/smoky-purple-light.svg" alt="smoky-purple-light" />  
+            <img src="/images/skins-icon/smoky-purple-light.svg" alt="SmokyPurple" />  
             <span>
                 <span class="name">SmokyPurple</span>
                 <span class="author">Gemini</span>
@@ -8382,7 +8470,7 @@ Source: /ja/skins/ai.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=winterFrost">
-            <img src="/images/skins-icon/winter-frost-light.svg" alt="winter-frost-light" />  
+            <img src="/images/skins-icon/winter-frost-light.svg" alt="WinterFrost" />  
             <span>
                 <span class="name">WinterFrost</span>
                 <span class="author">Gemini</span>
@@ -8390,7 +8478,7 @@ Source: /ja/skins/ai.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=autumnMaple">
-            <img src="/images/skins-icon/autumn-maple-light.svg" alt="autumn-maple-light" />  
+            <img src="/images/skins-icon/autumn-maple-light.svg" alt="AutumnMaple" />  
             <span>
                 <span class="name">AutumnMaple</span>
                 <span class="author">Gemini</span>
@@ -8398,7 +8486,7 @@ Source: /ja/skins/ai.html
             </span>
         </a> 
         <a href="https://example.adminui.dev/welcome?skinName=coolSummer">
-            <img src="/images/skins-icon/cool-summer-light.svg" alt="cool-summer-light" />  
+            <img src="/images/skins-icon/cool-summer-light.svg" alt="CoolSummer" />  
             <span>
                 <span class="name">CoolSummer</span>
                 <span class="author">Gemini</span>
@@ -8406,7 +8494,7 @@ Source: /ja/skins/ai.html
             </span>
         </a>         
         <a href="https://example.adminui.dev/welcome?skinName=pinkRomance">
-            <img src="/images/skins-icon/pink-romance-light.svg" alt="pink-romance-light" />  
+            <img src="/images/skins-icon/pink-romance-light.svg" alt="PinkRomance" />  
             <span>
                 <span class="name">PinkRomance</span>
                 <span class="author">Gemini</span>
@@ -8414,7 +8502,7 @@ Source: /ja/skins/ai.html
             </span>
         </a> 
         <a href="https://example.adminui.dev/welcome?skinName=springVitality">
-            <img src="/images/skins-icon/spring-vitality-light.svg" alt="spring-vitality-light" />  
+            <img src="/images/skins-icon/spring-vitality-light.svg" alt="SpringVitality" />  
             <span>
                 <span class="name">SpringVitality</span>
                 <span class="author">Gemini</span>
@@ -8422,7 +8510,7 @@ Source: /ja/skins/ai.html
             </span>
         </a> 
         <a href="https://example.adminui.dev/welcome?skinName=vintageBrown">
-            <img src="/images/skins-icon/vintage-brown-light.svg" alt="vintage-brown-light.svg" />  
+            <img src="/images/skins-icon/vintage-brown-light.svg" alt="VintageBrown" />  
             <span>
                 <span class="name">VintageBrown</span>
                 <span class="author">Gemini</span>
@@ -8430,7 +8518,7 @@ Source: /ja/skins/ai.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=pinkBlossomLight">
-            <img src="/images/skins-icon/pink-blossom-light.svg" alt="pink-blossom-light" />  
+            <img src="/images/skins-icon/pink-blossom-light.svg" alt="PinkBlossomLight" />  
             <span>
                 <span class="name">PinkBlossomLight</span>
                 <span class="author">Copilot</span>
@@ -8454,7 +8542,7 @@ Source: /ja/skins/system.html
     </div> 
     <div class="skins-grid">
         <a href="https://example.adminui.dev/welcome?skinName=redWavesLight">
-            <img src="/images/skins-icon/red-waves-icon-light.webp" alt="webp" />  
+            <img src="/images/skins-icon/red-waves-icon-light.webp" alt="RedWavesLight" />  
             <span>
                 <span class="name">RedWavesLight</span>
                 <span class="author">zhouwenqi</span>
@@ -8462,7 +8550,7 @@ Source: /ja/skins/system.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=greenWoodsLight">
-            <img src="/images/skins-icon/green-skin-icon-light.webp" alt="webp" />  
+            <img src="/images/skins-icon/green-skin-icon-light.webp" alt="GreenWoodsLight" />  
             <span>
                 <span class="name">GreenWoodsLight</span>
                 <span class="author">zhouwenqi</span>
@@ -8470,7 +8558,7 @@ Source: /ja/skins/system.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=parkWavesDark">
-            <img src="/images/skins-icon/park-waves-icon-dark.webp" alt="webp" />  
+            <img src="/images/skins-icon/park-waves-icon-dark.webp" alt="ParkWavesDark" />  
             <span>
                 <span class="name">ParkWavesDark</span>
                 <span class="author">zhouwenqi</span>
@@ -8478,7 +8566,7 @@ Source: /ja/skins/system.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=parkWavesLight">
-            <img src="/images/skins-icon/park-waves-icon-light.webp" alt="webp" />  
+            <img src="/images/skins-icon/park-waves-icon-light.webp" alt="ParkWavesLight" />  
             <span>
                 <span class="name">ParkWavesLight</span>
                 <span class="author">zhouwenqi</span>
@@ -8486,23 +8574,23 @@ Source: /ja/skins/system.html
             </span>
         </a>       
         <a href="https://example.adminui.dev/welcome?skinName=parkWavesSider">
-            <img src="/images/skins-icon/park-waves-icon-sider.webp" alt="webp" />            
+            <img src="/images/skins-icon/park-waves-icon-sider.webp" alt="ParkWavesSider" />            
             <span>
                 <span class="name">ParkWavesSider</span>
                 <span class="author">zhouwenqi</span>
                 <span class="date">2026/8/22 19:34</span>              
             </span>
         </a>
-        <a href="https://example.adminui.dev/welcome?skinName=blueSkyDark">
-            <img src="/images/skins-icon/sky-icon-dark.webp" alt="webp" />            
+        <a href="https://example.adminui.dev/welcome?skinName=moonStarrySky">
+            <img src="/images/skins-icon/moon-starry-sky-dark.webp" alt="MoonStarrySky" />            
             <span>
-                <span class="name">BlueSkyDark</span>
+                <span class="name">MoonStarrySky</span>
                 <span class="author">zhouwenqi</span>
                 <span class="date">2026/8/21 21:28</span>              
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=blueSkyLight">
-            <img src="/images/skins-icon/sky-icon-light.webp" alt="webp" />            
+            <img src="/images/skins-icon/sky-icon-light.webp" alt="BlueSkyLight" />            
             <span>
                 <span class="name">BlueSkyLight</span>
                 <span class="author">zhouwenqi</span>
