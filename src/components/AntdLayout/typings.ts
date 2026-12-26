@@ -38,30 +38,30 @@ interface MainLayoutProps extends React.HTMLAttributes<HTMLDivElement>  {
 }
 
 interface AsidePanelProps extends React.HTMLAttributes<HTMLDivElement> {
-    collapsed?:boolean,    
-    width?:number,    
+    collapsed?:boolean,
+    width?:number,
     iconSize?:number,
-    
+
 }
 
 interface AsideContentProps extends AsidePanelProps {
 
 }
 
-interface CollapsedPanelProps  extends React.HTMLAttributes<HTMLDivElement> { 
-    width?:number,    
+interface CollapsedPanelProps  extends React.HTMLAttributes<HTMLDivElement> {
+    width?:number,
     iconSize?:number,
 }
 interface BrandPanelProps extends React.HTMLAttributes<HTMLDivElement> {
-    collapsed?:boolean,    
-    width?:number,    
+    collapsed?:boolean,
+    width?:number,
     iconSize?:number,
     hideTitle?:boolean,
 }
 
 interface AvatarPanelProps extends React.HTMLAttributes<HTMLDivElement> {
-    collapsed?:boolean,    
-    width?:number,    
+    collapsed?:boolean,
+    width?:number,
     iconSize?:number,
 }
 
@@ -86,7 +86,8 @@ interface AntdMenuData {
     key:string,
     label:ReactNode | string,
     icon?:ReactNode,
-    theme?:string,
+    theme?: string,
+    disabled:boolean | undefined,
     children?:AntdMenuData[],
     title?:string,
     extra?:ReactNode,

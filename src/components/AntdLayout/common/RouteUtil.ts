@@ -3,11 +3,11 @@ import React from "react"
 import { generatePath, type RouteObject } from "react-router"
 
 function pathToKeys(pathname:string){
-    const cleanPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, ''); 
+    const cleanPath = pathname === '/' ? '/' : pathname.replace(/\/+$/, '');
     if (cleanPath === '/') return ['/'];
     const segments = cleanPath.split('/').filter(Boolean);
     const paths = ['/'];
-    let current = '';        
+    let current = '';
     for (const segment of segments) {
         current += `/${segment}`;
         paths.push(current);
@@ -40,7 +40,7 @@ function transformMenuData(rootPath:string,matchRouter:any,routes?:MenuData[]):M
     if(!routes) return undefined
     if(!rootPath.endsWith("/") && rootPath.length > 1){
         rootPath = rootPath + "/"
-    }  
+    }
     return routes
         .map(item=>{
             const menuData = transformMenuItem(rootPath,item,matchRouter)
@@ -51,7 +51,7 @@ function transformMenuData(rootPath:string,matchRouter:any,routes?:MenuData[]):M
         })
 }
 
-function transformMenuItem(parentPath:string,routeItem:MenuData,matchRouter:any) {             
+function transformMenuItem(parentPath:string,routeItem:MenuData,matchRouter:any) {
     let path = routeItem.path || routeItem.name
     const { params} = matchRouter
     if(matchRouter.params){
@@ -69,7 +69,8 @@ function transformMenuItem(parentPath:string,routeItem:MenuData,matchRouter:any)
       name:spath,
       path:spath,
       label:routeItem.label,
-      layout:routeItem.layout,
+      layout: routeItem.layout,
+      disabled: routeItem.disabled,
       originalPath:spath,
       params,
       extra:convertToNode(routeItem.extra),
@@ -83,7 +84,7 @@ function transformMenuItem(parentPath:string,routeItem:MenuData,matchRouter:any)
  * transform route object to menu data
  * @param rootPath root path
  * @param routes router data
- * @returns 
+ * @returns
  */
 function transformRouteToMenuData(rootPath:string,routes?:RouteObject[]):MenuData[] | undefined {
     if(!routes) return undefined
@@ -103,14 +104,14 @@ function transformRouteToMenuData(rootPath:string,routes?:RouteObject[]):MenuDat
 
 /**
  * transform route item to menu item
- * @param parentPath 
- * @param routeItem 
- * @returns 
+ * @param parentPath
+ * @param routeItem
+ * @returns
  */
 function routeItemToMenuData(parentPath:string,routeItem:RouteObject){
-  const { handle } = routeItem          
+  const { handle } = routeItem
     let path = routeItem.path
-    if(path && handle.params){                
+    if(path && handle.params){
         path = generatePath(path,handle.params)
     }
     if(path?.startsWith("/")){
@@ -163,13 +164,13 @@ function buildRouteWithParams(
 
 
 
-const convertToNode = (Icon:any) => {  
+const convertToNode = (Icon:any) => {
   if (React.isValidElement(Icon)) return Icon;
-  
+
   if (typeof Icon === 'function' || typeof Icon === 'object') {
     return React.createElement(Icon);
   }
-  
+
   return null;
 }
 

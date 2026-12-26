@@ -17,15 +17,15 @@ const DEFAULT_HEADER_HEIGHT = 56;
  * Main layout
  * header,aside,content,outlet
  * @author zhouwenqi
- * @param props 
- * @returns 
+ * @param props
+ * @returns
  */
 function MainLayout(props:MainLayoutProps){
-  
+
     const { layoutConfig,themeSkin } = useConfigState()
     const intl = useIntl()
-    const {token} = useToken()    
-    const [collapsed,setCollapsed] = useState(false)  
+    const {token} = useToken()
+    const [collapsed,setCollapsed] = useState(false)
 
     document.documentElement.style.setProperty("--sb-thumb-color",token.colorBorder);
     document.documentElement.style.setProperty("--sb-thumb-hover",token.colorBorder);
@@ -33,31 +33,31 @@ function MainLayout(props:MainLayoutProps){
 
     const baseStyles = {
         backgroundColor:token.colorBgLayout,
-    } 
+    }
 
     let headerHeight = layoutConfig.headerHeight || DEFAULT_HEADER_HEIGHT;
     if(layoutConfig.compact){
       headerHeight -= 4
-    }  
-    
+    }
+
 
     const rootMenuData = layoutConfig.disabledLocale ? props.menuData : localeMenuData(props.menuData,intl)
     const menuData = rootMenuData && rootMenuData?.length > 0 ? rootMenuData[0].children :[]
 
-    const rootFlattenMenudata = flattenMenuData(rootMenuData || [])         
+    const rootFlattenMenudata = flattenMenuData(rootMenuData || [])
 
-    const matches = useMatches()  
+    const matches = useMatches()
     const menuKeys = matches.map(item=>item.pathname)
-    const lastRoute = matches[matches.length-1]   
-    
+    const lastRoute = matches[matches.length-1]
+
     // locale menu data
-    const antdMenuData = transformToAntdMenuData(menuData, menuKeys)  
+    const antdMenuData = transformToAntdMenuData(menuData, menuKeys)
 
     let headerSelectKeys:string[]=[]
     let asideSelectKeys:string[]=[]
     let headerMenuData:AntdMenuData[]=[]
     let asideMenuData:AntdMenuData[]=[]
-    
+
     if(layoutConfig.layoutType=="leftMenu"){
         asideMenuData = antdMenuData || []
         asideSelectKeys = menuKeys
@@ -66,8 +66,8 @@ function MainLayout(props:MainLayoutProps){
         headerSelectKeys = menuKeys
     }
 
-    if(layoutConfig.splitMenu){  
-        const [first,rest] = splitMenuKeys(menuKeys)                
+    if(layoutConfig.splitMenu){
+        const [first,rest] = splitMenuKeys(menuKeys)
         const {rootMenuItems,childrenMenuItems} = separateMenuData(antdMenuData!,menuKeys)
         if(layoutConfig.layoutType=="leftMenu") {
             asideMenuData = rootMenuItems
@@ -80,7 +80,7 @@ function MainLayout(props:MainLayoutProps){
             headerSelectKeys = first
             asideSelectKeys = rest
         }
-    }   
+    }
 
     // container background color
     const bgColor = useMemo(
@@ -94,7 +94,7 @@ function MainLayout(props:MainLayoutProps){
             token.colorBgContainer,
         ]
     )
-    
+
     // loading layout extra element
     const childrenArray = React.Children.toArray(props.children)
     const asideHeader = childrenArray.find(c => React.isValidElement(c) && (c.type as any).role === ROLE_ASIDE_HEADER)
@@ -116,30 +116,30 @@ function MainLayout(props:MainLayoutProps){
         containerBackground:bgColor,
         flattenMenuMap:rootFlattenMenudata,
         setCollapsed,
-    }),[collapsed,headerHeight,props.layoutIcons,rootFlattenMenudata,bgColor]) 
-  
+    }),[collapsed,headerHeight,props.layoutIcons,rootFlattenMenudata,bgColor])
+
     const hideAside = layoutConfig.hideAsideMenuDataEmpty && (asideMenuData.length <= 0 && layoutConfig.layoutType == "headMenu")
     const lastPathname = typeof lastRoute.pathname === 'string' && lastRoute.pathname!=='/' ? lastRoute.pathname.replace(/\/$/, '') : lastRoute.pathname;
     const lastRouteMenu = rootFlattenMenudata[lastPathname]
 
-    const { background, layout } = (lastRoute.handle ?? {}) as any;
+    const { background, layout, label } = (lastRoute.handle ?? {}) as any;
     const isBackground = background ?? (lastRouteMenu && lastRouteMenu.background)
     const isLayout = layout ?? (lastRouteMenu && lastRouteMenu.layout)
 
-    const title = lastRouteMenu?.label || ""
-    document.title = title  
+    const title = lastRouteMenu?.label || label || ""
+    document.title = title
 
     if(isLayout == false){
         return(
             <>
             <AsideContextProvider value={asideContextDispatcher}>
-                <BaseLayout {...props} style={baseStyles}> 
+                <BaseLayout {...props} style={baseStyles}>
                     <BaseLayout.Content>
-                        <Outlet context={{title:title,footer:contentFooter}} />                    
+                        <Outlet context={{title:title,footer:contentFooter}} />
                     </BaseLayout.Content>
                     <BaseLayout.Background>
                         {themeSkin ? themeSkin.backgroundContent : <></>}
-                    </BaseLayout.Background>             
+                    </BaseLayout.Background>
                 </BaseLayout>
             </AsideContextProvider>
             {slotContent}
@@ -149,7 +149,7 @@ function MainLayout(props:MainLayoutProps){
     return(
         <>
         <AsideContextProvider value={asideContextDispatcher}>
-            <BaseLayout {...props} style={baseStyles}>                
+            <BaseLayout {...props} style={baseStyles}>
                 <BaseLayout.Aside>
                     {hideAside ? <></> : <MainAside headerHeight={headerHeight} header={asideHeader} footer={asideFooter} menuData={asideMenuData} selectedKeys={asideSelectKeys} openerKeys={asideSelectKeys} /> }
                 </BaseLayout.Aside>
@@ -157,11 +157,11 @@ function MainLayout(props:MainLayoutProps){
                     <MainHeader height={headerHeight} menuData={headerMenuData} selectedKeys={headerSelectKeys} title={title} />
                 </BaseLayout.Header>
                 <BaseLayout.Content>
-                    <Outlet context={{title:title,footer:contentFooter}} />                    
+                    <Outlet context={{title:title,footer:contentFooter}} />
                 </BaseLayout.Content>
                 <BaseLayout.Background>
                     {themeSkin && isBackground !== false ? themeSkin.backgroundContent : <></>}
-                </BaseLayout.Background>             
+                </BaseLayout.Background>
             </BaseLayout>
         </AsideContextProvider>
         {slotContent}
