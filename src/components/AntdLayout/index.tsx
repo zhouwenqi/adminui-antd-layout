@@ -27,12 +27,12 @@ const whiteColors = getWhiteColors()
 // get language list
 const getLanguages=(data:Record<string, LocaleMessage>):Language[]=>{
     let languages:Language[] = []
-    Object.entries(data).forEach(([key, value])=>{           
+    Object.entries(data).forEach(([key, value])=>{
         languages.push({
             name:value["name"],
             locale:key,
             flag:value["flag"]
-        })        
+        })
     })
     return languages
 }
@@ -57,12 +57,12 @@ const getThemeSkins=(data:ThemeSkin[]):Record<string,ThemeSkin[]>=> {
 // get current theme
 const getCurrentThemeSkin=(skinName:string, skinMap:Record<SkinType,ThemeSkin[]>):ThemeSkin | undefined => {
     let themeSkin = undefined
-    Object.entries(skinMap).forEach(([_, value])=>{   
+    Object.entries(skinMap).forEach(([_, value])=>{
         value.forEach((item)=>{
             if(item.name == skinName){
                 themeSkin = item
             }
-        })   
+        })
     })
     return themeSkin
 }
@@ -71,77 +71,77 @@ const getCurrentThemeSkin=(skinName:string, skinMap:Record<SkinType,ThemeSkin[]>
 /**
  * adminui-dev / antd layout
  * @param props layout properites
- * @returns 
+ * @returns
  */
-function AntdLayout(props:RootLayoutProps<LocaleMessage> & { 
+function AntdLayout(props:RootLayoutProps<LocaleMessage> & {
     layoutIcons?:IconComponents,
- }){    
+ }){
 
     const match = useMatches()[0]
     const {pathname} = match
     const layoutRouter = useLayoutRouter();
-   
-    const defaultConfig = {...initConfig, ...props.layoutConfig,...( props.disabledStorageConfig ? {} : getStorageConfig(pathname)) }  
+
+    const defaultConfig = {...initConfig, ...props.layoutConfig,...( props.disabledStorageConfig ? {} : getStorageConfig(pathname)) }
     // skins
     let themeSkins = props.themeSkins || []
     const themeSkinsData = useMemo(()=>{ return getThemeSkins(themeSkins)},[themeSkins])
 
-    const defaultLocale = props.locale || localStorage.getItem(LOCALE_STORAGE_KEY) as string || defaultConfig.locale || "en-US" 
+    const defaultLocale = props.locale || localStorage.getItem(LOCALE_STORAGE_KEY) as string || defaultConfig.locale || "en-US"
 
     const routerMenuData =  props.menuData || layoutRouter?.matchMenuData(pathname)
 
     const menuData = routerMenuData ?  transformMenuData("/",match,[routerMenuData]) : []
 
-    const stateConfig = useMemo(()=>{ 
+    const stateConfig = useMemo(()=>{
         if(defaultConfig.skinName){
             const currentThemeSkin =  getCurrentThemeSkin(defaultConfig.skinName,themeSkinsData)
             return setSkinConfig(defaultConfig,currentThemeSkin)
         }
-        return defaultConfig 
+        return defaultConfig
     },[defaultConfig.skinName])
 
-    const [layoutConfig,setLayoutConfig] = useState<LayoutConfig>(stateConfig)       
+    const [layoutConfig,setLayoutConfig] = useState<LayoutConfig>(stateConfig)
     const [locale,setLocale]=useState<string>(defaultLocale)
     const [layoutTheme,setLayoutTheme] = useState<LayoutTheme>(()=>{return getLayoutTheme(layoutConfig.theme!)})
     const LayoutStateProviderContext = createConfigStateContext()
-    const LayoutActionProviderContext = createConfigActionContext()    
-    
-   
+    const LayoutActionProviderContext = createConfigActionContext()
+
+
     // locale data
     let localeMessageData:Record<string,LocaleMessage> = props.localeMessages || {}
 
     // language list
-    const languages = useMemo(()=>{ return getLanguages(localeMessageData) },[localeMessageData])   
+    const languages = useMemo(()=>{ return getLanguages(localeMessageData) },[localeMessageData])
 
     // setter current locale
     const setCurrentLocale=(locale:string)=>{
         localStorage.setItem(LOCALE_STORAGE_KEY,locale)
         setLocale(locale)
-        
-    } 
+
+    }
     document.documentElement.lang = locale
     document.documentElement.style.setProperty('--pageload-bar-color', layoutConfig.primaryColor!);
- 
+
     // save theme to localStorage
     const themeRef = useRef(layoutConfig.theme)
     useEffect(()=>{
         const root = window.document.documentElement
         themeRef.current = layoutConfig.theme
-        root.classList.remove("light", "dark")         
+        root.classList.remove("light", "dark")
         if (layoutConfig.theme === "system") {
-            const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"  
+            const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
             root.classList.add(systemTheme)
             setLayoutTheme(systemTheme)
             return
-        }        
-        root.classList.add(layoutConfig.theme as string) 
+        }
+        root.classList.add(layoutConfig.theme as string)
         setLayoutTheme(layoutConfig.theme == "dark" ? "dark" : "light")
-    },[layoutConfig.theme]) 
+    },[layoutConfig.theme])
 
 
     useEffect(() => {
         const handler = (e:MediaQueryListEvent) => {
-            const root = document.documentElement        
+            const root = document.documentElement
             if (themeRef.current === "system") {
                 const systemTheme = e.matches ? "dark" : "light"
                 root.classList.remove("light", "dark")
@@ -155,15 +155,15 @@ function AntdLayout(props:RootLayoutProps<LocaleMessage> & {
         return () => media.removeEventListener("change", handler)
     }, [])
 
-    const currentSkinData = useMemo(()=>{ 
-        
+    const currentSkinData = useMemo(()=>{
+
         if(layoutConfig.skinName){
             return getCurrentThemeSkin(layoutConfig.skinName,themeSkinsData)
-        }     
-        return undefined   
-     },[themeSkins,layoutConfig.skinName]) 
+        }
+        return undefined
+     },[themeSkins,layoutConfig.skinName])
 
-    const onChangeLayoutConfig=(config:LayoutConfig)=>{        
+    const onChangeLayoutConfig=(config:LayoutConfig)=>{
         setLayoutConfig(config)
         if(!props.disabledStorageConfig){
             setStorageConfig(config,pathname)
@@ -171,25 +171,25 @@ function AntdLayout(props:RootLayoutProps<LocaleMessage> & {
     }
 
     const configStatusContext:ConfigStateDispatcher =  useMemo(()=>({
-        layoutConfig,              
-        locale,        
+        layoutConfig,
+        locale,
         languages,
         originalConfig:props.layoutConfig,
         themeSkin:currentSkinData,
         themeSkinMap:themeSkinsData
-    }),[languages,locale,languages,themeSkinsData,currentSkinData,layoutConfig])
+    }),[locale,languages,themeSkinsData,currentSkinData,layoutConfig])
 
     const configActionContext:ConfigActionDispatcher = useMemo(()=>({
-        setLayoutConfig:onChangeLayoutConfig,     
+        setLayoutConfig:onChangeLayoutConfig,
         setLocale:setCurrentLocale,
-    }),[])    
-    
+    }),[])
+
     // antd locale data
     const currentLocaleData = localeMessageData[locale] || localeMessageData["en-US"];
     const direction =  ['he', 'ar', 'fa', 'ku'].filter(lng => locale.startsWith(lng)).length ? 'rtl' : 'ltr';
 
     // antd token styles
-    let algorithms = layoutTheme === "dark" ? [antdTheme.darkAlgorithm] : [antdTheme.defaultAlgorithm] 
+    let algorithms = layoutTheme === "dark" ? [antdTheme.darkAlgorithm] : [antdTheme.defaultAlgorithm]
     let menuIconSize = layoutConfig.menuIconSize || 14
     const iconMarginInlineEnd = layoutConfig.menuIconSize ? (menuIconSize - 10) * 0.1 + 10 : 10
     if(layoutConfig.compact){
@@ -203,13 +203,13 @@ function AntdLayout(props:RootLayoutProps<LocaleMessage> & {
 
     let menuStyles:any = {
         "darkSubMenuItemBg":"transparent",
-        "subMenuItemBg":"transparent",      
+        "subMenuItemBg":"transparent",
         "iconSize":menuIconSize,
         "fontSize":layoutConfig.menuFontSize || 14,
         "itemMarginInline": layoutConfig.flated ? 0 : 4,
         "iconMarginInlineEnd":iconMarginInlineEnd,
         "activeBarHeight": layoutConfig.compact ? 2 : 4,
-        "darkPopupBg": blackColors[4],        
+        "darkPopupBg": blackColors[4],
     }
 
     if(layoutConfig.menuItemSelectColor){
@@ -269,7 +269,7 @@ function AntdLayout(props:RootLayoutProps<LocaleMessage> & {
     const antdThemeConfig = {
         algorithm:algorithms,
         token:{
-            colorPrimary:layoutConfig.primaryColor,     
+            colorPrimary:layoutConfig.primaryColor,
             borderRadius:layoutConfig.flated ? 0 : 6,
             colorLink:layoutConfig.colorLink,
             ...antdToken
@@ -298,7 +298,7 @@ function AntdLayout(props:RootLayoutProps<LocaleMessage> & {
                     <ConfigProvider theme={antdThemeConfig} locale={currentLocaleData?.antdLocale} direction={direction} modal={modalToken} drawer={drawerToken} prefixCls="adminui">
                         <App style={{height:"100%",width:"100%"}}>
                             <IntlProvider locale={locale} messages={currentLocaleData?.messages}>
-                                <MainLayout menuData={menuData} layoutIcons={props.layoutIcons}>{props.children}</MainLayout>                                                            
+                                <MainLayout menuData={menuData} layoutIcons={props.layoutIcons}>{props.children}</MainLayout>
                             </IntlProvider>
                         </App>
                     </ConfigProvider>

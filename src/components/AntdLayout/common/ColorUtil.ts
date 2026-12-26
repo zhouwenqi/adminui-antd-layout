@@ -1,4 +1,4 @@
-import { hexToRgbaString, useConfigState } from '@adminui-dev/layout';
+import { hexToRgbaString } from '@adminui-dev/layout';
 import { generate } from '@ant-design/colors';
 
 const DEFAULT_BLACK_COLOR = '#000000';
@@ -14,9 +14,9 @@ const getBlackColors=():string[]=>{
 const getWhiteColors=():string[]=>{
     return getColors(DEFAULT_WHITE_COLOR)
 }
+
 const useBlurBackgroundColor=(conainerBgColor:string)=>{
-    let { layoutConfig } = useConfigState()    
-    return layoutConfig.containerBlur ? hexToRgbaString(conainerBgColor,0.6) : conainerBgColor
+    return hexToRgbaString(conainerBgColor,0.6)
 }
 
 const useBlurStyles = (conainerBgColor:string):React.CSSProperties => {
