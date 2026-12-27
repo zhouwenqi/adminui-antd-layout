@@ -1,9 +1,9 @@
 # Multi page, menu with icons, custom toolbar components
-## Recommend using `lucide-react` and `@ant-design/icons` for icon libraries
+- Depends on local public components `./components`
+- Recommend using `lucide-react` and `@ant-design/icons` for icon libraries
 
-# Dependencies
-## Depends on local public components `./components`
-"@adminui-dev/antd-layout": "^1.12.0",
+## Dependencies
+"@adminui-dev/antd-layout": "^2.1.6",
 "@ant-design/icons": "^6.1.0",
 "@ant-design/colors": "^7.2.1",
 "antd": "^6.1.1",

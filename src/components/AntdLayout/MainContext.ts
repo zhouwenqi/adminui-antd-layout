@@ -16,9 +16,8 @@ const AvatarPopoverContext = createContext<PopoverDispatcher<UserInfo>>({
 const BrandPopoverContext = createContext<PopoverDispatcher<BrandInfo>>({
     close:()=>{},
 })
-export const ROLE_ASIDE_HEADER = Symbol("AsideFooter")
-export const ROLE_ASIDE_FOOTER = Symbol("AsideHeader")
-export const ROLE_ASIDE_CONTENT_ITEMS = Symbol("AsideContentItems")
+export const ROLE_ASIDE_HEADER = Symbol("AsideHeader")
+export const ROLE_ASIDE_FOOTER = Symbol("AsideFooter")
 export const ROLE_ASIDE_CONTENT_ITEM = Symbol("AsideContentItem")
 export const ROLE_CONTENT_FOOTER = Symbol("ContentFooter")
 export const ROLE_AVATAR_POPOVER_CONTENT = Symbol("AvatarPopoverContent")

@@ -48,6 +48,16 @@ interface AsideContentProps extends AsidePanelProps {
 
 }
 
+interface AsideItemProps {
+    children?: React.ReactNode,
+    hasChild?:boolean
+}
+interface AsideContentItemProps extends AsideItemProps  {
+    icon?:ReactNode,
+    href?:string,
+    to?:string
+}
+
 interface CollapsedPanelProps  extends React.HTMLAttributes<HTMLDivElement> {
     width?:number,
     iconSize?:number,
@@ -106,5 +116,7 @@ export type {
     AvatarPanelProps,
     AsideLayoutProps,
     HeaderLayoutProps,
+    AsideItemProps,
+    AsideContentItemProps,
     AntdMenuData
 }

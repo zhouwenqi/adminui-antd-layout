@@ -26,8 +26,9 @@ function ThemeButton(){
             break
     }
    
+    const disabled = Boolean(layoutConfig.skinName)
     return(
-        <Button title={t} type="text" icon={icon} onClick={()=>{setLayoutConfig({...layoutConfig,theme:t})}}></Button>
+        <Button title={t} disabled={disabled} type="text" icon={icon} onClick={()=>{setLayoutConfig({...layoutConfig,theme:t})}}></Button>
     )
 }
 

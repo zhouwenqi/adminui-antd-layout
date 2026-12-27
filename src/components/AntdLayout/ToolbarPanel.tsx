@@ -53,7 +53,7 @@ function ToolbarExtraItems(props:React.HTMLAttributes<HTMLDivElement>){
             {props.children}
         </div>
     )
-    return props ? <>{panel}</> : <></>
+    return props.children ? <>{panel}</> : <></>
     
 }
 ToolbarExtraItems.displayName = "ToolbarExtraItems"

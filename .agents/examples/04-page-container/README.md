@@ -1,12 +1,12 @@
 # Using Container Components
 ## The container component must be placed on the page as the root node for unified display of global content style
 
-# Example Description
+## Example Description
 - `src/pages/welcome.tsx`: Basic Container Usage Example
 - `src/pages/container.tsx`: Example of dynamic setting of all functions of container components
 
-# Dependencies
-"@adminui-dev/antd-layout": "^1.9.6",
+## Dependencies
+"@adminui-dev/antd-layout": "^2.1.6",
 "@ant-design/colors": "^7.2.1",
 "antd": "^6.1.1",
 "dayjs": "^1.11.19",

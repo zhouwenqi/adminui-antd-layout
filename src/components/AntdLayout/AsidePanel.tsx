@@ -1,61 +1,82 @@
-
 import { useConfigState } from "@adminui-dev/layout"
 import styles from "./index.module.css"
-import { ROLE_ASIDE_CONTENT_ITEM, ROLE_ASIDE_CONTENT_ITEMS, ROLE_ASIDE_FOOTER, ROLE_ASIDE_HEADER, useMainCollapsed } from "./MainContext"
+import { ROLE_ASIDE_CONTENT_ITEM, ROLE_ASIDE_FOOTER, ROLE_ASIDE_HEADER, useMainCollapsed } from "./MainContext"
+import { theme } from "antd"
+import type {AsideContentItemProps,AsideItemProps} from "./typings"
+import { useNavigate } from "react-router"
+const {useToken} = theme
 
-function AsideContentItem(props:React.HTMLAttributes<HTMLDivElement> & {icon?:React.ReactNode}){
+/**
+ * Slide-out Panel Add-on
+ * @param props 
+ * @returns 
+ */
+function AsideContentItem(props:AsideContentItemProps){
     const collapsed = useMainCollapsed()    
     const {layoutConfig} = useConfigState()
-    const logoSize = layoutConfig.compact ? "16px" : "20px"
+    const {token} = useToken()
+    const iconSize = layoutConfig.menuIconSize ?? "16px"
+    const navigate = useNavigate();
+
     let boxStyles:React.CSSProperties = {      
         justifyContent:"flex-start",
-        paddingInline: layoutConfig.compact ? "14px" : "16px",
-        marginInline: "4px",
-        marginBlock: "4px",
-        gap:`${layoutConfig.compact ? 6 : 8 }px`
+        paddingInline: token.padding,
+        paddingBlock: token.paddingXXS,
+        marginInline: token.Menu?.itemMarginInline,
+        marginBlock: token.Menu?.itemMarginBlock,
+        height:token.Menu?.itemHeight,
+        gap:`${layoutConfig.compact ? 8 : 10 }px`
     }
     if(collapsed){        
         boxStyles = {
-            ...boxStyles,    
-            paddingInline:`calc(50% - calc(${logoSize} / 2))`,            
+            ...boxStyles, 
+            width:"100%",
+            paddingInline:`calc(50% - calc(${iconSize} / 2))`,            
         }
     }
     if (!props.icon &&  collapsed){
         return <></>
     }
+    const onPressHandler=()=>{
+        if(props.to){
+            navigate(props.to)
+        }
+        if(props.href){
+            document.location.href = props.href
+        }        
+    }
+
+    var classes = [styles.siderContentItem]
+    if(props.href || props.to){
+        classes.push(styles.siderContentItemLink)
+    }
+
     return(       
-        <div className={styles.siderContentItem} style={boxStyles}><div>{props.icon}</div><div style={{opacity: collapsed ? "0" : "1"}}>{props.children}</div></div>
+        <div className={classes.join(" ")} onClick={()=>{onPressHandler()}} style={boxStyles}><div>{props.icon}</div><div style={{opacity: collapsed ? "0" : "1"}}>{props.children}</div></div>
     )
 }
-function AsideContentItems(props:React.HTMLAttributes<HTMLDivElement>){
+
+function AsideFooter(props: AsideItemProps){
+    const { children,hasChild = false } = props
+    const panel = hasChild ? children : <div className={styles.siderContentBox}>{children}</div>
     return(
-        <>{props.children}</>
+        <>{panel}</>
     )
 }
-function AsideFooter(props:React.HTMLAttributes<HTMLDivElement>){
+function AsideHeader(props: AsideItemProps){
+    const { children,hasChild = false } = props
+    const panel = hasChild ? children : <div className={styles.siderContentBox}>{children}</div>
     return(
-        <div className={styles.siderContentBox}>{props.children}</div>
+        <>{panel}</>
     )
 }
-function AsideHeader(props:React.HTMLAttributes<HTMLDivElement>){
-    return(
-        <div className={styles.siderContentBox}>{props.children}</div>
-    )
-}
-AsideContentItems.displayName = "AsideContentItems"
+
 AsideContentItem.displayName = "AsideContentItem"
+AsideHeader.displayName = "AsideHeader"
+AsideFooter.displayName = "AsideFooter"
 
-AsideHeader.displayName = "AsideHeaderContent"
-AsideHeader.Items = AsideContentItems
-AsideHeader.Item = AsideContentItem
-
-AsideFooter.displayName = "AsideFooterContent"
-AsideFooter.Items = AsideContentItems
-AsideFooter.Item = AsideContentItem
-
-AsideFooter.role = ROLE_ASIDE_FOOTER
 AsideHeader.role = ROLE_ASIDE_HEADER
-AsideContentItems.role = ROLE_ASIDE_CONTENT_ITEMS
+AsideFooter.role = ROLE_ASIDE_FOOTER
 AsideContentItem.role = ROLE_ASIDE_CONTENT_ITEM
 
-export { AsideContentItem,AsideContentItems,AsideHeader,AsideFooter}
+export { AsideContentItem, AsideHeader, AsideFooter }

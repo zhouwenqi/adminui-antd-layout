@@ -154,16 +154,29 @@
 .siderContentItem {  
     display: flex;  
     align-items: center;
-    width: 100%;    
-    min-height: 0px;
+    width: calc(100% - 8px);
     transition: opacity var(--adminui-motion-duration-mid), padding var(--adminui-motion-duration-mid), width var(--adminui-motion-duration-mid); 
 }
+
 .siderContentItem>div{
     display: flex;  
     align-items: center;
     opacity: 1;
     transition: opacity var(--adminui-motion-duration-mid), padding var(--adminui-motion-duration-mid), width var(--adminui-motion-duration-mid); 
 }
+
+.siderContentItemLink{
+    cursor: pointer;        
+}
+
+.siderContentItemLink:hover{
+    color:var(--adminui-color-primary-hover);
+}
+
+.siderContentItemLink:active{
+    color:var(--adminui-color-primary-active);
+}
+
 
 .collapsedTrack {
     display: flex;
