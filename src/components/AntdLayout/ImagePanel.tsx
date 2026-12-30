@@ -33,7 +33,7 @@ function LazyAvatar(props:AvatarProps){
  */
 function LazyImage(props:React.ImgHTMLAttributes<HTMLImageElement>&{hasChild?:boolean}){
     const [loaded, setLoaded] = useState(false);    
-    const {hasChild,...domProps} = props
+    const {hasChild,style,...domProps} = props
     useEffect(() => {
         if (!props.src) return
         if(typeof props.src == "string"){
@@ -47,15 +47,20 @@ function LazyImage(props:React.ImgHTMLAttributes<HTMLImageElement>&{hasChild?:bo
     }, [props.src])
 
     const imgBox:React.CSSProperties = {
-        ...props.style,        
+        ...style,        
         transition: 'opacity 0.3s ease-out',
         opacity:loaded ? 1 : 0,      
         display:"flex",
         justifyItems:"center",
         alignItems:"center"
     }
-    const imageElement = <img {...domProps} />
-    return props.hasChild ? imageElement : <div style={imgBox}>{imageElement}</div>  
+   
+    const imgStyle:React.CSSProperties = {
+        opacity:loaded ? 1 : 0,  
+        ...style
+    }
+    const imageElement = <img {...domProps} style={hasChild ? imgStyle : style} />
+    return hasChild ? imageElement : <div style={imgBox}>{imageElement}</div>  
 }
 
 /**
