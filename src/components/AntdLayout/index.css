@@ -53,3 +53,15 @@
     width: var(--adminui-menu-icon-size);
     height: var(--adminui-menu-icon-size);
 }
+.adminui-menu-inline-collapsed .adminui-menu-item img.adminui-menu-item-icon,
+.adminui-menu-inline-collapsed .adminui-menu-item svg.adminui-menu-item-icon,
+.adminui-menu-inline-collapsed .adminui-menu-submenu-title img.adminui-menu-item-icon,
+.adminui-menu-inline-collapsed .adminui-menu-submenu-title svg.adminui-menu-item-icon {
+    margin: 0;
+    font-size: var(--adminui-menu-collapsed-icon-size);
+    line-height: var(--adminui-menu-item-height);
+    width: var(--adminui-menu-collapsed-icon-size);
+    height: var(--adminui-menu-collapsed-icon-size);
+    min-width: var(--adminui-menu-collapsed-icon-size);
+    min-height: var(--adminui-menu-collapsed-icon-size);
+}

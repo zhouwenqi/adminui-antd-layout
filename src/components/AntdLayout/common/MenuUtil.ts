@@ -48,7 +48,7 @@ const transformToAntdMenuData=(menuData?:MenuData[],selectKeys?:string[])=>{
         return undefined
     }
     menuData.forEach((item)=>{
-        if(item.layout != false){
+        if(item.hideInMenu !== true){
             let menuItem = getAntdMenuItem(item,selectKeys)
             menuItem.children = transformToAntdMenuData(item.children,selectKeys)
             antdMenuData.push(menuItem)

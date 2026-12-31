@@ -123,13 +123,15 @@ function MainLayout(props:MainLayoutProps){
     const lastRouteMenu = rootFlattenMenudata[lastPathname]
 
     const { background, layout, label } = (lastRoute.handle ?? {}) as any;
-    const isBackground = background ?? (lastRouteMenu && lastRouteMenu.background)
-    const isLayout = layout ?? (lastRouteMenu && lastRouteMenu.layout)
+    const rawBackground = background != undefined ? background : lastRouteMenu?.background
+    const isBackground = rawBackground === undefined ? true : Boolean(rawBackground)
+    const rawLayout = layout !== undefined ? layout : lastRouteMenu?.layout;
+    const isLayout = rawLayout === undefined ? true : Boolean(rawLayout);
 
     const title = lastRouteMenu?.label || label || ""
     document.title = title
 
-    if(isLayout == false){
+    if(isLayout === false){
         return(
             <>
             <AsideContextProvider value={asideContextDispatcher}>

@@ -18,7 +18,7 @@ const {useToken} = theme
 function HeaderToolbar(props:LayoutProps&{showAvatar?:boolean}){
     const {token} = useToken()
     const { layoutIcons,toolbarExtraItems } = useMainContext()
-    const iconSize = token.Menu?.iconSize || 16
+    const iconSize = token.Menu?.collapsedIconSize || 16
 
     const [expandIcon, compressIcon] = layoutIcons?.fullScreenIcons?.slice(0, 2) || [
         <Maximize />,
