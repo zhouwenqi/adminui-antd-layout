@@ -95,7 +95,7 @@ bun add @adminui-dev/antd-layout
 ### 2. Add the required dependencies
 ```json [package.json]
 "dependencies": {
-    "@adminui-dev/antd-layout": "^2.0.9", // [!code highlight]
+    "@adminui-dev/antd-layout": "^2.1.6", // [!code highlight]
     "@ant-design/colors": "^7.2.1",
     "nprogress": "^0.2.0",
     "antd": "^6.1.1",
@@ -372,7 +372,7 @@ export default function layout(){
     )
 }
 ```
-> Note that content injected via `SlotContent` resides outside the main layout; therefore, it should only be used for floating components—such as `<Drawer />` or `<Modal />`. This is ideal for integrating global components that work in conjunction with hooks.
+When adding content to `AsideHeader` or `AsideFooter`, keep in mind that the panel may collapse. You can use the `useMainCollapsed()` hook to handle interactions accordingly, or opt for the built-in `AsideContentItem` component for a more convenient approach.
 
 | Parameter | Type | Default | Description |
 |-------|-------|-------|-------|
@@ -383,6 +383,7 @@ export default function layout(){
 |AsideFooter|`ReactNode[]`|-|Content for the sidebar footer|
 |Footer|`ReactNode`|-|Content for the main content footer|
 |SlotContent|`ReactNode[]`|-|Slot content that does not affect the layout|
+> Note that content injected via `SlotContent` resides outside the main layout; therefore, it should only be used for floating components—such as `<Drawer />` or `<Modal />`. This is ideal for integrating global components that work in conjunction with hooks.
 
 ## IconComponents
 This parameter expects an array with a length of 2, used for state toggling. It is mandatory; any additional elements will be ignored.
@@ -609,6 +610,8 @@ export default {
 |path|`string`|-|Navigation route|
 |layout|`boolean`|true|Use the Layout menu|
 |background|`boolean`|true|Use skin background|
+|hideInMenu|`boolean`|false|Hidden menu item|
+|disabled|`boolean`|false|Disabled menu item|
 |icon|`ReactNode`|-|Icon component|
 |selectedIcon|`ReactNode`|-|Select the icon component|
 |extra|`ReactNode`|-|Extra UI such as `<Brage>`,`<Tag>`|
@@ -2007,6 +2010,67 @@ const routers = createBrowserRouter(
 export { routers }
 ```
 
+## AsideContentItem
+A wrapper component designed for use within the header (`AsideHeader`) and footer (`AsideFooter`) of a side-sliding panel. It automatically adapts to the panel's collapsed state. The internal structure is constrained to consist of an icon and a single line of text; it supports navigation via links or routes. Usage example:
+::: code-group
+```tsx [SettingsNavBar.tsx]
+// src/components/SettingsNavBar.tsx
+import { Cog } from "lucide-react"
+import { AsideContentItem } from "@adminui-dev/antd-layout"
+import { useIntl } from "react-intl"
+
+/**
+* This is an example of an extended footer component for a side-sliding layout.
+* @returns
+*/
+const SettingsNavBar = () => {
+    const intl = useIntl()
+    return (
+        <AsideContentItem icon={<Cog size={16} />} to="/system/settings">
+            <div style={{
+                display:"flex",
+                gap:"8px",
+                alignItems:"center",
+                paddingBlock:"8px"}}>
+                <span style={{
+                    textOverflow:"ellipsis",
+                    textWrap:"nowrap",
+                    overflow:"hidden"}}>
+                    {intl.formatMessage({id:"menu.system.settings"})}
+                </span>
+            </div>
+        </AsideContentItem>
+    )
+}
+export { SettingsNavBar }
+```
+
+```tsx [index.tsx]
+// src/layout/index.tsx
+import {layoutConfig} from "./layout.config"
+import { SettingsNavBar } from "@/components/SideFooter";
+
+export default function layout() {
+    return (
+        <AntdLayout layoutConfig={layoutConfig}>
+            <AntdLayout.AsideFooter>
+                <SettingsNavBar />
+            </AntdLayout.AsideFooter>
+        </AntdLayout>
+    )
+}
+
+```
+
+> If no `icon` is provided, the component will be hidden entirely when the panel is collapsed. Additional Properties:
+| Parameter | Type | Default | Description |
+|-----------|-------|---------|-------------|
+| icon | `ReactNode` | - | Icon |
+| to | `string` | - | Route navigation (via `useNavigate`) |
+| href | `string` | - | Link navigation (standard `<a>` link) |
+| hasChild | `boolean` | - | Used for "unwrapping" (removing the wrapper) |
+> If either `to` or `href` is set, the hover effect will not be applied if the value is empty.
+
 ---
 
 # Docs
@@ -2022,6 +2086,14 @@ Source: /en/skins/ai.html
         <article>This is a collection of skins designed by oneself during the AI development process 😂！！！👉<a href="https://example.adminui.dev/system/skins">More</a></article>
     </div> 
     <div class="skins-grid">
+        <a href="https://example.adminui.dev/welcome?skinName=mossWash">
+            <img src="/images/skins-icon/moss-wash-light.webp" alt="MossWash" />  
+            <span>
+                <span class="name">MossWash</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/23 12:28</span>            
+            </span>
+        </a>
         <a href="https://example.adminui.dev/welcome?skinName=crimsonOrbit">
             <img src="/images/skins-icon/crimson-orbit-dark.svg" alt="CrimsonOrbit" />  
             <span>
@@ -2269,7 +2341,7 @@ bun add @adminui-dev/antd-layout
 ### 2. 添加相关依赖项
 ```json [package.json]
 "dependencies": {
-    "@adminui-dev/antd-layout": "^2.0.9", // [!code highlight]
+    "@adminui-dev/antd-layout": "^2.1.6", // [!code highlight]
     "@ant-design/colors": "^7.2.1",
     "nprogress": "^0.2.0",
     "antd": "^6.1.1",
@@ -2547,6 +2619,7 @@ export default function layout(){
     )
 }
 ```
+`AsideHeader` 和 `AsideFooter`附加内容要注意面版会折叠，可以使用 [`useMainCollapsed()`](./layout-hook#usemaincollapsed)钩子配合做好交互，也可以使用内置组件[`AsideContentItem`](./buildin-component#asidecontentitem)更方便。
 
 | 参数名 | 类型 |默认值| 说明 |
 |-------|-------|-------|-------|
@@ -2780,6 +2853,8 @@ export default {
 |path|`string`|-|导航路由|
 |layout|`boolean`|true|采用布局菜单|
 |background|`boolean`|true|采用皮肤背景|
+|hideInMenu|`boolean`|false|隐藏菜单项|
+|disabled|`boolean`|false|禁用菜单项|
 |icon|`ReactNode`|-|图标组件|
 |selectedIcon|`ReactNode`|-|选中图标组件|
 |extra|`ReactNode`|-|扩展组件例如：`<Brage>`、`<Tag>`|
@@ -4140,6 +4215,68 @@ const routers = createBrowserRouter(
 export { routers }
 ```
 
+## AsideContentItem
+用于附加在侧滑面版头部(`AsideHeader`)和页脚(`AsideFooter`)中的包装组件，组件自动做了折叠适应，但同时约束的内部结构，由一个图标(`icon`)和一行文本组成，可以跳转链接和路由，使用示例：
+::: code-group
+```tsx [SettingsNavBar.tsx]
+// src/components/SettingsNavBar.tsx
+import { Cog } from "lucide-react"
+import { AsideContentItem } from "@adminui-dev/antd-layout"
+import { useIntl } from "react-intl"
+
+/**
+ * This is an example of an extended footer component for a side-sliding layout.
+ * @returns 
+ */
+const SettingsNavBar = () => {
+  const intl = useIntl()
+  return (
+    <AsideContentItem icon={<Cog size={16} />} to="/system/settings">
+        <div style={{
+            display:"flex",
+            gap:"8px",
+            alignItems:"center",
+            paddingBlock:"8px"}}>                
+            <span style={{
+                textOverflow:"ellipsis",
+                textWrap:"nowrap",
+                overflow:"hidden"}}>
+                {intl.formatMessage({id:"menu.system.settings"})}
+            </span>
+        </div>        
+    </AsideContentItem>
+  )
+}
+export { SettingsNavBar }
+```
+
+```tsx [index.tsx]
+// src/layout/index.tsx
+import {layoutConfig} from "./layout.config"
+import { SettingsNavBar } from "@/components/SideFooter";
+
+export default function layout() {
+  return (
+    <AntdLayout layoutConfig={layoutConfig}>              
+        <AntdLayout.AsideFooter>                  
+            <SettingsNavBar />
+        </AntdLayout.AsideFooter>
+    </AntdLayout>
+  )
+}
+
+```
+
+> 如果不设置`icon`，折叠后组件直接隐藏。
+额外属性：
+| 参数名 | 类型 |默认值| 说明 |
+|-------|-------|-------|-------|
+|icon|`ReactNode`|-|图标|
+|to|`string`|-|路由导航 `useNavigate` |
+|href|`string`|-|链接跳转 `link` |
+|hasChild|`boolean`|-|用于脱壳|
+> 如果 `to` 和 `href` 设置其一，没有值不会有悬停效果。
+
 ---
 
 # Docs
@@ -4154,7 +4291,15 @@ Source: /zh/skins/ai.html
         <h2>AI皮肤</h2>
         <article>这是收集的一些AI开发过程中自己设计的皮肤，😂真的！！！👉<a href="https://example.adminui.dev/system/skins">这里有更多</a></article>
     </div> 
-    <div class="skins-grid">    
+    <div class="skins-grid">   
+        <a href="https://example.adminui.dev/welcome?skinName=mossWash">
+            <img src="/images/skins-icon/moss-wash-light.webp" alt="MossWash" />  
+            <span>
+                <span class="name">MossWash</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/23 12:28</span>            
+            </span>
+        </a>
         <a href="https://example.adminui.dev/welcome?skinName=crimsonOrbit">
             <img src="/images/skins-icon/crimson-orbit-dark.svg" alt="CrimsonOrbit" />  
             <span>
@@ -4405,7 +4550,7 @@ bun add @adminui-dev/antd-layout
 ### 2. 관련 종속성 추가
 ```json [package.json]
 "dependencies": {
-  "@adminui-dev/antd-layout": "^2.0.9", // [!code highlight]
+  "@adminui-dev/antd-layout": "^2.1.6", // [!code highlight]
   "@ant-design/colors": "^7.2.1",
   "nprogress": "^0.2.0",
   "antd": "^6.1.1",
@@ -4691,6 +4836,7 @@ export default function layout(){
     )
 }
 ```
+`AsideHeader`와 `AsideFooter` 추가 콘텐츠의 경우 패널이 접히게 됩니다. [`useMainCollapsed()`](./layout-hook#usemaincollapsed) 훅을 사용하여 상호 작용이 제대로 작동하도록 하거나, 내장 컴포넌트인 [`AsideContentItem`](./buildin-component#asidecontentitem)을 사용하여 더욱 편리하게 사용할 수 있습니다.
 
 | 매개변수 이름 | 유형 | 기본값 | 설명 | 
 |-------|-------|-------|-------|
@@ -4928,6 +5074,8 @@ export default {
 |path|`string`|-|탐색 경로|
 |layout|`boolean`|true|레이아웃 메뉴 사용|
 |background|`boolean`|true|스킨 배경 사용|
+|hideInMenu|`boolean`|false|메뉴 항목 숨기기|
+|disabled|`boolean`|false|메뉴 항목 비활성화|
 |icon|`ReactNode`|-|아이콘 컴포넌트|
 |selectedIcon|`ReactNode`|-|선택된 아이콘 컴포넌트|
 |extra|`ReactNode`|-|확장 컴포넌트(예: `<Brage>`, `<Tag>`)|
@@ -6309,6 +6457,69 @@ const routers = createBrowserRouter(
     ]
 )
 export { routers }
+```
+
+## AsideContentItem
+은 사이드 슬라이딩 헤더(`AsideHeader`)와 푸터(`AsideFooter`)에 연결되는 래퍼 컴포넌트입니다. 이 컴포넌트는 자동으로 축소되어 크기에 맞게 조정되지만, 내부 구조는 제한됩니다. 아이콘(`icon`)과 링크 및 경로로 이동할 수 있는 텍스트로 구성됩니다. 사용 예:
+
+::: code-group
+```tsx [SettingsNavBar.tsx]
+// src/components/SettingsNavBar.tsx
+import { Cog } from "lucide-react"
+import { AsideContentItem } from "@adminui-dev/antd-layout"
+import { useIntl } from "react-intl"
+/**
+* 이 코드는 사이드 슬라이딩 레이아웃을 위한 확장된 푸터 컴포넌트의 예입니다.
+* @returns
+*/
+const SettingsNavBar = () => {
+    const intl = useIntl()
+    return ( 
+        <AsideContentItem icon={<Cog size={16} />} to="/system/settings">
+            <div style={{
+                display:"flex",
+                gap:"8px",
+                alignItems:"center",
+                paddingBlock:"8px"}}>
+                    <span style={{
+                        textOverflow:"ellipsis",
+                        textWrap:"nowrap",
+                        overflow:"hidden"}}>
+                        {intl.formatMessage({id:"menu.system.settings"})}
+                    </span>
+            </div>
+        </AsideContentItem>
+    )
+}
+export { SettingsNavBar }
+```
+
+```tsx [index.tsx]
+// src/layout/index.tsx
+import {layoutConfig} from "./layout.config"
+import { SettingsNavBar } from "@/components/SideFooter";
+
+export default function layout() {
+    return (
+        <AntdLayout layoutConfig={layoutConfig}>
+            <AntdLayout.AsideFooter>
+                <SettingsNavBar />
+            </AntdLayout.AsideFooter>
+        </AntdLayout>
+    )
+}
+```
+
+> `icon`이 설정되지 않은 경우, 컴포넌트는 접힌 후 바로 숨겨집니다.
+
+추가 속성:
+| 매개변수 이름 | 유형 | 기본값 | 설명 |
+|-------|-------|-------|-------|
+|icon|`ReactNode`|-|아이콘|
+|to|`string`|-|경로 탐색 `useNavigate` |
+|href|`string`|-|링크 탐색 `link` |
+|hasChild|`boolean`|-|언패킹에 사용|
+> `to` 또는 `href` 중 하나라도 설정된 경우, 값이 제공되지 않으면 호버 효과가 나타나지 않습니다.
 
 ---
 
@@ -6324,7 +6535,15 @@ Source: /ko/skins/ai.html
         <h2>AI 스킨</h2>
         <article>이것은 수집한 AI 개발 과정에서 직접 디자인한 피부입니다.😂！！！ 👉<a href="https://example.adminui.dev/system/skins">더</a></article>
     </div> 
-    <div class="skins-grid">    
+    <div class="skins-grid"> 
+        <a href="https://example.adminui.dev/welcome?skinName=mossWash">
+            <img src="/images/skins-icon/moss-wash-light.webp" alt="MossWash" />  
+            <span>
+                <span class="name">MossWash</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/23 12:28</span>            
+            </span>
+        </a>
         <a href="https://example.adminui.dev/welcome?skinName=crimsonOrbit">
             <img src="/images/skins-icon/crimson-orbit-dark.svg" alt="CrimsonOrbit" />  
             <span>
@@ -6570,7 +6789,7 @@ bun add @adminui-dev/antd-layout
 ### 2. 必要な依存関係を追加する
 ```json [package.json]
 "dependencies": {
-  "@adminui-dev/antd-layout": "^2.0.9", // [!code highlight]
+  "@adminui-dev/antd-layout": "^2.1.6", // [!code highlight]
   "@ant-design/colors": "^7.2.1",
   "nprogress": "^0.2.0",
   "antd": "^6.1.1",
@@ -6852,7 +7071,8 @@ export default function layout(){
     )
 }
 ```
-  
+`AsideHeader` や `AsideFooter` を使用する際は、パネルが折り畳まれる可能性があることに注意してください。[`useMainCollapsed()`](./layout-hook#usemaincollapsed) フックを活用してインタラクションを調整したり、組み込みコンポーネントの [`AsideContentItem`](./buildin-component#asidecontentitem) を利用したりすることで、より便利に実装できます。
+
 | パラメータ名 | 型 | デフォルト値 | 説明 |
 |-------|-------|-------|-------|
 |BrandPopoverContent|`ReactNode`|-|ブランドPopoverのコンテンツ|
@@ -7082,6 +7302,8 @@ export default {
 |path|`string`|-|ナビゲーションルート（パス）|
 |layout|`boolean`|true|レイアウトメニューを適用するかどうか|
 |background|`boolean`|true|スキン背景を適用するかどうか|
+|hideInMenu|`boolean`|false|非表示のメニュー項目|
+|disabled|`boolean`|false|メニュー項目を無効にする|
 |icon|`ReactNode`|-|アイコンコンポーネント|
 |selectedIcon|`ReactNode`|-|選択時のアイコンコンポーネント|
 |extra|`ReactNode`|-|拡張コンポーネント（例: ``、`<Tag>` など）|
@@ -8430,6 +8652,67 @@ const routers = createBrowserRouter(
 export { routers }
 ```
 
+## AsideContentItem
+サイドスライドパネルのヘッ​​ダー（`AsideHeader`）やフッター（`AsideFooter`）に配置するためのラッパーコンポーネントです。パネルの折りたたみ状態に合わせて自動的に表示が適応されます。内部構造はアイコン（`icon`）と1行のテキストで構成されるよう制限されており、リンクやルーティングによる遷移に対応しています。使用例：
+::: code-group
+```tsx [SettingsNavBar.tsx]
+// src/components/SettingsNavBar.tsx
+import { Cog } from "lucide-react"
+import { AsideContentItem } from "@adminui-dev/antd-layout"
+import { useIntl } from "react-intl"
+
+/**
+* サイドスライドレイアウト用の拡張フッターコンポーネントの例です。
+* @returns
+*/
+const SettingsNavBar = () => {
+    const intl = useIntl()
+    return (
+        <AsideContentItem icon={<Cog size={16} />} to="/system/settings">
+            <div style={{
+                display:"flex",
+                gap:"8px",
+                alignItems:"center",
+                paddingBlock:"8px"}}>
+                    <span style={{
+                        textOverflow:"ellipsis",
+                        textWrap:"nowrap",
+                        overflow:"hidden"}}>
+                            {intl.formatMessage({id:"menu.system.settings"})}
+                    </span>
+            </div>
+        </AsideContentItem>
+    )
+}
+export { SettingsNavBar }
+```
+
+```tsx [index.tsx]
+// src/layout/index.tsx
+import {layoutConfig} from "./layout.config"
+import { SettingsNavBar } from "@/components/SideFooter";
+
+export default function layout() {
+    return (
+        <AntdLayout layoutConfig={layoutConfig}>
+            <AntdLayout.AsideFooter>
+                <SettingsNavBar />
+            </AntdLayout.AsideFooter>
+        </AntdLayout>
+    )
+}
+
+```
+
+> `icon` を指定しない場合、パネルが折りたたまれるとコンポーネントは非表示になります。追加属性：
+| パラメータ名 | 型 | デフォルト値 | 説明 |
+|-------|-------|-------|-------|
+|icon|`ReactNode`|-|アイコン|
+|to|`string`|-|ルーティングナビゲーション (`useNavigate`) |
+|href|`string`|-|リンク遷移 (`link`) |
+|hasChild|`boolean`|-|ラッパー解除用 |
+> `to` または `href` のいずれかが設定されている場合、値が指定されていなければホバーエフェクトは適用されません。
+
 ---
 
 # Docs
@@ -8444,7 +8727,15 @@ Source: /ja/skins/ai.html
         <h2>AIスキン</h2>
         <article>これはAI開発の過程で自分で設計した皮膚を集めたもので、😂本当だ！！！👉<a href="https://example.adminui.dev/system/skins">もっと見る</a></article>
     </div> 
-    <div class="skins-grid">    
+    <div class="skins-grid">  
+        <a href="https://example.adminui.dev/welcome?skinName=mossWash">
+            <img src="/images/skins-icon/moss-wash-light.webp" alt="MossWash" />  
+            <span>
+                <span class="name">MossWash</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/23 12:28</span>            
+            </span>
+        </a>
         <a href="https://example.adminui.dev/welcome?skinName=crimsonOrbit">
             <img src="/images/skins-icon/crimson-orbit-dark.svg" alt="CrimsonOrbit" />  
             <span>

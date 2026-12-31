@@ -95,7 +95,7 @@ bun add @adminui-dev/antd-layout
 ### 2. Add the required dependencies
 ```json [package.json]
 "dependencies": {
-    "@adminui-dev/antd-layout": "^1.12.0", // [!code highlight]
+    "@adminui-dev/antd-layout": "^2.1.6", // [!code highlight]
     "@ant-design/colors": "^7.2.1",
     "nprogress": "^0.2.0",
     "antd": "^6.1.1",
@@ -372,7 +372,7 @@ export default function layout(){
     )
 }
 ```
-> Note that content injected via `SlotContent` resides outside the main layout; therefore, it should only be used for floating components—such as `<Drawer />` or `<Modal />`. This is ideal for integrating global components that work in conjunction with hooks.
+When adding content to `AsideHeader` or `AsideFooter`, keep in mind that the panel may collapse. You can use the `useMainCollapsed()` hook to handle interactions accordingly, or opt for the built-in `AsideContentItem` component for a more convenient approach.
 
 | Parameter | Type | Default | Description |
 |-------|-------|-------|-------|
@@ -383,6 +383,7 @@ export default function layout(){
 |AsideFooter|`ReactNode[]`|-|Content for the sidebar footer|
 |Footer|`ReactNode`|-|Content for the main content footer|
 |SlotContent|`ReactNode[]`|-|Slot content that does not affect the layout|
+> Note that content injected via `SlotContent` resides outside the main layout; therefore, it should only be used for floating components—such as `<Drawer />` or `<Modal />`. This is ideal for integrating global components that work in conjunction with hooks.
 
 ## IconComponents
 This parameter expects an array with a length of 2, used for state toggling. It is mandatory; any additional elements will be ignored.
@@ -578,6 +579,28 @@ export default {
 > To disable menu i18n, set `disabledLocale` to `true` in the [layout configuration](./layout-config).
 > When i18n is disabled, menu names will fall back to the `label` field.
 
+### Dynamic Route Menus
+If a route is dynamic—for example:
+```tsx
+// src/rouers.tsx
+{
+  path:"/projects/:pid", // [!code highlight]
+  Component:DashboardLayout,
+  handle: { antdLayout: true, label: "Dashboard", icon: <DashboardOutlined /> },
+  children:[
+    { path:"./order", Component:OrderPage }
+  ]
+}
+```
+
+Then the internationalization (i18n) data must be defined using a corresponding pattern:
+```ts
+export default {
+  "menu.projects.{pid}":"Projects",    // [!code highlight]
+  "menu.projects.{pid}.order":"Orders",    // [!code highlight]
+}
+```
+
 ## Menu Properties
 ### MenuData
 | Name | Type |Default| Description |
@@ -587,6 +610,8 @@ export default {
 |path|`string`|-|Navigation route|
 |layout|`boolean`|true|Use the Layout menu|
 |background|`boolean`|true|Use skin background|
+|hideInMenu|`boolean`|false|Hidden menu item|
+|disabled|`boolean`|false|Disabled menu item|
 |icon|`ReactNode`|-|Icon component|
 |selectedIcon|`ReactNode`|-|Select the icon component|
 |extra|`ReactNode`|-|Extra UI such as `<Brage>`,`<Tag>`|
@@ -1539,7 +1564,7 @@ your-project/
 |author|`string`|-|Author|
 |description|`string`|-|Description|
 |publishDate|`string`|-|Publish date|
-|skinType|[`SkinType`](#skinType)|custom|Skin type|
+|skinType|[`SkinType`](#skintype)|custom|Skin type|
 |layoutConfig|[`LayoutConfig`](./layout-config#layoutconfig)|-|Layout configuration overrides|
 |antdToken|`json`|-|ant-design token|
 |logo|`string / ReactNode`|-|Brand logo|
@@ -1985,23 +2010,92 @@ const routers = createBrowserRouter(
 export { routers }
 ```
 
+## AsideContentItem
+A wrapper component designed for use within the header (`AsideHeader`) and footer (`AsideFooter`) of a side-sliding panel. It automatically adapts to the panel's collapsed state. The internal structure is constrained to consist of an icon and a single line of text; it supports navigation via links or routes. Usage example:
+::: code-group
+```tsx [SettingsNavBar.tsx]
+// src/components/SettingsNavBar.tsx
+import { Cog } from "lucide-react"
+import { AsideContentItem } from "@adminui-dev/antd-layout"
+import { useIntl } from "react-intl"
+
+/**
+* This is an example of an extended footer component for a side-sliding layout.
+* @returns
+*/
+const SettingsNavBar = () => {
+    const intl = useIntl()
+    return (
+        <AsideContentItem icon={<Cog size={16} />} to="/system/settings">
+            <div style={{
+                display:"flex",
+                gap:"8px",
+                alignItems:"center",
+                paddingBlock:"8px"}}>
+                <span style={{
+                    textOverflow:"ellipsis",
+                    textWrap:"nowrap",
+                    overflow:"hidden"}}>
+                    {intl.formatMessage({id:"menu.system.settings"})}
+                </span>
+            </div>
+        </AsideContentItem>
+    )
+}
+export { SettingsNavBar }
+```
+
+```tsx [index.tsx]
+// src/layout/index.tsx
+import {layoutConfig} from "./layout.config"
+import { SettingsNavBar } from "@/components/SideFooter";
+
+export default function layout() {
+    return (
+        <AntdLayout layoutConfig={layoutConfig}>
+            <AntdLayout.AsideFooter>
+                <SettingsNavBar />
+            </AntdLayout.AsideFooter>
+        </AntdLayout>
+    )
+}
+
+```
+
+> If no `icon` is provided, the component will be hidden entirely when the panel is collapsed. Additional Properties:
+| Parameter | Type | Default | Description |
+|-----------|-------|---------|-------------|
+| icon | `ReactNode` | - | Icon |
+| to | `string` | - | Route navigation (via `useNavigate`) |
+| href | `string` | - | Link navigation (standard `<a>` link) |
+| hasChild | `boolean` | - | Used for "unwrapping" (removing the wrapper) |
+> If either `to` or `href` is set, the hover effect will not be applied if the value is empty.
+
 ---
 
 # Docs
 
-## AI skins
+## AI skin
 
 Source: /en/skins/ai.html
 
 ::: v-pre
 <div class="skins-page VPContent">
     <div class="skins-toolbar">
-        <h2>AI skins</h2>
-        <article>Here are some skins I designed myself during the AI development process—seriously!!! 👉<a href="https://example.adminui.dev/system/skins">More</a></article>
+        <h2>AI skin</h2>
+        <article>This is a collection of skins designed by oneself during the AI development process 😂！！！👉<a href="https://example.adminui.dev/system/skins">More</a></article>
     </div> 
-    <div class="skins-grid">  
+    <div class="skins-grid">
+        <a href="https://example.adminui.dev/welcome?skinName=mossWash">
+            <img src="/images/skins-icon/moss-wash-light.webp" alt="MossWash" />  
+            <span>
+                <span class="name">MossWash</span>
+                <span class="author">Gemini</span>
+                <span class="date">2026/12/23 12:28</span>            
+            </span>
+        </a>
         <a href="https://example.adminui.dev/welcome?skinName=crimsonOrbit">
-            <img src="/images/skins-icon/crimson-orbit-dark.svg" alt="crimson-orbit-dark" />  
+            <img src="/images/skins-icon/crimson-orbit-dark.svg" alt="CrimsonOrbit" />  
             <span>
                 <span class="name">CrimsonOrbit</span>
                 <span class="author">Gemini</span>
@@ -2009,7 +2103,7 @@ Source: /en/skins/ai.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=midnightOwl">
-            <img src="/images/skins-icon/midnight-owl-dark.svg" alt="midnight-owl-dark" />  
+            <img src="/images/skins-icon/midnight-owl-dark.svg" alt="MidnightOwl" />  
             <span>
                 <span class="name">MidnightOwl</span>
                 <span class="author">Gemini</span>
@@ -2017,7 +2111,7 @@ Source: /en/skins/ai.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=smokyPurple">
-            <img src="/images/skins-icon/smoky-purple-light.svg" alt="smoky-purple-light" />  
+            <img src="/images/skins-icon/smoky-purple-light.svg" alt="SmokyPurple" />  
             <span>
                 <span class="name">SmokyPurple</span>
                 <span class="author">Gemini</span>
@@ -2025,7 +2119,7 @@ Source: /en/skins/ai.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=winterFrost">
-            <img src="/images/skins-icon/winter-frost-light.svg" alt="winter-frost-light" />  
+            <img src="/images/skins-icon/winter-frost-light.svg" alt="WinterFrost" />  
             <span>
                 <span class="name">WinterFrost</span>
                 <span class="author">Gemini</span>
@@ -2033,7 +2127,7 @@ Source: /en/skins/ai.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=autumnMaple">
-            <img src="/images/skins-icon/autumn-maple-light.svg" alt="autumn-maple-light" />  
+            <img src="/images/skins-icon/autumn-maple-light.svg" alt="AutumnMaple" />  
             <span>
                 <span class="name">AutumnMaple</span>
                 <span class="author">Gemini</span>
@@ -2041,7 +2135,7 @@ Source: /en/skins/ai.html
             </span>
         </a> 
         <a href="https://example.adminui.dev/welcome?skinName=coolSummer">
-            <img src="/images/skins-icon/cool-summer-light.svg" alt="cool-summer-light" />  
+            <img src="/images/skins-icon/cool-summer-light.svg" alt="CoolSummer" />  
             <span>
                 <span class="name">CoolSummer</span>
                 <span class="author">Gemini</span>
@@ -2049,7 +2143,7 @@ Source: /en/skins/ai.html
             </span>
         </a>         
         <a href="https://example.adminui.dev/welcome?skinName=pinkRomance">
-            <img src="/images/skins-icon/pink-romance-light.svg" alt="pink-romance-light" />  
+            <img src="/images/skins-icon/pink-romance-light.svg" alt="PinkRomance" />  
             <span>
                 <span class="name">PinkRomance</span>
                 <span class="author">Gemini</span>
@@ -2057,7 +2151,7 @@ Source: /en/skins/ai.html
             </span>
         </a> 
         <a href="https://example.adminui.dev/welcome?skinName=springVitality">
-            <img src="/images/skins-icon/spring-vitality-light.svg" alt="spring-vitality-light" />  
+            <img src="/images/skins-icon/spring-vitality-light.svg" alt="SpringVitality" />  
             <span>
                 <span class="name">SpringVitality</span>
                 <span class="author">Gemini</span>
@@ -2065,7 +2159,7 @@ Source: /en/skins/ai.html
             </span>
         </a> 
         <a href="https://example.adminui.dev/welcome?skinName=vintageBrown">
-            <img src="/images/skins-icon/vintage-brown-light.svg" alt="vintage-brown-light.svg" />  
+            <img src="/images/skins-icon/vintage-brown-light.svg" alt="VintageBrown" />  
             <span>
                 <span class="name">VintageBrown</span>
                 <span class="author">Gemini</span>
@@ -2073,13 +2167,13 @@ Source: /en/skins/ai.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=pinkBlossomLight">
-            <img src="/images/skins-icon/pink-blossom-light.svg" alt="pink-blossom-light" />  
+            <img src="/images/skins-icon/pink-blossom-light.svg" alt="PinkBlossomLight" />  
             <span>
                 <span class="name">PinkBlossomLight</span>
                 <span class="author">Copilot</span>
                 <span class="date">2026/12/3 02:28</span>            
             </span>
-        </a>    
+        </a>   
     </div>
 </div>
 
@@ -2097,7 +2191,7 @@ Source: /en/skins/system.html
     </div> 
     <div class="skins-grid">
         <a href="https://example.adminui.dev/welcome?skinName=redWavesLight">
-            <img src="/images/skins-icon/red-waves-icon-light.webp" alt="webp" />  
+            <img src="/images/skins-icon/red-waves-icon-light.webp" alt="RedWavesLight" />  
             <span>
                 <span class="name">RedWavesLight</span>
                 <span class="author">zhouwenqi</span>
@@ -2105,7 +2199,7 @@ Source: /en/skins/system.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=greenWoodsLight">
-            <img src="/images/skins-icon/green-skin-icon-light.webp" alt="webp" />  
+            <img src="/images/skins-icon/green-skin-icon-light.webp" alt="GreenWoodsLight" />  
             <span>
                 <span class="name">GreenWoodsLight</span>
                 <span class="author">zhouwenqi</span>
@@ -2113,7 +2207,7 @@ Source: /en/skins/system.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=parkWavesDark">
-            <img src="/images/skins-icon/park-waves-icon-dark.webp" alt="webp" />  
+            <img src="/images/skins-icon/park-waves-icon-dark.webp" alt="ParkWavesDark" />  
             <span>
                 <span class="name">ParkWavesDark</span>
                 <span class="author">zhouwenqi</span>
@@ -2121,7 +2215,7 @@ Source: /en/skins/system.html
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=parkWavesLight">
-            <img src="/images/skins-icon/park-waves-icon-light.webp" alt="webp" />  
+            <img src="/images/skins-icon/park-waves-icon-light.webp" alt="ParkWavesLight" />  
             <span>
                 <span class="name">ParkWavesLight</span>
                 <span class="author">zhouwenqi</span>
@@ -2129,23 +2223,23 @@ Source: /en/skins/system.html
             </span>
         </a>       
         <a href="https://example.adminui.dev/welcome?skinName=parkWavesSider">
-            <img src="/images/skins-icon/park-waves-icon-sider.webp" alt="webp" />            
+            <img src="/images/skins-icon/park-waves-icon-sider.webp" alt="ParkWavesSider" />            
             <span>
                 <span class="name">ParkWavesSider</span>
                 <span class="author">zhouwenqi</span>
                 <span class="date">2026/8/22 19:34</span>              
             </span>
         </a>
-        <a href="https://example.adminui.dev/welcome?skinName=blueSkyDark">
-            <img src="/images/skins-icon/sky-icon-dark.webp" alt="webp" />            
+        <a href="https://example.adminui.dev/welcome?skinName=moonStarrySky">
+            <img src="/images/skins-icon/moon-starry-sky-dark.webp" alt="MoonStarrySky" />            
             <span>
-                <span class="name">BlueSkyDark</span>
+                <span class="name">MoonStarrySky</span>
                 <span class="author">zhouwenqi</span>
                 <span class="date">2026/8/21 21:28</span>              
             </span>
         </a>
         <a href="https://example.adminui.dev/welcome?skinName=blueSkyLight">
-            <img src="/images/skins-icon/sky-icon-light.webp" alt="webp" />            
+            <img src="/images/skins-icon/sky-icon-light.webp" alt="BlueSkyLight" />            
             <span>
                 <span class="name">BlueSkyLight</span>
                 <span class="author">zhouwenqi</span>
