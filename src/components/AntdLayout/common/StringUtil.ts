@@ -2,6 +2,7 @@ import { useConfigState, type LayoutConfig, type Theme, type ThemeSkin } from "@
 import { useIntl, type IntlShape } from "react-intl"
 
 const DEFAULT_CONFIG_STORAGE_KEY = "adminui-default-config"
+const DEFAULT_HEADER_HEIGHT = 56;
 
 const useAppIntl = () => {
     const intl = useIntl()
@@ -33,11 +34,24 @@ const getBasicLayoutConfig=(config:LayoutConfig)=>{
 }
 
 /**
+ * Get the header height
+ * @param config Layout Configuration
+ * @returns
+ */
+const getHeaderHeight = (config:LayoutConfig):number => {
+  let headerHeight = config.headerHeight || DEFAULT_HEADER_HEIGHT;
+  if(config.compact){
+    headerHeight -= 4
+  }
+  return headerHeight
+}
+
+/**
  * Retrieve the configuration stored in the storage
  * @param name key
- * @returns 
+ * @returns
  */
-const getStorageConfig = (name?:string):LayoutConfig | undefined => {    
+const getStorageConfig = (name?:string):LayoutConfig | undefined => {
     if(!name){
         name = DEFAULT_CONFIG_STORAGE_KEY
     }
@@ -47,7 +61,7 @@ const getStorageConfig = (name?:string):LayoutConfig | undefined => {
             return JSON.parse(json) as LayoutConfig
         }
     }catch(ex){
-        console.error(ex)    
+        console.error(ex)
     }
 }
 
@@ -68,9 +82,9 @@ const setStorageConfig=(config:LayoutConfig,name?:string)=>{
 
 /**
  * Setting layout config for skin
- * @param layoutConfig 
- * @param themeSkin 
- * @returns 
+ * @param layoutConfig
+ * @param themeSkin
+ * @returns
  */
 const setSkinConfig=(layoutConfig:LayoutConfig, themeSkin?:ThemeSkin):LayoutConfig => {
     let config:LayoutConfig = {...layoutConfig}
@@ -91,4 +105,4 @@ const setSkinConfig=(layoutConfig:LayoutConfig, themeSkin?:ThemeSkin):LayoutConf
     }
     return config
 }
-export {useAppIntl,getAppIntl,getStorageConfig, setStorageConfig,getBasicLayoutConfig, setSkinConfig}
+export {useAppIntl,getAppIntl,getStorageConfig, setStorageConfig,getBasicLayoutConfig, setSkinConfig, getHeaderHeight}

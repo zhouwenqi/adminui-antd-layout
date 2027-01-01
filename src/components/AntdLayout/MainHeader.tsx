@@ -14,18 +14,18 @@ const { useBreakpoint } = Grid
 const {Header} = Layout
 const { useToken } = antdTheme
 
-export default function(props:HeaderLayoutProps){  
+export default function(props:HeaderLayoutProps){
     const {layoutConfig} = useConfigState()
-    const { xs } = useBreakpoint()    
+    const { xs } = useBreakpoint()
     const {token,theme} = useToken()
     const navigate = useNavigate()
 
-    const onClick: MenuProps['onClick'] = (e) => {      
+    const onClick: MenuProps['onClick'] = (e) => {
       navigate(e.key)
     }
 
     const borderColor = layoutConfig.headerTransparent || layoutConfig.headerBlur ? hexToRgbaString(token.colorBorderSecondary,0.6) : token.colorBorderSecondary
-    const borderBottom = layoutConfig.hideBorder ? "0px" : "1px solid " + borderColor  
+    const borderBottom = layoutConfig.hideBorder ? "0px" : "1px solid " + borderColor
     const headTheme = layoutConfig.flated && layoutConfig.layoutType=="headMenu" ? "dark" : theme.id == 1 ? "dark" : "light"
     const menuTheme = (layoutConfig.flated && layoutConfig.layoutType=="headMenu") ? "dark" : "light"
     const menuBgColor = layoutConfig.flated && layoutConfig.layoutType=="headMenu" ? token.colorPrimary : token.colorBgContainer
@@ -50,13 +50,13 @@ export default function(props:HeaderLayoutProps){
         backdropFilter: "blur(8px)"
       }
     }
-   
+
     let headerStyles:CSSProperties = {
       ...layoutStyles,
-      backgroundColor:"transparent",     
-      flex:"none" 
+      backgroundColor:"transparent",
+      flex:"none"
     }
-    
+
     let headerClasss = [styles.headerLayout]
 
     let brandPanel = <></>
@@ -66,7 +66,7 @@ export default function(props:HeaderLayoutProps){
         brandPanel = (<div className={styles.headerBrandBox} style={{width:layoutConfig?.asideWidth+"px"}}><BrandPanel collapsed={false} iconSize={token.Menu?.iconSize} hideTitle /></div>)
         headerClasss.push(styles.headerLayoutFixed)
     }else{
-        headerBoxStyles = {...headerBoxStyles,paddingInline:token.paddingXS+"px"}        
+        headerBoxStyles = {...headerBoxStyles,paddingInline:token.paddingXS+"px"}
         headerClasss.push(styles.headerLayoutSticky)
     }
 
@@ -76,23 +76,23 @@ export default function(props:HeaderLayoutProps){
     if(!layoutConfig.flated){
       layoutBoxClasss.push(styles.round)
     }
-    let algorithms = headTheme=="dark" ? [antdTheme.darkAlgorithm] : [antdTheme.defaultAlgorithm] 
+    let algorithms = headTheme=="dark" ? [antdTheme.darkAlgorithm] : [antdTheme.defaultAlgorithm]
 
     if(layoutConfig.noneHeader){
       return <></>
     }
 
     return(
-        <>          
+        <>
             {headMaskElement}
             <ConfigProvider theme={{algorithm:algorithms}}>
-            <Layout className={headerClasss.join(" ")} style={headerStyles}>              
+            <Layout className={headerClasss.join(" ")} style={headerStyles}>
               <Header className={layoutBoxClasss.join(" ")} style={headerBoxStyles}>
                   {mobileCollapsedMenu}
-                  {brandPanel}                  
-                  {mobileBrandPanel}                  
+                  {brandPanel}
+                  {mobileBrandPanel}
                   <Menu
-                      onClick={onClick}                    
+                      onClick={onClick}
                       defaultSelectedKeys={props.selectedKeys}
                       selectedKeys={props.selectedKeys}
                       mode="horizontal"

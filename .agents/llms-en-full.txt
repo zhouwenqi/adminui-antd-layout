@@ -95,14 +95,14 @@ bun add @adminui-dev/antd-layout
 ### 2. Add the required dependencies
 ```json [package.json]
 "dependencies": {
-    "@adminui-dev/antd-layout": "^2.1.6", // [!code highlight]
+    "@adminui-dev/antd-layout": "^2.2.3", // [!code highlight]
     "@ant-design/colors": "^7.2.1",
     "nprogress": "^0.2.0",
     "antd": "^6.1.1",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
     "react-intl": "^8.0.4",
-    "react-router": "^7.11.0"
+    "react-router": "^8.5.4"
 }
 ```
 
@@ -727,6 +727,7 @@ To support these cases, certain behaviors are restricted at the framework level,
 |colorLink|`string`|rgb(65, 127, 251)|Link color|
 |menuIconSize|`number`|16|Menu icon size|
 |menuFontSize|`number`|14|Menu font size|
+|toolbarIconSize|`number`|16|Toolbar icon size|
 |containerMargin|`number`|0|Container margin|
 |compact|`bool`|false|Compact layout|
 |splitMenu|`bool`|false|Split top/bottom menu|

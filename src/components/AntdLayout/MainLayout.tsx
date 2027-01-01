@@ -9,9 +9,9 @@ import { createMainContext, ROLE_ASIDE_FOOTER, ROLE_ASIDE_HEADER, ROLE_AVATAR_PO
 import { flattenMenuData, localeMenuData, separateMenuData, transformToAntdMenuData } from "./common/MenuUtil"
 import { splitMenuKeys } from "./common/RouteUtil"
 import { useIntl } from "react-intl"
+import { getHeaderHeight } from "./common/StringUtil"
 
 const { useToken } = antdTheme
-const DEFAULT_HEADER_HEIGHT = 56;
 
 /**
  * Main layout
@@ -35,11 +35,7 @@ function MainLayout(props:MainLayoutProps){
         backgroundColor:token.colorBgLayout,
     }
 
-    let headerHeight = layoutConfig.headerHeight || DEFAULT_HEADER_HEIGHT;
-    if(layoutConfig.compact){
-      headerHeight -= 4
-    }
-
+    const headerHeight = getHeaderHeight(layoutConfig)
 
     const rootMenuData = layoutConfig.disabledLocale ? props.menuData : localeMenuData(props.menuData,intl)
     const menuData = rootMenuData && rootMenuData?.length > 0 ? rootMenuData[0].children :[]

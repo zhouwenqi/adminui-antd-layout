@@ -1,29 +1,27 @@
-import { Button, Divider, theme } from "antd"
+import { Button, Divider } from "antd"
 import styles from "./index.module.css"
 import {Maximize,Minimize} from "./SvgPanel"
-import { FullScreenButton } from "@adminui-dev/layout"
+import { FullScreenButton,useConfigState } from "@adminui-dev/layout"
 import type {LayoutProps} from  "@adminui-dev/layout"
 import { ToolbarIcon } from "./IconPanel"
 import { ROLE_TOOLBAR_EXTRA_ITEMS, useMainContext } from "./MainContext"
 import { AvatarToolbarItem } from "./AvatarPanel";
 
-const {useToken} = theme
-
 /**
  * Toolbar for header
  * @author zhouwenqi
- * @param props 
- * @returns 
+ * @param props
+ * @returns
  */
 function HeaderToolbar(props:LayoutProps&{showAvatar?:boolean}){
-    const {token} = useToken()
+    const { layoutConfig } = useConfigState()
     const { layoutIcons,toolbarExtraItems } = useMainContext()
-    const iconSize = token.Menu?.collapsedIconSize || 16
+    const iconSize = layoutConfig.toolbarIconSize || layoutConfig.menuIconSize || 16
 
     const [expandIcon, compressIcon] = layoutIcons?.fullScreenIcons?.slice(0, 2) || [
-        <Maximize />,
-        <Minimize />
-    ]   
+      <Maximize size={iconSize} />,
+      <Minimize size={iconSize} />
+    ]
     const barExpandIcon = <ToolbarIcon icon = {expandIcon} size={iconSize} />
     const barCompressIcon = <ToolbarIcon icon = {compressIcon} size={iconSize} />
 
@@ -35,7 +33,7 @@ function HeaderToolbar(props:LayoutProps&{showAvatar?:boolean}){
                 <Divider data-adminui-role="desk-toolbar" orientation="vertical" />
             </div>) : <></>}
             {toolbarExtraItems}
-            <div className={styles.toolbarItem} data-adminui-role="desk-toolbar">                             
+            <div className={styles.toolbarItem} data-adminui-role="desk-toolbar">
                 <FullScreenButton buttons={[<Button key="minimize" icon={barCompressIcon} type="text"></Button>,<Button key="maximize" icon={barExpandIcon} type="text"></Button>]} />
             </div>
         </div>
@@ -44,8 +42,8 @@ function HeaderToolbar(props:LayoutProps&{showAvatar?:boolean}){
 
 /**
  * Toolbar extra items
- * @param props 
- * @returns 
+ * @param props
+ * @returns
  */
 function ToolbarExtraItems(props:React.HTMLAttributes<HTMLDivElement>){
     const panel = (
@@ -54,7 +52,7 @@ function ToolbarExtraItems(props:React.HTMLAttributes<HTMLDivElement>){
         </div>
     )
     return props.children ? <>{panel}</> : <></>
-    
+
 }
 ToolbarExtraItems.displayName = "ToolbarExtraItems"
 ToolbarExtraItems.role = ROLE_TOOLBAR_EXTRA_ITEMS

@@ -86,14 +86,14 @@ bun add @adminui-dev/antd-layout
 ### 2. 添加相关依赖项
 ```json [package.json]
 "dependencies": {
-    "@adminui-dev/antd-layout": "^2.1.6", // [!code highlight]
+    "@adminui-dev/antd-layout": "^2.2.3", // [!code highlight]
     "@ant-design/colors": "^7.2.1",
     "nprogress": "^0.2.0",
     "antd": "^6.1.1",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
     "react-intl": "^8.0.4",
-    "react-router": "^7.11.0"
+    "react-router": "^8.5.4"
 }
 ```
 ### 3. 配置全局路由
@@ -713,6 +713,7 @@ export default function(){
 |colorLink|`string`|rgb(65, 127, 251)|链接颜色|
 |menuIconSize|`number`|16|菜单图标大小|
 |menuFontSize|`number`|14|菜单字体大小|
+|toolbarIconSize|`number`|16|工具栏图标大小,默认随菜单图标大小|
 |containerMargin|`number`|0|容器外边距|
 |compact|`bool`|false|紧凑布局|
 |splitMenu|`bool`|false|上下分隔菜单|
